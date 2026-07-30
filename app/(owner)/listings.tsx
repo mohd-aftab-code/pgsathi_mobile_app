@@ -125,7 +125,10 @@ export default function OwnerListings() {
               </View>
               <Text className="text-xl font-black text-neutral-900 mb-2">No listings yet</Text>
               <Text className="text-neutral-500 text-center mb-6">You haven't added any properties yet. Create your first listing to start getting leads.</Text>
-              <TouchableOpacity className="bg-neutral-900 px-6 py-3.5 rounded-xl w-full items-center">
+              <TouchableOpacity 
+                className="bg-neutral-900 px-6 py-3.5 rounded-xl w-full items-center"
+                onPress={() => router.push('/(owner)/add-pg')}
+              >
                 <Text className="text-white font-bold">Create Your First PG</Text>
               </TouchableOpacity>
             </View>
