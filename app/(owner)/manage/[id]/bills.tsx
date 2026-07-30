@@ -55,7 +55,7 @@ export default function RentBills() {
         </View>
         <TouchableOpacity 
           className="bg-green-600 w-10 h-10 rounded-full flex items-center justify-center"
-          // onPress={() => router.push(`/(owner)/manage/${id}/add-bill`)} // Will build later if needed
+          onPress={() => router.push(`/(owner)/manage/${id}/add-bill`)}
         >
           <Plus size={24} color="#ffffff" />
         </TouchableOpacity>
