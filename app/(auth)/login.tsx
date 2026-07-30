@@ -33,10 +33,17 @@ export default function LoginScreen() {
     // Mock API call
     setTimeout(async () => {
       setLoading(false);
-      // Hardcoding role logic for mock purposes: if phone starts with 9, owner. else tenant.
-      const role = phone.startsWith('9') ? 'OWNER' : 'TENANT';
+      // Hardcoding role logic for mock purposes:
+      // starts with 9 = OWNER, starts with 8 = PARTNER, else TENANT.
+      let role = 'TENANT';
+      if (phone.startsWith('9')) role = 'OWNER';
+      else if (phone.startsWith('8')) role = 'PARTNER';
+
       await login({ id: '1', phone, role }, 'mock-token-123');
-      router.replace(role === 'OWNER' ? '/(owner)' : '/(tenant)');
+      
+      if (role === 'OWNER') router.replace('/(owner)');
+      else if (role === 'PARTNER') router.replace('/(partner)');
+      else router.replace('/(tenant)');
     }, 1500);
   };
 
@@ -84,7 +91,7 @@ export default function LoginScreen() {
               className={`flex-1 flex-col items-center py-2.5 px-1 rounded-xl ${tab === 'user' ? 'bg-white shadow-sm' : ''}`}
             >
               <UserIcon size={16} color={tab === 'user' ? '#7c3aed' : '#737373'} />
-              <Text className={`text-xs font-semibold mt-1 ${tab === 'user' ? 'text-primary-600' : 'text-neutral-500'}`}>Tenant / Owner</Text>
+              <Text className={`text-xs font-semibold mt-1 ${tab === 'user' ? 'text-primary-600' : 'text-neutral-500'}`}>Tenant/Owner/Partner</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -101,7 +108,7 @@ export default function LoginScreen() {
             {tab === 'user' ? <UserIcon size={14} color="#7c3aed" /> : <Building2 size={14} color="#7c3aed" />}
             <Text className="text-xs text-primary-600 font-medium ml-2 flex-1 leading-4">
               {tab === 'user' 
-                ? 'For tenants, PG owners, and partners. Login with your phone number.'
+                ? 'For tenants, PG owners, and partners. Login with your phone number.\n(Mock: Starts with 9=Owner, 8=Partner, Else=Tenant)'
                 : 'For PG staff. Use your manager email provided by your PG owner.'}
             </Text>
           </View>

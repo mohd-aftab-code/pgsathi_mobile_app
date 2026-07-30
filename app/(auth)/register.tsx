@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Image } from 'react-native';
-import { Phone, Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight, AlertTriangle } from 'lucide-react-native';
+import { Phone, Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight, AlertTriangle, Building2, Handshake } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 
 import { useAuthStore } from '../../src/store/authStore';
 
+type Role = 'TENANT' | 'OWNER' | 'PARTNER';
+
 export default function RegisterScreen() {
   const router = useRouter();
   const login = useAuthStore((state) => state.login);
+  const [role, setRole] = useState<Role>('TENANT');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -26,8 +29,10 @@ export default function RegisterScreen() {
     // Mock API call
     setTimeout(async () => {
       setLoading(false);
-      await login({ id: '1', name, phone, role: 'TENANT' }, 'mock-token-123');
-      router.replace('/(tenant)');
+      await login({ id: '1', name, phone, role }, 'mock-token-123');
+      if (role === 'OWNER') router.replace('/(owner)');
+      else if (role === 'PARTNER') router.replace('/(partner)');
+      else router.replace('/(tenant)');
     }, 1500);
   };
 
@@ -58,6 +63,33 @@ export default function RegisterScreen() {
               <Text className="text-sm font-medium text-red-700 ml-2">{error}</Text>
             </View>
           ) : null}
+
+          {/* Role Selection Tabs */}
+          <View className="flex-row bg-neutral-100 rounded-2xl p-1 mb-7">
+            <TouchableOpacity
+              onPress={() => setRole('TENANT')}
+              className={`flex-1 flex-col items-center py-2.5 px-1 rounded-xl ${role === 'TENANT' ? 'bg-white shadow-sm' : ''}`}
+            >
+              <UserIcon size={16} color={role === 'TENANT' ? '#7c3aed' : '#737373'} />
+              <Text className={`text-xs font-semibold mt-1 ${role === 'TENANT' ? 'text-primary-600' : 'text-neutral-500'}`}>Tenant</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => setRole('OWNER')}
+              className={`flex-1 flex-col items-center py-2.5 px-1 rounded-xl ${role === 'OWNER' ? 'bg-white shadow-sm' : ''}`}
+            >
+              <Building2 size={16} color={role === 'OWNER' ? '#7c3aed' : '#737373'} />
+              <Text className={`text-xs font-semibold mt-1 ${role === 'OWNER' ? 'text-primary-600' : 'text-neutral-500'}`}>Owner</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => setRole('PARTNER')}
+              className={`flex-1 flex-col items-center py-2.5 px-1 rounded-xl ${role === 'PARTNER' ? 'bg-white shadow-sm' : ''}`}
+            >
+              <Handshake size={16} color={role === 'PARTNER' ? '#7c3aed' : '#737373'} />
+              <Text className={`text-xs font-semibold mt-1 ${role === 'PARTNER' ? 'text-primary-600' : 'text-neutral-500'}`}>Partner</Text>
+            </TouchableOpacity>
+          </View>
 
           <View className="space-y-4 mb-8">
             
