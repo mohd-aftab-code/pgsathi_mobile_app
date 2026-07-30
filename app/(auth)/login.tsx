@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Image } from 'react-native';
 import { Phone, Mail, Lock, Eye, EyeOff, Building2, User as UserIcon, ArrowRight, AlertTriangle } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-
+import { api } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
 
 type Tab = 'user' | 'manager';
@@ -19,7 +19,7 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleUserLogin = () => {
+  const handleUserLogin = async () => {
     if (phone.length !== 10) {
       setError('Please enter a valid 10-digit phone number');
       return;
@@ -30,35 +30,49 @@ export default function LoginScreen() {
     }
     setError('');
     setLoading(true);
-    // Mock API call
-    setTimeout(async () => {
-      setLoading(false);
-      // Hardcoding role logic for mock purposes:
-      // starts with 9 = OWNER, starts with 8 = PARTNER, else TENANT.
-      let role = 'TENANT';
-      if (phone.startsWith('9')) role = 'OWNER';
-      else if (phone.startsWith('8')) role = 'PARTNER';
-
-      await login({ id: '1', phone, role }, 'mock-token-123');
+    
+    try {
+      const response = await api.post('/mobile/auth/login', { phone, password });
       
-      if (role === 'OWNER') router.replace('/(owner)');
-      else if (role === 'PARTNER') router.replace('/(partner)');
-      else router.replace('/(tenant)');
-    }, 1500);
+      if (response.data.success) {
+        const { user, token } = response.data;
+        await login(user, token);
+        
+        if (user.role === 'OWNER') router.replace('/(owner)');
+        else if (user.role === 'PARTNER') router.replace('/(partner)');
+        else router.replace('/(tenant)');
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Login failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleManagerLogin = () => {
+  const handleManagerLogin = async () => {
     if (!managerEmail || !managerPassword) {
       setError('Please enter your manager email and password');
       return;
     }
     setError('');
     setLoading(true);
-    setTimeout(async () => {
+    
+    try {
+      const response = await api.post('/mobile/auth/manager-login', { 
+        email: managerEmail, 
+        password: managerPassword 
+      });
+      
+      if (response.data.success) {
+        const { user, token } = response.data;
+        await login(user, token);
+        router.replace('/(manager)'); // Note: Now replacing to manager dashboard!
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Manager login failed.');
+    } finally {
       setLoading(false);
-      await login({ id: '2', name: 'Manager', role: 'MANAGER' }, 'mock-token-456');
-      router.replace('/(owner)'); // Assuming managers also use the owner dashboard for now
-    }, 1500);
+    }
   };
 
   return (
