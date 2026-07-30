@@ -135,7 +135,10 @@ export default function OwnerDashboard() {
               </View>
             </TouchableOpacity>
 
-            <TouchableOpacity className="flex-row items-center p-4 active:bg-neutral-50">
+            <TouchableOpacity 
+              className="flex-row items-center p-4 active:bg-neutral-50"
+              onPress={() => router.push('/(owner)/profile')}
+            >
               <View className="w-10 h-10 bg-rose-50 rounded-full items-center justify-center mr-4">
                 <Settings size={20} color="#f43f5e" />
               </View>

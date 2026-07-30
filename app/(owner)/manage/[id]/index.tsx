@@ -1,6 +1,6 @@
 import { View, Text, SafeAreaView, TouchableOpacity, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Bed, Users, Receipt, AlertCircle, TrendingUp, UserPlus, FileText } from 'lucide-react-native';
+import { ArrowLeft, Bed, Users, Receipt, AlertCircle, TrendingUp, UserPlus, FileText, Bell, MessageSquare, BarChart3, Settings } from 'lucide-react-native';
 
 export default function ManagePGDashboard() {
   const { id } = useLocalSearchParams();
@@ -83,6 +83,34 @@ export default function ManagePGDashboard() {
       icon: <FileText size={24} color="#d97706" />,
       route: `/(owner)/manage/${id}/documents`,
       color: 'bg-amber-50',
+    },
+    {
+      title: 'Reminders',
+      description: 'Send payment alerts',
+      icon: <MessageSquare size={24} color="#059669" />,
+      route: `/(owner)/manage/${id}/reminders`,
+      color: 'bg-emerald-50',
+    },
+    {
+      title: 'Reports',
+      description: 'Analytics & summaries',
+      icon: <BarChart3 size={24} color="#0284c7" />,
+      route: `/(owner)/manage/${id}/reports`,
+      color: 'bg-sky-50',
+    },
+    {
+      title: 'Notifications',
+      description: 'PG activity feed',
+      icon: <Bell size={24} color="#e11d48" />,
+      route: `/(owner)/manage/${id}/notifications`,
+      color: 'bg-rose-50',
+    },
+    {
+      title: 'Settings',
+      description: 'Configure PG rules',
+      icon: <Settings size={24} color="#475569" />,
+      route: `/(owner)/manage/${id}/settings`,
+      color: 'bg-slate-50',
     },
   ];
 
