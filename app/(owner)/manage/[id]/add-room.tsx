@@ -1,0 +1,143 @@
+import { View, Text, SafeAreaView, TouchableOpacity, TextInput, ScrollView, Alert } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ArrowLeft } from 'lucide-react-native';
+import { useState } from 'react';
+import { api } from '../../../../src/services/api';
+
+export default function AddRoom() {
+  const { id } = useLocalSearchParams();
+  const router = useRouter();
+
+  const [name, setName] = useState('');
+  const [type, setType] = useState('SINGLE_ROOM');
+  const [floor, setFloor] = useState('');
+  const [price, setPrice] = useState('');
+  const [bedsCount, setBedsCount] = useState('1');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const roomTypes = [
+    { label: 'Single Room', value: 'SINGLE_ROOM' },
+    { label: 'Double Sharing', value: 'DOUBLE_SHARING' },
+    { label: 'Triple Sharing', value: 'TRIPLE_SHARING' },
+    { label: 'Dormitory', value: 'DORMITORY' }
+  ];
+
+  const handleSave = async () => {
+    if (!name || !price || !bedsCount) {
+      Alert.alert('Error', 'Please fill all required fields');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      // Assuming a POST endpoint exists at /manage/rooms or /rooms
+      await api.post(`/manage/rooms`, {
+        listingId: parseInt(id as string),
+        name,
+        type,
+        floor,
+        price: parseInt(price),
+        bedsCount: parseInt(bedsCount)
+      });
+      Alert.alert('Success', 'Room added successfully');
+      router.back();
+    } catch (error) {
+      console.error(error);
+      Alert.alert('Error', 'Failed to add room');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <SafeAreaView className="flex-1 bg-white">
+      <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-100">
+        <TouchableOpacity onPress={() => router.back()} className="mr-3">
+          <ArrowLeft size={24} color="#171717" />
+        </TouchableOpacity>
+        <Text className="text-xl font-black text-neutral-900">Add Room</Text>
+      </View>
+
+      <ScrollView className="flex-1 px-5 pt-6" showsVerticalScrollIndicator={false}>
+        <View className="mb-4">
+          <Text className="text-sm font-bold text-neutral-700 mb-2">Room Name / Number *</Text>
+          <TextInput
+            className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
+            placeholder="e.g. 101 or A-1"
+            value={name}
+            onChangeText={setName}
+          />
+        </View>
+
+        <View className="mb-4">
+          <Text className="text-sm font-bold text-neutral-700 mb-2">Floor (Optional)</Text>
+          <TextInput
+            className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
+            placeholder="e.g. 1st Floor, Ground"
+            value={floor}
+            onChangeText={setFloor}
+          />
+        </View>
+
+        <View className="mb-4">
+          <Text className="text-sm font-bold text-neutral-700 mb-2">Room Type *</Text>
+          <View className="flex-row flex-wrap gap-2">
+            {roomTypes.map((t) => (
+              <TouchableOpacity
+                key={t.value}
+                onPress={() => setType(t.value)}
+                className={`px-4 py-2 rounded-xl border ${
+                  type === t.value 
+                    ? 'bg-violet-50 border-violet-600' 
+                    : 'bg-white border-neutral-200'
+                }`}
+              >
+                <Text className={`font-semibold ${
+                  type === t.value ? 'text-violet-700' : 'text-neutral-600'
+                }`}>
+                  {t.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        <View className="flex-row gap-4 mb-4">
+          <View className="flex-1">
+            <Text className="text-sm font-bold text-neutral-700 mb-2">Price per Bed (₹) *</Text>
+            <TextInput
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
+              placeholder="0"
+              keyboardType="numeric"
+              value={price}
+              onChangeText={setPrice}
+            />
+          </View>
+          <View className="flex-1">
+            <Text className="text-sm font-bold text-neutral-700 mb-2">Number of Beds *</Text>
+            <TextInput
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
+              placeholder="1"
+              keyboardType="numeric"
+              value={bedsCount}
+              onChangeText={setBedsCount}
+            />
+          </View>
+        </View>
+
+      </ScrollView>
+
+      <View className="p-5 border-t border-neutral-100 bg-white">
+        <TouchableOpacity 
+          className={`px-6 py-4 rounded-xl items-center ${isLoading ? 'bg-neutral-400' : 'bg-violet-600'}`}
+          onPress={handleSave}
+          disabled={isLoading}
+        >
+          <Text className="text-white font-bold text-base">
+            {isLoading ? 'Saving...' : 'Save Room'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+}
