@@ -8,7 +8,8 @@ import {
   AlertTriangle, 
   TrendingUp, 
   Receipt,
-  AlertCircle
+  AlertCircle,
+  Mail
 } from 'lucide-react-native';
 import { api } from '../../../../src/services/api';
 
@@ -74,6 +75,13 @@ export default function ManagerPgDashboard() {
       icon: <AlertCircle size={24} color="#7c3aed" />,
       route: `/(manager)/manage/${id}/announcements`,
       color: 'bg-purple-50',
+    },
+    {
+      title: 'Enquiries',
+      description: 'Manage prospective tenants',
+      icon: <Mail size={24} color="#db2777" />,
+      route: `/(manager)/manage/${id}/enquiries`,
+      color: 'bg-pink-50',
     }
   ];
 

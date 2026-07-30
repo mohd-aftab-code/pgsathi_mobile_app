@@ -51,6 +51,7 @@ export default function ManagerLayout() {
       <Tabs.Screen name="manage/[id]/expenses" options={{ href: null }} />
       <Tabs.Screen name="manage/[id]/mess" options={{ href: null }} />
       <Tabs.Screen name="manage/[id]/announcements" options={{ href: null }} />
+      <Tabs.Screen name="manage/[id]/enquiries" options={{ href: null }} />
     </Tabs>
   );
 }
