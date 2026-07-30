@@ -1,2 +1,31 @@
-import { View, Text, SafeAreaView } from 'react-native';
-export default function PartnerEarnings() { return <SafeAreaView className="flex-1 justify-center items-center"><Text>Earnings</Text></SafeAreaView>; }
+import { View, Text, SafeAreaView, TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
+import { ArrowLeft, Wallet } from 'lucide-react-native';
+
+export default function PartnerEarningsScreen() {
+  const router = useRouter();
+
+  return (
+    <SafeAreaView className="flex-1 bg-neutral-50">
+      <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-200 bg-white">
+        <TouchableOpacity onPress={() => router.back()} className="mr-3">
+          <ArrowLeft size={24} color="#171717" />
+        </TouchableOpacity>
+        <View>
+          <Text className="text-xl font-black text-neutral-900">Earnings</Text>
+          <Text className="text-xs text-neutral-500 font-medium">Payouts & history</Text>
+        </View>
+      </View>
+      
+      <View className="flex-1 items-center justify-center p-5">
+        <View className="w-16 h-16 bg-green-100 rounded-full items-center justify-center mb-4">
+          <Wallet size={32} color="#16a34a" />
+        </View>
+        <Text className="text-lg font-bold text-neutral-900 mb-2">Coming Soon</Text>
+        <Text className="text-sm text-neutral-500 text-center">
+          Detailed breakdown of your referral earnings and withdrawal history will be shown here.
+        </Text>
+      </View>
+    </SafeAreaView>
+  );
+}

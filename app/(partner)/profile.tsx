@@ -1,22 +1,31 @@
 import { View, Text, SafeAreaView, TouchableOpacity } from 'react-native';
-import { useAuthStore } from '../../src/store/authStore';
 import { useRouter } from 'expo-router';
+import { ArrowLeft, User } from 'lucide-react-native';
 
-export default function PartnerProfile() {
-  const { user, logout } = useAuthStore();
+export default function PartnerProfileScreen() {
   const router = useRouter();
 
-  const handleLogout = async () => {
-    await logout();
-    router.replace('/');
-  };
-
   return (
-    <SafeAreaView className="flex-1 justify-center items-center p-6">
-      <Text className="text-xl font-bold mb-8">Partner Profile</Text>
-      <TouchableOpacity onPress={handleLogout} className="bg-red-50 px-8 py-3 rounded-xl">
-        <Text className="text-red-600 font-bold">Logout</Text>
-      </TouchableOpacity>
+    <SafeAreaView className="flex-1 bg-neutral-50">
+      <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-200 bg-white">
+        <TouchableOpacity onPress={() => router.back()} className="mr-3">
+          <ArrowLeft size={24} color="#171717" />
+        </TouchableOpacity>
+        <View>
+          <Text className="text-xl font-black text-neutral-900">Profile</Text>
+          <Text className="text-xs text-neutral-500 font-medium">Manage personal info</Text>
+        </View>
+      </View>
+      
+      <View className="flex-1 items-center justify-center p-5">
+        <View className="w-16 h-16 bg-orange-100 rounded-full items-center justify-center mb-4">
+          <User size={32} color="#ea580c" />
+        </View>
+        <Text className="text-lg font-bold text-neutral-900 mb-2">Coming Soon</Text>
+        <Text className="text-sm text-neutral-500 text-center">
+          Update your personal information and contact details here.
+        </Text>
+      </View>
     </SafeAreaView>
   );
 }
