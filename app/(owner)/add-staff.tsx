@@ -10,11 +10,13 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, User, Phone, Mail, Lock, IndianRupee, ShieldCheck } from 'lucide-react-native';
+import { User, Phone, Mail, Lock, IndianRupee, ShieldCheck } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { createManageStaff } from '../../src/services/ownerService';
 import { extractErrorMessage } from '../../src/services/api';
+import { ScreenHeader } from '../../src/components';
+import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
 const ROLES = ['MANAGER', 'CARETAKER', 'COOK', 'GUARD', 'CLEANER'] as const;
 
@@ -60,82 +62,76 @@ export default function AddStaffScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-neutral-50">
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas">
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
-        <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-200 bg-white">
-          <TouchableOpacity onPress={() => router.back()} className="mr-3">
-            <ArrowLeft size={24} color="#171717" />
-          </TouchableOpacity>
-          <View>
-            <Text className="text-xl font-black text-neutral-900">Add Staff</Text>
-            <Text className="text-xs text-neutral-500 font-medium">Add manager, caretaker, cook or guard</Text>
-          </View>
-        </View>
+        <ScreenHeader title="Add Staff" subtitle="Add manager, caretaker, cook or guard" />
 
-        <ScrollView className="flex-1" contentContainerStyle={{ padding: 20 }}>
+        <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
           <View className="items-center mb-6">
-            <View className="w-16 h-16 bg-blue-50 rounded-full items-center justify-center mb-3 border border-blue-100">
-              <ShieldCheck size={28} color="#3b82f6" />
+            <View className="w-16 h-16 bg-primary-50 rounded-full items-center justify-center mb-3 border border-primary-100">
+              <ShieldCheck size={28} color={COLORS.primary[600]} />
             </View>
             <Text className="text-base font-bold text-neutral-900">Staff & Team Access</Text>
           </View>
 
-          <Text className="text-xs font-bold text-neutral-700 mb-2">Role *</Text>
-          <View className="flex-row flex-wrap gap-2 mb-4">
-            {ROLES.map((r) => (
-              <TouchableOpacity
-                key={r}
-                onPress={() => setRole(r)}
-                className={`px-3.5 py-2 rounded-xl border ${role === r ? 'bg-violet-600 border-violet-600' : 'bg-white border-neutral-200'}`}
-              >
-                <Text className={`font-bold text-xs ${role === r ? 'text-white' : 'text-neutral-600'}`}>{r}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <View className="bg-white rounded-2xl p-4 border border-neutral-200/80 mb-5" style={SHADOWS.card}>
+            <Text className="text-xs font-bold text-neutral-700 mb-2">Role *</Text>
+            <View className="flex-row flex-wrap gap-2 mb-4">
+              {ROLES.map((r) => (
+                <TouchableOpacity
+                  key={r}
+                  onPress={() => setRole(r)}
+                  className={`px-3.5 py-2 rounded-xl border ${role === r ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'}`}
+                >
+                  <Text className={`font-bold text-xs ${role === r ? 'text-white' : 'text-neutral-600'}`}>{r}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
 
-          <Text className="text-xs font-bold text-neutral-700 mb-1.5">Full Name *</Text>
-          <View className="flex-row items-center bg-white border border-neutral-200 rounded-xl px-4 h-12 mb-4">
-            <User size={16} color="#a3a3a3" />
-            <TextInput value={name} onChangeText={setName} placeholder="Rahul Kumar" className="flex-1 ml-3" />
-          </View>
+            <Text className="text-xs font-bold text-neutral-700 mb-1.5">Full Name *</Text>
+            <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-xl px-4 h-12 mb-4">
+              <User size={16} color={COLORS.neutral[400]} />
+              <TextInput value={name} onChangeText={setName} placeholder="Rahul Kumar" placeholderTextColor={COLORS.neutral[400]} className="flex-1 ml-3 text-neutral-900" />
+            </View>
 
-          <View className="flex-row gap-3 mb-4">
-            <View className="flex-1">
-              <Text className="text-xs font-bold text-neutral-700 mb-1.5">Phone</Text>
-              <View className="flex-row items-center bg-white border border-neutral-200 rounded-xl px-3 h-12">
-                <Phone size={15} color="#a3a3a3" />
-                <TextInput keyboardType="numeric" maxLength={10} value={phone} onChangeText={setPhone} placeholder="9876543210" className="flex-1 ml-2" />
+            <View className="flex-row gap-3 mb-4">
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-neutral-700 mb-1.5">Phone</Text>
+                <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-xl px-3 h-12">
+                  <Phone size={15} color={COLORS.neutral[400]} />
+                  <TextInput keyboardType="numeric" maxLength={10} value={phone} onChangeText={setPhone} placeholder="9876543210" placeholderTextColor={COLORS.neutral[400]} className="flex-1 ml-2 text-neutral-900" />
+                </View>
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-neutral-700 mb-1.5">Monthly Salary (₹)</Text>
+                <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-xl px-3 h-12">
+                  <IndianRupee size={15} color={COLORS.neutral[400]} />
+                  <TextInput keyboardType="numeric" value={salary} onChangeText={setSalary} placeholder="12000" placeholderTextColor={COLORS.neutral[400]} className="flex-1 ml-1 text-neutral-900" />
+                </View>
               </View>
             </View>
-            <View className="flex-1">
-              <Text className="text-xs font-bold text-neutral-700 mb-1.5">Monthly Salary (₹)</Text>
-              <View className="flex-row items-center bg-white border border-neutral-200 rounded-xl px-3 h-12">
-                <IndianRupee size={15} color="#a3a3a3" />
-                <TextInput keyboardType="numeric" value={salary} onChangeText={setSalary} placeholder="12000" className="flex-1 ml-1" />
-              </View>
-            </View>
+
+            {role === 'MANAGER' && (
+              <>
+                <Text className="text-xs font-bold text-neutral-700 mb-1.5">Manager Login Email *</Text>
+                <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-xl px-4 h-12 mb-4">
+                  <Mail size={16} color={COLORS.neutral[400]} />
+                  <TextInput keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={setEmail} placeholder="manager@pg.in" placeholderTextColor={COLORS.neutral[400]} className="flex-1 ml-3 text-neutral-900" />
+                </View>
+
+                <Text className="text-xs font-bold text-neutral-700 mb-1.5">Manager Password *</Text>
+                <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-xl px-4 h-12">
+                  <Lock size={16} color={COLORS.neutral[400]} />
+                  <TextInput secureTextEntry value={password} onChangeText={setPassword} placeholder="Min 6 chars" placeholderTextColor={COLORS.neutral[400]} className="flex-1 ml-3 text-neutral-900" />
+                </View>
+              </>
+            )}
           </View>
-
-          {role === 'MANAGER' && (
-            <>
-              <Text className="text-xs font-bold text-neutral-700 mb-1.5">Manager Login Email *</Text>
-              <View className="flex-row items-center bg-white border border-neutral-200 rounded-xl px-4 h-12 mb-4">
-                <Mail size={16} color="#a3a3a3" />
-                <TextInput keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={setEmail} placeholder="manager@pg.in" className="flex-1 ml-3" />
-              </View>
-
-              <Text className="text-xs font-bold text-neutral-700 mb-1.5">Manager Password *</Text>
-              <View className="flex-row items-center bg-white border border-neutral-200 rounded-xl px-4 h-12 mb-6">
-                <Lock size={16} color="#a3a3a3" />
-                <TextInput secureTextEntry value={password} onChangeText={setPassword} placeholder="Min 6 chars" className="flex-1 ml-3" />
-              </View>
-            </>
-          )}
 
           <TouchableOpacity
             onPress={handleSubmit}
             disabled={saving}
-            className={`w-full h-13 py-3.5 rounded-xl items-center justify-center mt-2 ${saving ? 'bg-neutral-400' : 'bg-neutral-900'}`}
+            className={`w-full h-13 py-3.5 rounded-xl items-center justify-center mt-2 ${saving ? 'bg-neutral-400' : 'bg-primary-600'}`}
           >
             <Text className="text-white font-bold text-base">{saving ? 'Adding...' : 'Add Staff Member'}</Text>
           </TouchableOpacity>

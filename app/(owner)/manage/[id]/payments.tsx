@@ -12,9 +12,9 @@ import {
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Plus, IndianRupee, Trash2, X } from 'lucide-react-native';
+import { Plus, IndianRupee, Trash2, X, Wallet } from 'lucide-react-native';
 import {
   fetchManagePayments,
   fetchManagerTenants,
@@ -22,10 +22,11 @@ import {
   voidManagePayment,
 } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
+import { ScreenHeader, EmptyState } from '../../../../src/components';
+import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
 
 export default function Payments() {
   const { id } = useLocalSearchParams();
-  const router = useRouter();
   const queryClient = useQueryClient();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -90,9 +91,12 @@ export default function Payments() {
   };
 
   const renderPayment = ({ item }: { item: any }) => (
-    <View className="bg-white p-4 rounded-2xl mb-3 border border-neutral-100 shadow-sm flex-row items-center justify-between">
+    <View
+      className="bg-white p-4 rounded-2xl mb-3 border border-neutral-200/80 flex-row items-center justify-between"
+      style={SHADOWS.card}
+    >
       <View className="flex-row items-center flex-1 pr-2">
-        <View className="w-11 h-11 rounded-xl bg-blue-50 items-center justify-center mr-3">
+        <View className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 items-center justify-center mr-3">
           <IndianRupee size={20} color="#2563eb" />
         </View>
         <View className="flex-1">
@@ -117,25 +121,23 @@ export default function Payments() {
   );
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-neutral-50">
-      <View className="px-5 pt-6 pb-4 flex-row justify-between items-center border-b border-neutral-200 bg-white">
-        <View className="flex-row items-center">
-          <TouchableOpacity onPress={() => router.back()} className="mr-3">
-            <ArrowLeft size={24} color="#171717" />
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas">
+      <ScreenHeader
+        title="Payments"
+        subtitle="Rent, deposit & utility ledger"
+        rightSlot={
+          <TouchableOpacity
+            onPress={() => setModalOpen(true)}
+            className="bg-primary-600 w-10 h-10 rounded-xl items-center justify-center"
+          >
+            <Plus size={20} color="#fff" />
           </TouchableOpacity>
-          <Text className="text-xl font-black text-neutral-900">Payments</Text>
-        </View>
-        <TouchableOpacity
-          onPress={() => setModalOpen(true)}
-          className="bg-blue-600 w-10 h-10 rounded-full items-center justify-center"
-        >
-          <Plus size={22} color="#fff" />
-        </TouchableOpacity>
-      </View>
+        }
+      />
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#2563eb" />
+          <ActivityIndicator size="large" color={COLORS.primary[600]} />
         </View>
       ) : (
         <FlatList
@@ -145,9 +147,11 @@ export default function Payments() {
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
           contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
           ListEmptyComponent={
-            <View className="bg-white p-8 rounded-3xl border border-neutral-100 items-center mt-8">
-              <Text className="text-neutral-500 font-medium">No payments recorded yet.</Text>
-            </View>
+            <EmptyState
+              icon={<Wallet size={28} color={COLORS.primary[600]} />}
+              title="No Payments Recorded"
+              description="Tap + above to record a rent or deposit payment."
+            />
           }
         />
       )}
@@ -167,28 +171,28 @@ export default function Payments() {
                     setTenantId(t.id);
                     if (!amount && t.monthlyRent) setAmount(String(t.monthlyRent));
                   }}
-                  className={`mr-2 px-3.5 py-2 rounded-xl border ${tenantId === t.id ? 'bg-blue-600 border-blue-600' : 'bg-neutral-50 border-neutral-200'}`}
+                  className={`mr-2 px-3.5 py-2 rounded-xl border ${tenantId === t.id ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'}`}
                 >
                   <Text className={`text-xs font-bold ${tenantId === t.id ? 'text-white' : 'text-neutral-800'}`}>{t.name}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
-            <TextInput value={amount} onChangeText={setAmount} keyboardType="numeric" placeholder="Amount (₹)" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3" />
+            <TextInput value={amount} onChangeText={setAmount} keyboardType="numeric" placeholder="Amount (₹)" placeholderTextColor={COLORS.neutral[400]} className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3 text-neutral-900" />
             <View className="flex-row gap-2 mb-3">
               {['RENT', 'DEPOSIT', 'ELECTRICITY'].map((t) => (
-                <TouchableOpacity key={t} onPress={() => setType(t)} className={`flex-1 py-2 rounded-lg border items-center ${type === t ? 'bg-blue-50 border-blue-600' : 'border-neutral-200'}`}>
-                  <Text className="text-xs font-bold">{t}</Text>
+                <TouchableOpacity key={t} onPress={() => setType(t)} className={`flex-1 py-2 rounded-lg border items-center ${type === t ? 'bg-primary-50 border-primary-600' : 'border-neutral-200 bg-neutral-50'}`}>
+                  <Text className={`text-xs font-bold ${type === t ? 'text-primary-700' : 'text-neutral-700'}`}>{t}</Text>
                 </TouchableOpacity>
               ))}
             </View>
             <View className="flex-row gap-2 mb-5">
               {['UPI', 'CASH', 'BANK_TRANSFER'].map((m) => (
-                <TouchableOpacity key={m} onPress={() => setMode(m)} className={`flex-1 py-2 rounded-lg border items-center ${mode === m ? 'bg-neutral-900 border-neutral-900' : 'border-neutral-200'}`}>
+                <TouchableOpacity key={m} onPress={() => setMode(m)} className={`flex-1 py-2 rounded-lg border items-center ${mode === m ? 'bg-neutral-900 border-neutral-900' : 'border-neutral-200 bg-neutral-50'}`}>
                   <Text className={`text-xs font-bold ${mode === m ? 'text-white' : 'text-neutral-700'}`}>{m.replace('_', ' ')}</Text>
                 </TouchableOpacity>
               ))}
             </View>
-            <TouchableOpacity onPress={handleRecord} disabled={saving} className="bg-blue-600 py-3.5 rounded-xl items-center">
+            <TouchableOpacity onPress={handleRecord} disabled={saving} className="bg-primary-600 py-3.5 rounded-xl items-center">
               <Text className="text-white font-bold">{saving ? 'Saving...' : 'Save Payment'}</Text>
             </TouchableOpacity>
           </View>

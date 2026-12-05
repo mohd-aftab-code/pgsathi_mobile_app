@@ -19,6 +19,7 @@ import {
 } from 'lucide-react-native';
 import { updateAccountProfile } from '../../../src/services/listingService';
 import { extractErrorMessage } from '../../../src/services/api';
+import { SHADOWS } from '../../../src/theme/tokens';
 
 export default function TenantProfile() {
   const { user, isAuthenticated, logout, updateUser } = useAuthStore();
@@ -94,7 +95,7 @@ export default function TenantProfile() {
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <View className="px-5 pt-8 pb-6">
-          <View className="bg-white rounded-3xl p-6 shadow-sm border border-neutral-100 items-center relative">
+          <View className="bg-white rounded-3xl p-6 border border-neutral-200/80 items-center relative" style={SHADOWS.card}>
             <TouchableOpacity
               onPress={() => {
                 setName(user?.name || '');
@@ -124,7 +125,7 @@ export default function TenantProfile() {
 
         <View className="px-5 mb-6">
           <Text className="text-lg font-black text-neutral-900 mb-3 ml-1">Account Info</Text>
-          <View className="bg-white rounded-2xl p-4 shadow-sm border border-neutral-100">
+          <View className="bg-white rounded-2xl p-4 border border-neutral-200/80" style={SHADOWS.card}>
             <View className="flex-row items-center gap-3 py-2">
               <Phone size={18} color="#737373" />
               <Text className="text-neutral-900 font-medium flex-1">{user?.phone || 'Not set'}</Text>
@@ -139,7 +140,7 @@ export default function TenantProfile() {
 
         <View className="px-5 mb-6">
           <Text className="text-lg font-black text-neutral-900 mb-3 ml-1">My Activity</Text>
-          <View className="bg-white rounded-2xl px-4 py-1 shadow-sm border border-neutral-100">
+          <View className="bg-white rounded-2xl px-4 py-1 border border-neutral-200/80" style={SHADOWS.card}>
             {renderMenuItem(<CalendarClock size={20} color="#7c3aed" />, 'My Stays & Visits', '#7c3aed', () => router.push('/(tenant)/bookings'))}
             {renderMenuItem(<Heart size={20} color="#ef4444" />, 'Saved PGs', '#ef4444', () => router.push('/(tenant)/saved'))}
             {renderMenuItem(<Gift size={20} color="#16a34a" />, 'Refer & Earn / Partner', '#16a34a', () => router.push('/(tenant)/refer'))}
@@ -148,7 +149,7 @@ export default function TenantProfile() {
 
         <View className="px-5 mb-10">
           <Text className="text-lg font-black text-neutral-900 mb-3 ml-1">Security & Session</Text>
-          <View className="bg-white rounded-2xl px-4 py-1 shadow-sm border border-neutral-100">
+          <View className="bg-white rounded-2xl px-4 py-1 border border-neutral-200/80" style={SHADOWS.card}>
             {renderMenuItem(<Lock size={20} color="#3b82f6" />, 'Change Password', '#3b82f6', () => router.push('/(auth)/change-password'))}
             <TouchableOpacity className="flex-row items-center justify-between py-4" onPress={handleLogout}>
               <View className="flex-row items-center gap-3">

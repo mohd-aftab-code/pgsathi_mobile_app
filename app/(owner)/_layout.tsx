@@ -21,6 +21,7 @@ export default function OwnerGroupLayout() {
       <Stack.Screen name="verification" />
       <Stack.Screen name="notifications" />
       <Stack.Screen name="refer" />
+      <Stack.Screen name="tenant/[tenantId]" />
       <Stack.Screen name="manage/[id]/index" />
       <Stack.Screen name="manage/[id]/rooms" />
       <Stack.Screen name="manage/[id]/add-room" />

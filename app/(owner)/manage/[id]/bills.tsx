@@ -6,7 +6,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Receipt, Sparkles, FileText } from 'lucide-react-native';
 import { fetchManageBills, generateMonthlyBills } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
-import { ScreenHeader } from '../../../../src/components';
+import { ScreenHeader, EmptyState, StatusBadge } from '../../../../src/components';
+import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
 
 export default function RentBills() {
   const { id } = useLocalSearchParams();
@@ -41,7 +42,10 @@ export default function RentBills() {
     const isPaid = paid >= total;
 
     return (
-      <View className="bg-white p-4 rounded-2xl mb-3 border border-neutral-100 shadow-sm flex-row items-center justify-between">
+      <View
+        className="bg-white p-4 rounded-2xl mb-3 border border-neutral-200/80 flex-row items-center justify-between"
+        style={SHADOWS.card}
+      >
         <View className="flex-row items-center flex-1 pr-2">
           <View className="w-11 h-11 rounded-xl bg-green-50 items-center justify-center mr-3">
             <Receipt size={22} color="#16a34a" />
@@ -57,11 +61,7 @@ export default function RentBills() {
           </View>
         </View>
         <View className="items-end">
-          <View className={`px-2.5 py-1 rounded-md border ${isPaid ? 'bg-green-50 border-green-200' : 'bg-orange-50 border-orange-200'}`}>
-            <Text className={`text-[10px] font-bold uppercase ${isPaid ? 'text-green-700' : 'text-orange-700'}`}>
-              {isPaid ? 'PAID' : 'PENDING'}
-            </Text>
-          </View>
+          <StatusBadge label={isPaid ? 'PAID' : 'PENDING'} />
           <Text className="text-[11px] text-neutral-400 mt-1.5">
             Due {new Date(item.dueDate).toLocaleDateString('en-IN')}
           </Text>
@@ -112,13 +112,11 @@ export default function RentBills() {
           contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <View className="items-center justify-center mt-10 p-6 bg-white rounded-3xl border border-neutral-100">
-              <FileText size={28} color="#9ca3af" />
-              <Text className="text-lg font-black text-neutral-900 mt-3 mb-2">No Bills Found</Text>
-              <Text className="text-neutral-500 text-center text-sm mb-4">
-                Tap "Auto-Gen" above to generate monthly rent bills for all active tenants in one tap.
-              </Text>
-            </View>
+            <EmptyState
+              icon={<FileText size={28} color={COLORS.primary[600]} />}
+              title="No Bills Found"
+              description='Tap "Auto-Gen" above to generate monthly rent bills for all active tenants in one tap.'
+            />
           }
         />
       )}

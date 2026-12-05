@@ -6,6 +6,7 @@ import { TrendingUp, Users, Wallet, AlertCircle } from 'lucide-react-native';
 import { useQuery } from '@tanstack/react-query';
 import { fetchManageReports } from '../../../../src/services/ownerService';
 import { ScreenHeader } from '../../../../src/components';
+import { SHADOWS } from '../../../../src/theme/tokens';
 
 export default function ReportsScreen() {
   const { id } = useLocalSearchParams();
@@ -37,7 +38,7 @@ export default function ReportsScreen() {
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
         >
           <View className="flex-row flex-wrap justify-between mb-5">
-            <View className="bg-white p-4 rounded-2xl w-[48%] mb-3 border border-neutral-100 shadow-sm">
+            <View className="bg-white p-4 rounded-2xl w-[48%] mb-3 border border-neutral-200/80" style={SHADOWS.card}>
               <View className="w-10 h-10 bg-green-50 rounded-full items-center justify-center mb-3">
                 <Wallet size={20} color="#16a34a" />
               </View>
@@ -45,7 +46,7 @@ export default function ReportsScreen() {
               <Text className="text-xl font-black text-neutral-900">₹{(cur.income || 0).toLocaleString('en-IN')}</Text>
             </View>
 
-            <View className="bg-white p-4 rounded-2xl w-[48%] mb-3 border border-neutral-100 shadow-sm">
+            <View className="bg-white p-4 rounded-2xl w-[48%] mb-3 border border-neutral-200/80" style={SHADOWS.card}>
               <View className="w-10 h-10 bg-red-50 rounded-full items-center justify-center mb-3">
                 <TrendingUp size={20} color="#dc2626" />
               </View>
@@ -53,14 +54,14 @@ export default function ReportsScreen() {
               <Text className="text-xl font-black text-neutral-900">₹{(cur.expense || 0).toLocaleString('en-IN')}</Text>
             </View>
 
-            <View className="bg-white p-4 rounded-2xl w-[48%] mb-4 border border-neutral-100 shadow-sm">
+            <View className="bg-white p-4 rounded-2xl w-[48%] mb-4 border border-neutral-200/80" style={SHADOWS.card}>
               <Text className="text-neutral-500 text-xs font-bold mb-1">Net Profit</Text>
               <Text className={`text-xl font-black ${(cur.net || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                 {(cur.net || 0) >= 0 ? '+' : ''}₹{(cur.net || 0).toLocaleString('en-IN')}
               </Text>
             </View>
 
-            <View className="bg-white p-4 rounded-2xl w-[48%] mb-4 border border-neutral-100 shadow-sm">
+            <View className="bg-white p-4 rounded-2xl w-[48%] mb-4 border border-neutral-200/80" style={SHADOWS.card}>
               <View className="flex-row items-center gap-1 mb-1">
                 <AlertCircle size={13} color="#d97706" />
                 <Text className="text-neutral-500 text-xs font-bold">Pending Rent</Text>
@@ -70,7 +71,7 @@ export default function ReportsScreen() {
               </Text>
             </View>
 
-            <View className="bg-white p-4 rounded-2xl w-full border border-neutral-100 shadow-sm mb-4">
+            <View className="bg-white p-4 rounded-2xl w-full border border-neutral-200/80 mb-4" style={SHADOWS.card}>
               <View className="flex-row justify-between items-center mb-3">
                 <View className="flex-row items-center">
                   <View className="w-10 h-10 bg-purple-50 rounded-full items-center justify-center mr-3">
@@ -93,7 +94,7 @@ export default function ReportsScreen() {
 
           <Text className="text-lg font-black text-neutral-900 mb-3">6-Month Income vs Expense</Text>
           {monthly.map((m: any) => (
-            <View key={m.month} className="bg-white p-4 rounded-2xl mb-3 border border-neutral-100 flex-row justify-between items-center">
+            <View key={m.month} className="bg-white p-4 rounded-2xl mb-3 border border-neutral-200/80 flex-row justify-between items-center" style={SHADOWS.card}>
               <View>
                 <Text className="font-bold text-neutral-900">{m.month}</Text>
                 <Text className="text-xs text-neutral-500">

@@ -102,7 +102,7 @@ export default function ManagerTenantsScreen() {
           renderItem={({ item }) => (
             <TouchableOpacity
               activeOpacity={0.85}
-              onPress={() => router.push(`/(manager)/manage/${item.listingId}/tenants` as any)}
+              onPress={() => router.push(`/(manager)/tenant/${item.id}` as any)}
               className="bg-white rounded-2xl p-4 mb-3 border border-neutral-200/80"
               style={SHADOWS.card}
             >

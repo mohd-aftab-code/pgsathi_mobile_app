@@ -20,7 +20,8 @@ import {
   deleteManageAnnouncement,
 } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
-import { ScreenHeader } from '../../../../src/components';
+import { ScreenHeader, EmptyState } from '../../../../src/components';
+import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
 
 export default function Announcements() {
   const { id } = useLocalSearchParams();
@@ -92,13 +93,14 @@ export default function Announcements() {
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
           contentContainerStyle={{ padding: 20 }}
           ListEmptyComponent={
-            <View className="bg-white p-8 rounded-3xl border border-neutral-100 items-center mt-8">
-              <Megaphone size={28} color="#9ca3af" />
-              <Text className="text-neutral-500 mt-3 font-medium">No announcements posted yet.</Text>
-            </View>
+            <EmptyState
+              icon={<Megaphone size={28} color={COLORS.primary[600]} />}
+              title="No Announcements"
+              description="Tap + above to broadcast a notice to tenants."
+            />
           }
           renderItem={({ item }) => (
-            <View className="bg-white p-4 rounded-2xl mb-3 border border-neutral-100 shadow-sm">
+            <View className="bg-white p-4 rounded-2xl mb-3 border border-neutral-200/80" style={SHADOWS.card}>
               <View className="flex-row justify-between items-start mb-1.5">
                 <Text className="text-base font-bold text-neutral-900 flex-1 pr-2">{item.title}</Text>
                 <TouchableOpacity onPress={() => handleDelete(item.id)}>

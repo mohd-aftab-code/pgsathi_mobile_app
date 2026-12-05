@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, Linking, ActivityIndicator, Modal, Alert, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchManagerLeads, updateLeadPipeline } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
-import { Phone, MessageCircle, Mail, ArrowLeft, X } from 'lucide-react-native';
+import { Phone, MessageCircle, Mail, X } from 'lucide-react-native';
+import { ScreenHeader, EmptyState, StatusBadge } from '../../../../src/components';
+import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
 import { formatDistanceToNow } from 'date-fns';
 
 const STAGES = ['NEW', 'CONTACTED', 'VISIT_SCHEDULED', 'CONVERTED', 'LOST'];
 
 export default function ManagerEnquiries() {
   const { id } = useLocalSearchParams();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const [selectedLead, setSelectedLead] = useState<any>(null);
   const [updating, setUpdating] = useState(false);
@@ -49,11 +50,14 @@ export default function ManagerEnquiries() {
     const isMasked = item.phone && item.phone.includes('*');
 
     return (
-      <View className={`bg-white rounded-2xl shadow-sm border p-4 mb-4 ${isUnread ? 'border-pink-200 bg-pink-50/30' : 'border-neutral-100'}`}>
+      <View
+        className={`bg-white rounded-2xl border p-4 mb-4 ${isUnread ? 'border-orange-200 bg-orange-50/30' : 'border-neutral-200/80'}`}
+        style={SHADOWS.card}
+      >
         <View className="flex-row items-start justify-between gap-2 mb-3">
           <View className="flex-row items-center gap-3 flex-1">
-            <View className={`w-10 h-10 rounded-full items-center justify-center ${isUnread ? 'bg-pink-100' : 'bg-neutral-100'}`}>
-              <Text className={`font-bold ${isUnread ? 'text-pink-700' : 'text-neutral-600'}`}>
+            <View className={`w-10 h-10 rounded-full items-center justify-center ${isUnread ? 'bg-orange-100' : 'bg-primary-50'}`}>
+              <Text className={`font-bold ${isUnread ? 'text-orange-700' : 'text-primary-700'}`}>
                 {(item.name || 'U').charAt(0).toUpperCase()}
               </Text>
             </View>
@@ -64,9 +68,7 @@ export default function ManagerEnquiries() {
               </Text>
             </View>
           </View>
-          <View className="bg-neutral-100 px-2 py-1 rounded border border-neutral-200">
-            <Text className="text-[10px] font-bold text-neutral-700 uppercase">{item.status || 'NEW'}</Text>
-          </View>
+          <StatusBadge label={item.status || 'NEW'} />
         </View>
 
         {item.message ? (
@@ -97,20 +99,12 @@ export default function ManagerEnquiries() {
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-neutral-50">
-      <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-200 bg-white">
-        <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <ArrowLeft size={24} color="#171717" />
-        </TouchableOpacity>
-        <View>
-          <Text className="text-xl font-black text-neutral-900">Enquiries</Text>
-          <Text className="text-xs text-neutral-500 font-medium">Manage prospective tenants</Text>
-        </View>
-      </View>
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas">
+      <ScreenHeader title="Enquiries" subtitle="Manage prospective tenants" />
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#db2777" />
+          <ActivityIndicator size="large" color={COLORS.primary[600]} />
         </View>
       ) : error ? (
         <View className="flex-1 justify-center items-center px-6">
@@ -122,13 +116,13 @@ export default function ManagerEnquiries() {
           keyExtractor={(item, index) => item.id?.toString() || index.toString()}
           renderItem={renderLead}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
-          contentContainerStyle={{ padding: 20, paddingBottom: 24 }}
+          contentContainerStyle={{ padding: 20, paddingBottom: 32 }}
           ListEmptyComponent={
-            <View className="bg-white rounded-3xl p-8 items-center border border-neutral-100 mt-10">
-              <Mail size={32} color="#db2777" />
-              <Text className="text-xl font-black text-neutral-900 mt-3 mb-1">No Enquiries</Text>
-              <Text className="text-neutral-500 text-center text-sm">No tenant enquiries for this property yet.</Text>
-            </View>
+            <EmptyState
+              icon={<Mail size={28} color={COLORS.primary[600]} />}
+              title="No Enquiries"
+              description="No tenant enquiries for this property yet."
+            />
           }
         />
       )}
@@ -145,9 +139,9 @@ export default function ManagerEnquiries() {
                 key={st}
                 disabled={updating}
                 onPress={() => handleStageUpdate(st)}
-                className={`p-4 rounded-xl mb-2 border ${selectedLead?.status === st ? 'bg-pink-50 border-pink-500' : 'bg-neutral-50 border-neutral-200'}`}
+                className={`p-4 rounded-xl mb-2 border ${selectedLead?.status === st ? 'bg-primary-50 border-primary-500' : 'bg-neutral-50 border-neutral-200'}`}
               >
-                <Text className="font-bold text-sm text-neutral-800">{st.replace('_', ' ')}</Text>
+                <Text className={`font-bold text-sm ${selectedLead?.status === st ? 'text-primary-700' : 'text-neutral-800'}`}>{st.replace('_', ' ')}</Text>
               </TouchableOpacity>
             ))}
           </View>

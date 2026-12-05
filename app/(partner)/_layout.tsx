@@ -14,6 +14,7 @@ export default function PartnerGroupLayout() {
       <Stack.Screen name="referrals" />
       <Stack.Screen name="owners" />
       <Stack.Screen name="pgs" />
+      <Stack.Screen name="pgs/[id]" />
       <Stack.Screen name="marketing" />
       <Stack.Screen name="leaderboard" />
       <Stack.Screen name="plans" />

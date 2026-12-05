@@ -164,6 +164,14 @@ export const fetchManageTenantDetail = async (tenantId: number | string) => {
   return response.data.data;
 };
 
+export const uploadManageTenantDocument = async (
+  tenantId: number | string,
+  payload: { type: string; fileName: string; url: string; publicId?: string; mimeType?: string }
+) => {
+  const response = await api.post(`/manage/tenants/${tenantId}/documents`, payload);
+  return response.data;
+};
+
 export const fetchManageBills = async (listingId?: string, month?: string) => {
   const query = new URLSearchParams();
   if (listingId) query.set('listingId', listingId);

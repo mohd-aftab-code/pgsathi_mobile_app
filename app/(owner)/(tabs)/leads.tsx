@@ -14,7 +14,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchOwnerLeads, unlockOwnerLead, updateLeadPipeline } from '../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../src/services/api';
 import { Phone, MessageCircle, Mail, ExternalLink, LockOpen, X } from 'lucide-react-native';
-import { Skeleton, ScreenHeader, StatusBadge } from '../../../src/components';
+import { Skeleton, ScreenHeader, StatusBadge, EmptyState } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
 import { formatDistanceToNow } from 'date-fns';
 import { useAuthStore } from '../../../src/store/authStore';
@@ -70,9 +70,10 @@ export default function OwnerLeads() {
 
     return (
       <View
-        className={`bg-white rounded-2xl shadow-sm border p-4 mb-4 ${
-          isUnread ? 'border-orange-200 bg-orange-50/30' : 'border-neutral-100'
+        className={`bg-white rounded-2xl border p-4 mb-4 ${
+          isUnread ? 'border-orange-200 bg-orange-50/30' : 'border-neutral-200/80'
         }`}
+        style={SHADOWS.card}
       >
         <View className="flex-row items-start justify-between gap-2 mb-3">
           <View className="flex-row items-center gap-3 flex-1">
@@ -170,13 +171,11 @@ export default function OwnerLeads() {
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <View className="bg-white rounded-3xl p-8 items-center justify-center border border-neutral-100 mt-10">
-              <View className="w-16 h-16 bg-neutral-50 rounded-full items-center justify-center mb-3">
-                <Mail size={28} color="#737373" />
-              </View>
-              <Text className="text-xl font-black text-neutral-900 mb-1">No leads found</Text>
-              <Text className="text-neutral-500 text-center text-sm">You haven't received any leads yet.</Text>
-            </View>
+            <EmptyState
+              icon={<Mail size={28} color={COLORS.primary[600]} />}
+              title="No Leads Found"
+              description="You haven't received any inquiries yet."
+            />
           }
         />
       )}

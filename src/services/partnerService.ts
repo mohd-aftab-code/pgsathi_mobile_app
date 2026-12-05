@@ -34,6 +34,19 @@ export const createPartnerPg = async (payload: Record<string, any>) => {
   return response.data;
 };
 
+export const fetchPartnerPgById = async (id: string | number) => {
+  const response = await api.get(`/partner/pgs/${id}`);
+  return response.data.data;
+};
+
+export const updatePartnerPg = async (
+  id: string | number,
+  payload: { title?: string; description?: string; landmark?: string; areaLocality?: string; genderAllowed?: string }
+) => {
+  const response = await api.patch(`/partner/pgs/${id}`, payload);
+  return response.data;
+};
+
 export const fetchPartnerLeads = async (stage = '', q = '') => {
   const query = new URLSearchParams();
   if (stage) query.set('stage', stage);

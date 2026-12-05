@@ -10,7 +10,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchManagerTenants, updateManageTenant } from '../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../src/services/api';
@@ -22,6 +22,7 @@ import { useAuthStore } from '../../../src/store/authStore';
 
 export default function TenantsScreen() {
   const { listingId } = useLocalSearchParams();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [selectedTenant, setSelectedTenant] = useState<any>(null);
@@ -71,7 +72,12 @@ export default function TenantsScreen() {
     const bedLabel = item.bed?.name;
 
     return (
-      <View className="bg-white rounded-2xl shadow-sm border border-neutral-100 p-4 mb-4">
+      <TouchableOpacity
+        activeOpacity={0.9}
+        onPress={() => router.push(`/(owner)/tenant/${item.id}` as any)}
+        className="bg-white rounded-2xl border border-neutral-200/80 p-4 mb-4"
+        style={SHADOWS.card}
+      >
         <View className="flex-row items-start justify-between mb-3">
           <View className="flex-row items-center gap-3 flex-1">
             <View className="w-12 h-12 rounded-full bg-violet-100 items-center justify-center border border-violet-200">
@@ -126,11 +132,11 @@ export default function TenantsScreen() {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity onPress={() => setSelectedTenant(item)} className="bg-neutral-900 px-4 py-2 rounded-xl">
+          <TouchableOpacity onPress={() => router.push(`/(owner)/tenant/${item.id}` as any)} className="bg-neutral-900 px-4 py-2 rounded-xl">
             <Text className="text-white font-bold text-xs">View Details</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </TouchableOpacity>
     );
   };
 

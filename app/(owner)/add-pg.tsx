@@ -13,11 +13,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
-import { ArrowLeft, MapPin, Building2, IndianRupee, CheckCircle2, Camera, X } from 'lucide-react-native';
+import { MapPin, Building2, IndianRupee, CheckCircle2, Camera, X } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { createListing, lookupPincode, uploadPgPhoto } from '../../src/services/ownerService';
 import { extractErrorMessage, resolveImageUrl } from '../../src/services/api';
+import { ScreenHeader } from '../../src/components';
+import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
 const AMENITY_OPTIONS = [
   { slug: 'wifi', label: 'WiFi' },
@@ -149,20 +151,16 @@ export default function AddPGScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-neutral-50">
+    <SafeAreaView className="flex-1 bg-canvas">
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
-        <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-200 bg-white">
-          <TouchableOpacity onPress={() => (step > 1 ? setStep(step - 1) : router.back())} className="mr-3">
-            <ArrowLeft size={24} color="#171717" />
-          </TouchableOpacity>
-          <View>
-            <Text className="text-xl font-black text-neutral-900">List New PG</Text>
-            <Text className="text-xs text-neutral-500 font-medium">Step {step} of 3</Text>
-          </View>
-        </View>
+        <ScreenHeader
+          title="List New PG"
+          subtitle={`Step ${step} of 3`}
+          onBack={() => (step > 1 ? setStep(step - 1) : router.back())}
+        />
 
         <View className="h-1 bg-neutral-200 w-full">
-          <View className="h-full bg-violet-600" style={{ width: `${(step / 3) * 100}%` }} />
+          <View className="h-full bg-primary-600" style={{ width: `${(step / 3) * 100}%` }} />
         </View>
 
         <ScrollView className="flex-1" contentContainerStyle={{ padding: 20 }}>
@@ -329,7 +327,7 @@ export default function AddPGScreen() {
           <TouchableOpacity
             onPress={handleNext}
             disabled={submitting}
-            className={`w-full h-13 py-3.5 rounded-xl items-center justify-center ${submitting ? 'bg-neutral-400' : 'bg-neutral-900'}`}
+            className={`w-full h-13 py-3.5 rounded-xl items-center justify-center ${submitting ? 'bg-neutral-400' : 'bg-primary-600'}`}
           >
             <Text className="text-white font-bold text-base">
               {submitting ? 'Publishing...' : step === 3 ? 'Publish Listing' : 'Continue'}

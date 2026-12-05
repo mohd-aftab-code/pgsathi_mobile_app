@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchListingRooms, fetchRoomBeds, createManageTenant } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
+import { ScreenHeader } from '../../../../src/components';
+import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
 
 export default function AddTenant() {
   const { id, roomId: initialRoomId, bedId: initialBedId } = useLocalSearchParams();
@@ -73,120 +74,124 @@ export default function AddTenant() {
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-white">
-      <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-100">
-        <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <ArrowLeft size={24} color="#171717" />
-        </TouchableOpacity>
-        <Text className="text-xl font-black text-neutral-900">Add Tenant</Text>
-      </View>
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas">
+      <ScreenHeader title="Add Tenant" subtitle="Onboard resident & assign bed" />
 
       <ScrollView className="flex-1 px-5 pt-5" showsVerticalScrollIndicator={false}>
-        <Text className="text-base font-black text-neutral-900 mb-3">Personal Details</Text>
+        <View className="bg-white rounded-2xl p-4 border border-neutral-200/80 mb-5" style={SHADOWS.card}>
+          <Text className="text-base font-black text-neutral-900 mb-3">Personal Details</Text>
 
-        <Text className="text-xs font-bold text-neutral-700 mb-1.5">Full Name *</Text>
-        <TextInput
-          className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900 mb-3"
-          placeholder="e.g. Amit Sharma"
-          value={name}
-          onChangeText={setName}
-        />
+          <Text className="text-xs font-bold text-neutral-700 mb-1.5">Full Name *</Text>
+          <TextInput
+            className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900 mb-3"
+            placeholder="e.g. Amit Sharma"
+            placeholderTextColor={COLORS.neutral[400]}
+            value={name}
+            onChangeText={setName}
+          />
 
-        <Text className="text-xs font-bold text-neutral-700 mb-1.5">10-Digit Phone *</Text>
-        <TextInput
-          className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900 mb-3"
-          placeholder="9876543210"
-          keyboardType="numeric"
-          maxLength={10}
-          value={phone}
-          onChangeText={(t) => setPhone(t.replace(/\D/g, ''))}
-        />
+          <Text className="text-xs font-bold text-neutral-700 mb-1.5">10-Digit Phone *</Text>
+          <TextInput
+            className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900 mb-3"
+            placeholder="9876543210"
+            placeholderTextColor={COLORS.neutral[400]}
+            keyboardType="numeric"
+            maxLength={10}
+            value={phone}
+            onChangeText={(t) => setPhone(t.replace(/\D/g, ''))}
+          />
 
-        <Text className="text-xs font-bold text-neutral-700 mb-1.5">Email (Optional)</Text>
-        <TextInput
-          className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900 mb-5"
-          placeholder="amit@example.com"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          value={email}
-          onChangeText={setEmail}
-        />
+          <Text className="text-xs font-bold text-neutral-700 mb-1.5">Email (Optional)</Text>
+          <TextInput
+            className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
+            placeholder="amit@example.com"
+            placeholderTextColor={COLORS.neutral[400]}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            value={email}
+            onChangeText={setEmail}
+          />
+        </View>
 
-        <Text className="text-base font-black text-neutral-900 mb-3">Select Room & Bed</Text>
-        <Text className="text-xs font-bold text-neutral-700 mb-2">Room</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
-          {(rooms || []).map((r: any) => {
-            const active = roomId === r.id.toString();
-            return (
-              <TouchableOpacity
-                key={r.id}
-                onPress={() => handleSelectRoom(r)}
-                className={`mr-2 px-4 py-2.5 rounded-xl border ${active ? 'bg-violet-600 border-violet-600' : 'bg-neutral-50 border-neutral-200'}`}
-              >
-                <Text className={`font-bold text-xs ${active ? 'text-white' : 'text-neutral-800'}`}>
-                  Room {r.name} ({r.freeBeds} free)
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        <View className="bg-white rounded-2xl p-4 border border-neutral-200/80 mb-8" style={SHADOWS.card}>
+          <Text className="text-base font-black text-neutral-900 mb-3">Select Room & Bed</Text>
+          <Text className="text-xs font-bold text-neutral-700 mb-2">Room</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
+            {(rooms || []).map((r: any) => {
+              const active = roomId === r.id.toString();
+              return (
+                <TouchableOpacity
+                  key={r.id}
+                  onPress={() => handleSelectRoom(r)}
+                  className={`mr-2 px-4 py-2.5 rounded-xl border ${active ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'}`}
+                >
+                  <Text className={`font-bold text-xs ${active ? 'text-white' : 'text-neutral-800'}`}>
+                    Room {r.name} ({r.freeBeds} free)
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
 
-        {roomId ? (
-          <>
-            <Text className="text-xs font-bold text-neutral-700 mb-2">Bed</Text>
-            <View className="flex-row flex-wrap gap-2 mb-5">
-              {beds.map((b: any) => {
-                const active = bedId === b.id.toString();
-                return (
-                  <TouchableOpacity
-                    key={b.id}
-                    disabled={b.isOccupied && !active}
-                    onPress={() => setBedId(b.id.toString())}
-                    className={`px-4 py-2.5 rounded-xl border ${
-                      active
-                        ? 'bg-violet-600 border-violet-600'
-                        : b.isOccupied
-                        ? 'bg-neutral-100 border-neutral-200 opacity-50'
-                        : 'bg-white border-neutral-200'
-                    }`}
-                  >
-                    <Text className={`font-bold text-xs ${active ? 'text-white' : 'text-neutral-800'}`}>
-                      {b.name} {b.isOccupied ? '(Occupied)' : ''}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+          {roomId ? (
+            <>
+              <Text className="text-xs font-bold text-neutral-700 mb-2">Bed</Text>
+              <View className="flex-row flex-wrap gap-2 mb-5">
+                {beds.map((b: any) => {
+                  const active = bedId === b.id.toString();
+                  return (
+                    <TouchableOpacity
+                      key={b.id}
+                      disabled={b.isOccupied && !active}
+                      onPress={() => setBedId(b.id.toString())}
+                      className={`px-4 py-2.5 rounded-xl border ${
+                        active
+                          ? 'bg-primary-600 border-primary-600'
+                          : b.isOccupied
+                          ? 'bg-neutral-100 border-neutral-200 opacity-50'
+                          : 'bg-white border-neutral-200'
+                      }`}
+                    >
+                      <Text className={`font-bold text-xs ${active ? 'text-white' : 'text-neutral-800'}`}>
+                        {b.name} {b.isOccupied ? '(Occupied)' : ''}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </>
+          ) : null}
+
+          <View className="flex-row gap-4">
+            <View className="flex-1">
+              <Text className="text-xs font-bold text-neutral-700 mb-1.5">Monthly Rent (₹) *</Text>
+              <TextInput
+                className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
+                placeholder="6000"
+                placeholderTextColor={COLORS.neutral[400]}
+                keyboardType="numeric"
+                value={monthlyRent}
+                onChangeText={setMonthlyRent}
+              />
             </View>
-          </>
-        ) : null}
-
-        <View className="flex-row gap-4 mb-8">
-          <View className="flex-1">
-            <Text className="text-xs font-bold text-neutral-700 mb-1.5">Monthly Rent (₹) *</Text>
-            <TextInput
-              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
-              placeholder="6000"
-              keyboardType="numeric"
-              value={monthlyRent}
-              onChangeText={setMonthlyRent}
-            />
-          </View>
-          <View className="flex-1">
-            <Text className="text-xs font-bold text-neutral-700 mb-1.5">Security Deposit (₹)</Text>
-            <TextInput
-              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
-              placeholder="5000"
-              keyboardType="numeric"
-              value={securityDeposit}
-              onChangeText={setSecurityDeposit}
-            />
+            <View className="flex-1">
+              <Text className="text-xs font-bold text-neutral-700 mb-1.5">Security Deposit (₹)</Text>
+              <TextInput
+                className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
+                placeholder="5000"
+                placeholderTextColor={COLORS.neutral[400]}
+                keyboardType="numeric"
+                value={securityDeposit}
+                onChangeText={setSecurityDeposit}
+              />
+            </View>
           </View>
         </View>
       </ScrollView>
 
-      <View className="p-5 border-t border-neutral-100 bg-white">
+      <View className="p-5 border-t border-neutral-200 bg-white">
         <TouchableOpacity
-          className={`px-6 py-4 rounded-xl items-center ${isLoading ? 'bg-neutral-400' : 'bg-violet-600'}`}
+          className={`px-6 py-4 rounded-xl items-center ${isLoading ? 'bg-neutral-400' : 'bg-primary-600'}`}
           onPress={handleSave}
           disabled={isLoading}
         >

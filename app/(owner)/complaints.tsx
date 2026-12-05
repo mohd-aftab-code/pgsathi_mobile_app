@@ -6,8 +6,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchManagerComplaints, updateComplaintStatus } from '../../src/services/ownerService';
 import { extractErrorMessage } from '../../src/services/api';
 import { Wrench, CheckCircle2 } from 'lucide-react-native';
-import { Skeleton, ScreenHeader, EmptyState } from '../../src/components';
-import { COLORS } from '../../src/theme/tokens';
+import { Skeleton, ScreenHeader, EmptyState, StatusBadge } from '../../src/components';
+import { COLORS, SHADOWS } from '../../src/theme/tokens';
 import { formatDistanceToNow } from 'date-fns';
 import { useAuthStore } from '../../src/store/authStore';
 
@@ -42,9 +42,10 @@ export default function ComplaintsScreen() {
 
     return (
       <View
-        className={`bg-white rounded-2xl shadow-sm border p-4 mb-4 ${
-          isOpen ? (isUrgent ? 'border-red-200' : 'border-orange-200') : 'border-neutral-100'
+        className={`bg-white rounded-2xl border p-4 mb-4 ${
+          isOpen ? (isUrgent ? 'border-red-200' : 'border-orange-200') : 'border-neutral-200/80'
         }`}
+        style={SHADOWS.card}
       >
         <View className="flex-row items-start justify-between mb-3">
           <View className="flex-1 pr-4">
@@ -53,11 +54,7 @@ export default function ComplaintsScreen() {
             </Text>
             <Text className="text-xs text-neutral-500 mt-1">{item.listing?.title}</Text>
           </View>
-          <View className={`px-2 py-1 rounded border ${isOpen ? 'bg-orange-50 border-orange-200' : 'bg-green-50 border-green-200'}`}>
-            <Text className={`text-[10px] font-bold uppercase ${isOpen ? 'text-orange-700' : 'text-green-700'}`}>
-              {item.status}
-            </Text>
-          </View>
+          <StatusBadge label={item.status || 'OPEN'} />
         </View>
 
         {item.description ? (

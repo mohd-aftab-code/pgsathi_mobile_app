@@ -5,6 +5,7 @@ import { Share2, MousePointerClick, UserCheck, BadgeCheck, IndianRupee } from 'l
 import { useQuery } from '@tanstack/react-query';
 import { fetchPartnerDashboard } from '../../src/services/partnerService';
 import { ScreenHeader } from '../../src/components';
+import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
 export default function PartnerReferrals() {
   const { data, isLoading, refetch, isRefetching } = useQuery({
@@ -50,22 +51,22 @@ export default function PartnerReferrals() {
           </View>
 
           <View className="flex-row flex-wrap justify-between">
-            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-100 shadow-sm">
+            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-200/80" style={SHADOWS.card}>
               <MousePointerClick size={20} color="#2563eb" />
               <Text className="text-2xl font-black text-neutral-900 mt-2">{funnel.clicks ?? 0}</Text>
               <Text className="text-xs font-bold text-neutral-500 mt-0.5">Link Clicks</Text>
             </View>
-            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-100 shadow-sm">
-              <UserCheck size={20} color="#7c3aed" />
+            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-200/80" style={SHADOWS.card}>
+              <UserCheck size={20} color={COLORS.primary[600]} />
               <Text className="text-2xl font-black text-neutral-900 mt-2">{funnel.signups ?? 0}</Text>
               <Text className="text-xs font-bold text-neutral-500 mt-0.5">Signups ({funnel.clickToSignup ?? 0}%)</Text>
             </View>
-            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-100 shadow-sm">
+            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-200/80" style={SHADOWS.card}>
               <BadgeCheck size={20} color="#16a34a" />
               <Text className="text-2xl font-black text-neutral-900 mt-2">{funnel.paidOwners ?? 0}</Text>
               <Text className="text-xs font-bold text-neutral-500 mt-0.5">Paid Owners ({funnel.signupToPaid ?? 0}%)</Text>
             </View>
-            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-100 shadow-sm">
+            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-200/80" style={SHADOWS.card}>
               <IndianRupee size={20} color="#ea580c" />
               <Text className="text-2xl font-black text-neutral-900 mt-2">₹{(funnel.earned ?? 0).toLocaleString('en-IN')}</Text>
               <Text className="text-xs font-bold text-neutral-500 mt-0.5">Total Commission</Text>

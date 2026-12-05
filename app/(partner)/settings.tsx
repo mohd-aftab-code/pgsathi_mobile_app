@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Switch, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { ArrowLeft, Save } from 'lucide-react-native';
+import { Save } from 'lucide-react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchPartnerProfile, updatePartnerProfile } from '../../src/services/partnerService';
 import { extractErrorMessage } from '../../src/services/api';
+import { ScreenHeader } from '../../src/components';
+import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
 export default function PartnerSettingsScreen() {
-  const router = useRouter();
   const queryClient = useQueryClient();
 
   const { data: profile, isLoading } = useQuery({
@@ -67,41 +67,38 @@ export default function PartnerSettingsScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-neutral-50">
-      <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-200 bg-white">
-        <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <ArrowLeft size={24} color="#171717" />
-        </TouchableOpacity>
-        <Text className="text-xl font-black text-neutral-900">Payout & Settings</Text>
-      </View>
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas">
+      <ScreenHeader title="Payout & Settings" subtitle="Bank, UPI & notification preferences" />
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#7c3aed" />
+          <ActivityIndicator size="large" color={COLORS.primary[600]} />
         </View>
       ) : (
         <>
           <ScrollView className="flex-1 p-5" showsVerticalScrollIndicator={false}>
-            <Text className="text-base font-black text-neutral-900 mb-3">Bank & PAN Details (for Payouts)</Text>
+            <View className="bg-white rounded-2xl p-4 border border-neutral-200/80 mb-5" style={SHADOWS.card}>
+              <Text className="text-base font-black text-neutral-900 mb-3">Bank & PAN Details (for Payouts)</Text>
 
-            <TextInput value={panNumber} onChangeText={setPanNumber} autoCapitalize="characters" placeholder="PAN Number" className="bg-white border border-neutral-200 rounded-xl px-4 h-12 mb-3" />
-            <TextInput value={upiId} onChangeText={setUpiId} autoCapitalize="none" placeholder="UPI ID (e.g. name@upi)" className="bg-white border border-neutral-200 rounded-xl px-4 h-12 mb-3" />
-            <TextInput value={bankName} onChangeText={setBankName} placeholder="Bank Name" className="bg-white border border-neutral-200 rounded-xl px-4 h-12 mb-3" />
-            <TextInput value={bankAccountNo} onChangeText={setBankAccountNo} keyboardType="numeric" placeholder="Bank Account Number" className="bg-white border border-neutral-200 rounded-xl px-4 h-12 mb-3" />
-            <TextInput value={bankIfsc} onChangeText={setBankIfsc} autoCapitalize="characters" placeholder="IFSC Code" className="bg-white border border-neutral-200 rounded-xl px-4 h-12 mb-6" />
+              <TextInput value={panNumber} onChangeText={setPanNumber} autoCapitalize="characters" placeholder="PAN Number" placeholderTextColor={COLORS.neutral[400]} className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 h-12 mb-3 text-neutral-900" />
+              <TextInput value={upiId} onChangeText={setUpiId} autoCapitalize="none" placeholder="UPI ID (e.g. name@upi)" placeholderTextColor={COLORS.neutral[400]} className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 h-12 mb-3 text-neutral-900" />
+              <TextInput value={bankName} onChangeText={setBankName} placeholder="Bank Name" placeholderTextColor={COLORS.neutral[400]} className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 h-12 mb-3 text-neutral-900" />
+              <TextInput value={bankAccountNo} onChangeText={setBankAccountNo} keyboardType="numeric" placeholder="Bank Account Number" placeholderTextColor={COLORS.neutral[400]} className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 h-12 mb-3 text-neutral-900" />
+              <TextInput value={bankIfsc} onChangeText={setBankIfsc} autoCapitalize="characters" placeholder="IFSC Code" placeholderTextColor={COLORS.neutral[400]} className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 h-12 text-neutral-900" />
+            </View>
 
             <Text className="text-base font-black text-neutral-900 mb-3">Notification Preferences</Text>
-            <View className="bg-white rounded-2xl p-4 border border-neutral-200 mb-3 flex-row justify-between items-center">
+            <View className="bg-white rounded-2xl p-4 border border-neutral-200/80 mb-3 flex-row justify-between items-center" style={SHADOWS.card}>
               <Text className="font-bold text-neutral-900">In-App Alerts</Text>
-              <Switch value={notifyInApp} onValueChange={setNotifyInApp} />
+              <Switch value={notifyInApp} onValueChange={setNotifyInApp} trackColor={{ true: COLORS.primary[600] }} />
             </View>
-            <View className="bg-white rounded-2xl p-4 border border-neutral-200 mb-3 flex-row justify-between items-center">
+            <View className="bg-white rounded-2xl p-4 border border-neutral-200/80 mb-3 flex-row justify-between items-center" style={SHADOWS.card}>
               <Text className="font-bold text-neutral-900">Email Notifications</Text>
-              <Switch value={notifyEmail} onValueChange={setNotifyEmail} />
+              <Switch value={notifyEmail} onValueChange={setNotifyEmail} trackColor={{ true: COLORS.primary[600] }} />
             </View>
-            <View className="bg-white rounded-2xl p-4 border border-neutral-200 mb-6 flex-row justify-between items-center">
+            <View className="bg-white rounded-2xl p-4 border border-neutral-200/80 mb-6 flex-row justify-between items-center" style={SHADOWS.card}>
               <Text className="font-bold text-neutral-900">WhatsApp Updates</Text>
-              <Switch value={notifyWhatsapp} onValueChange={setNotifyWhatsapp} />
+              <Switch value={notifyWhatsapp} onValueChange={setNotifyWhatsapp} trackColor={{ true: COLORS.primary[600] }} />
             </View>
           </ScrollView>
 
@@ -109,7 +106,7 @@ export default function PartnerSettingsScreen() {
             <TouchableOpacity
               onPress={handleSaveAll}
               disabled={saving}
-              className="bg-neutral-900 h-13 py-3.5 rounded-xl flex-row items-center justify-center gap-2"
+              className="bg-primary-600 h-13 py-3.5 rounded-xl flex-row items-center justify-center gap-2"
             >
               <Save size={18} color="#fff" />
               <Text className="text-white font-bold text-base">{saving ? 'Saving...' : 'Save Settings'}</Text>

@@ -17,6 +17,7 @@ import { UtensilsCrossed, Edit2, X } from 'lucide-react-native';
 import { fetchManageMess, updateManageMess } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
 import { ScreenHeader } from '../../../../src/components';
+import { SHADOWS } from '../../../../src/theme/tokens';
 
 const DAYS = [
   { id: 1, label: 'Monday' },
@@ -101,7 +102,7 @@ export default function MessMenu() {
           {DAYS.map((day) => {
             const menu = getMenuForDay(day.id);
             return (
-              <View key={day.id} className="bg-white p-4 rounded-2xl mb-4 border border-neutral-100 shadow-sm">
+              <View key={day.id} className="bg-white p-4 rounded-2xl mb-4 border border-neutral-200/80" style={SHADOWS.card}>
                 <View className="flex-row items-center justify-between mb-3">
                   <View className="flex-row items-center">
                     <UtensilsCrossed size={16} color="#ea580c" />

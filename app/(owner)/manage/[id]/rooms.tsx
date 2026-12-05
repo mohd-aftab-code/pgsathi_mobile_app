@@ -3,9 +3,11 @@ import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, Alert, Refre
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter, useSegments } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Plus, BedDouble, Trash2 } from 'lucide-react-native';
+import { Plus, BedDouble, Trash2 } from 'lucide-react-native';
 import { fetchListingRooms, deleteManageRoom } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
+import { ScreenHeader, EmptyState } from '../../../../src/components';
+import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
 
 export default function RoomsManagement() {
   const { id } = useLocalSearchParams();
@@ -39,7 +41,7 @@ export default function RoomsManagement() {
   };
 
   const renderRoom = ({ item }: { item: any }) => (
-    <View className="bg-white p-4 rounded-2xl mb-4 border border-neutral-100 shadow-sm">
+    <View className="bg-white p-4 rounded-2xl mb-4 border border-neutral-200/80" style={SHADOWS.card}>
       <View className="flex-row justify-between items-start mb-2">
         <View>
           <Text className="text-lg font-bold text-neutral-900">Room {item.name}</Text>
@@ -47,15 +49,15 @@ export default function RoomsManagement() {
             Floor: {item.floor || 'N/A'} • {item.sharing}-Sharing
           </Text>
         </View>
-        <TouchableOpacity onPress={() => handleDeleteRoom(item)} className="bg-red-50 p-2 rounded-xl">
+        <TouchableOpacity onPress={() => handleDeleteRoom(item)} className="bg-red-50 border border-red-100 p-2 rounded-xl">
           <Trash2 size={16} color="#dc2626" />
         </TouchableOpacity>
       </View>
 
       <View className="flex-row justify-between items-end mt-4">
         <View className="flex-row items-center gap-2">
-          <View className="bg-purple-50 p-2 rounded-xl">
-            <BedDouble size={20} color="#7c3aed" />
+          <View className="bg-primary-50 border border-primary-100 p-2 rounded-xl">
+            <BedDouble size={20} color={COLORS.primary[600]} />
           </View>
           <View>
             <Text className="text-sm font-bold text-neutral-900">
@@ -76,25 +78,23 @@ export default function RoomsManagement() {
   );
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-neutral-50">
-      <View className="px-5 pt-6 pb-4 flex-row justify-between items-center border-b border-neutral-200 bg-white">
-        <View className="flex-row items-center">
-          <TouchableOpacity onPress={() => router.back()} className="mr-3">
-            <ArrowLeft size={24} color="#171717" />
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas">
+      <ScreenHeader
+        title="Rooms & Beds"
+        subtitle={`${rooms?.length ?? 0} rooms configured`}
+        rightSlot={
+          <TouchableOpacity
+            className="w-10 h-10 rounded-xl items-center justify-center bg-primary-600"
+            onPress={() => router.push(`${base}/manage/${id}/add-room` as any)}
+          >
+            <Plus size={20} color="#ffffff" />
           </TouchableOpacity>
-          <Text className="text-xl font-black text-neutral-900">Rooms & Beds</Text>
-        </View>
-        <TouchableOpacity
-          className="w-10 h-10 rounded-full items-center justify-center bg-violet-600"
-          onPress={() => router.push(`${base}/manage/${id}/add-room` as any)}
-        >
-          <Plus size={22} color="#ffffff" />
-        </TouchableOpacity>
-      </View>
+        }
+      />
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#7c3aed" />
+          <ActivityIndicator size="large" color={COLORS.primary[600]} />
         </View>
       ) : error ? (
         <View className="flex-1 justify-center items-center px-6">
@@ -109,19 +109,13 @@ export default function RoomsManagement() {
           contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <View className="items-center justify-center mt-10 p-6 bg-white rounded-3xl border border-neutral-100">
-              <BedDouble size={28} color="#9ca3af" />
-              <Text className="text-lg font-black text-neutral-900 mt-3 mb-2">No Rooms Added</Text>
-              <Text className="text-neutral-500 text-center mb-6 text-sm">
-                Add rooms to this property to start managing beds and tenants.
-              </Text>
-              <TouchableOpacity
-                className="bg-violet-600 px-6 py-3 rounded-xl"
-                onPress={() => router.push(`${base}/manage/${id}/add-room` as any)}
-              >
-                <Text className="text-white font-bold">Add First Room</Text>
-              </TouchableOpacity>
-            </View>
+            <EmptyState
+              icon={<BedDouble size={28} color={COLORS.primary[600]} />}
+              title="No Rooms Added"
+              description="Add rooms to this property to start managing beds and tenants."
+              actionLabel="Add First Room"
+              onAction={() => router.push(`${base}/manage/${id}/add-room` as any)}
+            />
           }
         />
       )}

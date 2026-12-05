@@ -5,7 +5,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { BellRing, MessageCircle } from 'lucide-react-native';
 import { useQuery } from '@tanstack/react-query';
 import { fetchManageReminders } from '../../../../src/services/ownerService';
-import { ScreenHeader } from '../../../../src/components';
+import { ScreenHeader, EmptyState } from '../../../../src/components';
+import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
 
 export default function RemindersScreen() {
   const { id } = useLocalSearchParams();
@@ -51,12 +52,17 @@ export default function RemindersScreen() {
             </View>
           )}
           ListEmptyComponent={
-            <View className="bg-white p-8 rounded-3xl border border-neutral-100 items-center mt-4">
-              <Text className="text-green-600 font-bold">All tenants have paid for this month! 🎉</Text>
-            </View>
+            <EmptyState
+              icon={<BellRing size={28} color="#16a34a" />}
+              title="All Caught Up"
+              description="All tenants have paid their rent for this month!"
+            />
           }
           renderItem={({ item }) => (
-            <View className="bg-white p-4 rounded-2xl mb-3 border border-neutral-100 shadow-sm flex-row items-center justify-between">
+            <View
+              className="bg-white p-4 rounded-2xl mb-3 border border-neutral-200/80 flex-row items-center justify-between"
+              style={SHADOWS.card}
+            >
               <View className="flex-1 pr-3">
                 <Text className="font-bold text-neutral-900 text-base">{item.name}</Text>
                 <Text className="text-xs text-neutral-500">

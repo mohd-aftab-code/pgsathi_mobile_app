@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchOwnerAnalytics } from '../../src/services/ownerService';
 import { useAuthStore } from '../../src/store/authStore';
 import { ScreenHeader } from '../../src/components';
-import { COLORS } from '../../src/theme/tokens';
+import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
 export default function Analytics() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -41,7 +41,7 @@ export default function Analytics() {
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
         >
           <View className="flex-row flex-wrap justify-between mb-6">
-            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-100 shadow-sm">
+            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-200/80" style={SHADOWS.card}>
               <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mb-3">
                 <Eye size={20} color="#2563eb" />
               </View>
@@ -49,7 +49,7 @@ export default function Analytics() {
               <Text className="text-xs font-bold text-neutral-500 uppercase">Total Views</Text>
             </View>
 
-            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-100 shadow-sm">
+            <View className="bg-white w-[48%] p-4 rounded-2xl mb-4 border border-neutral-200/80" style={SHADOWS.card}>
               <View className="w-10 h-10 rounded-full bg-orange-50 items-center justify-center mb-3">
                 <Users size={20} color="#ea580c" />
               </View>
@@ -57,7 +57,7 @@ export default function Analytics() {
               <Text className="text-xs font-bold text-neutral-500 uppercase">Leads (30d)</Text>
             </View>
 
-            <View className="bg-white w-[48%] p-4 rounded-2xl border border-neutral-100 shadow-sm">
+            <View className="bg-white w-[48%] p-4 rounded-2xl border border-neutral-200/80" style={SHADOWS.card}>
               <View className="w-10 h-10 rounded-full bg-emerald-50 items-center justify-center mb-3">
                 <Building2 size={20} color="#059669" />
               </View>
@@ -65,9 +65,9 @@ export default function Analytics() {
               <Text className="text-xs font-bold text-neutral-500 uppercase">Total PGs</Text>
             </View>
 
-            <View className="bg-white w-[48%] p-4 rounded-2xl border border-neutral-100 shadow-sm">
-              <View className="w-10 h-10 rounded-full bg-violet-50 items-center justify-center mb-3">
-                <TrendingUp size={20} color="#7c3aed" />
+            <View className="bg-white w-[48%] p-4 rounded-2xl border border-neutral-200/80" style={SHADOWS.card}>
+              <View className="w-10 h-10 rounded-full bg-primary-50 items-center justify-center mb-3">
+                <TrendingUp size={20} color={COLORS.primary[600]} />
               </View>
               <Text className="text-2xl font-black text-neutral-900 mb-1">{stats.conversion || 0}%</Text>
               <Text className="text-xs font-bold text-neutral-500 uppercase">Conversion</Text>
@@ -75,7 +75,7 @@ export default function Analytics() {
           </View>
 
           {/* Monthly Trend */}
-          <View className="bg-white p-5 rounded-3xl border border-neutral-100 shadow-sm mb-6">
+          <View className="bg-white p-5 rounded-3xl border border-neutral-200/80 mb-6" style={SHADOWS.card}>
             <Text className="text-base font-black text-neutral-900 mb-4">Last 6 Months Leads</Text>
             {trend.map((pt: any) => (
               <View key={pt.month} className="mb-3">
@@ -95,7 +95,7 @@ export default function Analytics() {
 
           {/* Lead Sources */}
           {sources.length > 0 && (
-            <View className="bg-white p-5 rounded-3xl border border-neutral-100 shadow-sm mb-10">
+            <View className="bg-white p-5 rounded-3xl border border-neutral-200/80 mb-10" style={SHADOWS.card}>
               <Text className="text-base font-black text-neutral-900 mb-3">Lead Sources</Text>
               {sources.map((s: any, i: number) => (
                 <View key={i} className="flex-row justify-between py-2.5 border-b border-neutral-100">

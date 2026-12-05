@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Alert, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { ArrowLeft, Star, Check, X } from 'lucide-react-native';
+import { Star, Check, X } from 'lucide-react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchOwnerReviews, moderateOwnerReview } from '../../src/services/ownerService';
 import { extractErrorMessage } from '../../src/services/api';
+import { ScreenHeader, EmptyState, StatusBadge } from '../../src/components';
+import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
 export default function Reviews() {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState<number | null>(null);
 
@@ -30,10 +30,10 @@ export default function Reviews() {
   };
 
   const renderReview = ({ item }: { item: any }) => (
-    <View className="bg-white p-4 rounded-2xl mb-4 border border-neutral-100 shadow-sm">
+    <View className="bg-white p-4 rounded-2xl mb-4 border border-neutral-200/80" style={SHADOWS.card}>
       <View className="flex-row justify-between items-center mb-2">
         <Text className="text-sm font-bold text-neutral-900">{item.user?.name || 'Tenant'}</Text>
-        <View className="flex-row items-center bg-orange-50 px-2 py-1 rounded-md">
+        <View className="flex-row items-center bg-orange-50 px-2 py-1 rounded-md border border-orange-100">
           <Star size={12} color="#f59e0b" fill="#f59e0b" />
           <Text className="text-xs font-bold text-orange-700 ml-1">{item.rating}</Text>
         </View>
@@ -63,24 +63,19 @@ export default function Reviews() {
             </TouchableOpacity>
           </View>
         ) : (
-          <Text className="text-xs font-bold text-green-600">Published</Text>
+          <StatusBadge label="PUBLISHED" />
         )}
       </View>
     </View>
   );
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-neutral-50">
-      <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-200 bg-white">
-        <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <ArrowLeft size={24} color="#171717" />
-        </TouchableOpacity>
-        <Text className="text-xl font-black text-neutral-900">Tenant Reviews</Text>
-      </View>
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas">
+      <ScreenHeader title="Tenant Reviews" subtitle="Approve or moderate resident feedback" />
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#f59e0b" />
+          <ActivityIndicator size="large" color={COLORS.primary[600]} />
         </View>
       ) : error ? (
         <View className="flex-1 justify-center items-center px-6">
@@ -95,11 +90,11 @@ export default function Reviews() {
           contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <View className="items-center justify-center mt-10 p-6 bg-white rounded-3xl border border-neutral-100">
-              <Star size={28} color="#9ca3af" />
-              <Text className="text-lg font-black text-neutral-900 mt-3 mb-1">No Reviews Yet</Text>
-              <Text className="text-neutral-500 text-center text-sm">Reviews from your tenants will appear here.</Text>
-            </View>
+            <EmptyState
+              icon={<Star size={28} color={COLORS.primary[600]} />}
+              title="No Reviews Yet"
+              description="Reviews from your tenants will appear here once submitted."
+            />
           }
         />
       )}

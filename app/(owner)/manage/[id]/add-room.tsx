@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { createManageRoom } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
+import { ScreenHeader } from '../../../../src/components';
+import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
 
 export default function AddRoom() {
   const { id } = useLocalSearchParams();
@@ -52,84 +53,85 @@ export default function AddRoom() {
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-white">
-      <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-100">
-        <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <ArrowLeft size={24} color="#171717" />
-        </TouchableOpacity>
-        <Text className="text-xl font-black text-neutral-900">Add Room</Text>
-      </View>
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas">
+      <ScreenHeader title="Add Room" subtitle="Configure room sharing, floor and bed pricing" />
 
-      <ScrollView className="flex-1 px-5 pt-6" showsVerticalScrollIndicator={false}>
-        <View className="mb-4">
-          <Text className="text-sm font-bold text-neutral-700 mb-2">Room Name / Number *</Text>
-          <TextInput
-            className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
-            placeholder="e.g. 101 or A-1"
-            value={name}
-            onChangeText={setName}
-          />
-        </View>
-
-        <View className="mb-4">
-          <Text className="text-sm font-bold text-neutral-700 mb-2">Floor (Optional)</Text>
-          <TextInput
-            className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
-            placeholder="e.g. 1st Floor, Ground"
-            value={floor}
-            onChangeText={setFloor}
-          />
-        </View>
-
-        <View className="mb-4">
-          <Text className="text-sm font-bold text-neutral-700 mb-2">Room Type *</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {roomTypes.map((t) => (
-              <TouchableOpacity
-                key={t.value}
-                onPress={() => {
-                  setType(t.value);
-                  setBedsCount(t.beds);
-                }}
-                className={`px-4 py-2 rounded-xl border ${
-                  type === t.value ? 'bg-violet-50 border-violet-600' : 'bg-white border-neutral-200'
-                }`}
-              >
-                <Text className={`font-semibold ${type === t.value ? 'text-violet-700' : 'text-neutral-600'}`}>
-                  {t.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        <View className="flex-row gap-4 mb-4">
-          <View className="flex-1">
-            <Text className="text-sm font-bold text-neutral-700 mb-2">Price per Bed (₹) *</Text>
+      <ScrollView className="flex-1 px-5 pt-5" showsVerticalScrollIndicator={false}>
+        <View className="bg-white rounded-2xl p-4 border border-neutral-200/80 mb-5" style={SHADOWS.card}>
+          <View className="mb-4">
+            <Text className="text-xs font-bold text-neutral-700 mb-2">Room Name / Number *</Text>
             <TextInput
               className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
-              placeholder="6000"
-              keyboardType="numeric"
-              value={price}
-              onChangeText={setPrice}
+              placeholder="e.g. 101 or A-1"
+              placeholderTextColor={COLORS.neutral[400]}
+              value={name}
+              onChangeText={setName}
             />
           </View>
-          <View className="flex-1">
-            <Text className="text-sm font-bold text-neutral-700 mb-2">Number of Beds *</Text>
+
+          <View className="mb-4">
+            <Text className="text-xs font-bold text-neutral-700 mb-2">Floor (Optional)</Text>
             <TextInput
               className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
-              placeholder="1"
-              keyboardType="numeric"
-              value={bedsCount}
-              onChangeText={setBedsCount}
+              placeholder="e.g. 1st Floor, Ground"
+              placeholderTextColor={COLORS.neutral[400]}
+              value={floor}
+              onChangeText={setFloor}
             />
+          </View>
+
+          <View className="mb-4">
+            <Text className="text-xs font-bold text-neutral-700 mb-2">Room Type *</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {roomTypes.map((t) => (
+                <TouchableOpacity
+                  key={t.value}
+                  onPress={() => {
+                    setType(t.value);
+                    setBedsCount(t.beds);
+                  }}
+                  className={`px-3.5 py-2 rounded-xl border ${
+                    type === t.value ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                  }`}
+                >
+                  <Text className={`font-bold text-xs ${type === t.value ? 'text-white' : 'text-neutral-600'}`}>
+                    {t.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          <View className="flex-row gap-4">
+            <View className="flex-1">
+              <Text className="text-xs font-bold text-neutral-700 mb-2">Price per Bed (₹) *</Text>
+              <TextInput
+                className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
+                placeholder="6000"
+                placeholderTextColor={COLORS.neutral[400]}
+                keyboardType="numeric"
+                value={price}
+                onChangeText={setPrice}
+              />
+            </View>
+            <View className="flex-1">
+              <Text className="text-xs font-bold text-neutral-700 mb-2">Number of Beds *</Text>
+              <TextInput
+                className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
+                placeholder="1"
+                placeholderTextColor={COLORS.neutral[400]}
+                keyboardType="numeric"
+                value={bedsCount}
+                onChangeText={setBedsCount}
+              />
+            </View>
           </View>
         </View>
       </ScrollView>
 
-      <View className="p-5 border-t border-neutral-100 bg-white">
+      <View className="p-5 border-t border-neutral-200 bg-white">
         <TouchableOpacity
-          className={`px-6 py-4 rounded-xl items-center ${isLoading ? 'bg-neutral-400' : 'bg-violet-600'}`}
+          className={`px-6 py-4 rounded-xl items-center ${isLoading ? 'bg-neutral-400' : 'bg-primary-600'}`}
           onPress={handleSave}
           disabled={isLoading}
         >
