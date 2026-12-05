@@ -1,19 +1,64 @@
 import { api } from './api';
 
 export interface Listing {
-  id: string;
+  id: number | string;
   title: string;
   priceMin: number;
+  priceMax?: number;
   genderAllowed: 'BOYS' | 'GIRLS' | 'COED';
   address: string;
-  city?: { name: string };
-  locality?: { name: string };
-  photos?: { url: string }[];
+  landmark?: string;
+  pincode?: string;
+  description?: string;
+  securityDeposit?: number;
+  foodIncluded?: boolean;
+  isFeatured?: boolean;
+  isVerified?: boolean;
+  roomTypes?: string[];
+  totalViews?: number;
+  city?: { id?: number; name: string; slug?: string };
+  locality?: { id?: number; name: string; slug?: string };
+  photos?: { id?: number; url: string }[];
+  amenities?: { amenity: { id: number; name: string; slug: string } }[];
 }
 
-export const fetchListings = async (limit = 10): Promise<Listing[]> => {
-  const response = await api.get(`/listings?limit=${limit}`);
+export interface ListingQueryParams {
+  limit?: number;
+  city?: string;
+  gender?: string;
+  q?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  foodIncluded?: boolean;
+  sort?: 'featured' | 'price_asc' | 'price_desc' | 'newest';
+}
+
+export const fetchHomeOverview = async (): Promise<{
+  stats: { pgCount: number; cityCount: number; tenantCount: number; ownerCount: number };
+  topCities: { id: number; name: string; slug: string; state: string; image: string; pgCount: number; localityCount: number }[];
+}> => {
+  const response = await api.get('/home');
   return response.data.data;
+};
+
+export const fetchListings = async (params: number | ListingQueryParams = 15): Promise<Listing[]> => {
+  const opts: ListingQueryParams = typeof params === 'number' ? { limit: params } : params;
+  const query = new URLSearchParams();
+  if (opts.limit) query.set('limit', String(opts.limit));
+  if (opts.city) query.set('city', opts.city);
+  if (opts.gender) query.set('gender', opts.gender);
+  if (opts.q) query.set('q', opts.q);
+  if (opts.minPrice !== undefined) query.set('minPrice', String(opts.minPrice));
+  if (opts.maxPrice !== undefined) query.set('maxPrice', String(opts.maxPrice));
+  if (opts.foodIncluded) query.set('foodIncluded', 'true');
+  if (opts.sort) query.set('sort', opts.sort);
+  const response = await api.get(`/listings?${query.toString()}`);
+  return response.data.data;
+};
+
+export const fetchCities = async (): Promise<any[]> => {
+  const response = await api.get('/cities?localities=true');
+  return response.data.data || [];
 };
 
 export const fetchListingById = async (id: string): Promise<any> => {
@@ -21,33 +66,110 @@ export const fetchListingById = async (id: string): Promise<any> => {
   return response.data.data;
 };
 
-export const fetchOwnerListings = async (): Promise<any[]> => {
-  const response = await api.get('/owner/listings');
+export const toggleSaveListing = async (id: string | number): Promise<{ saved: boolean }> => {
+  const response = await api.post(`/listings/${id}/save`);
+  return response.data;
+};
+
+export const submitListingLead = async (payload: {
+  listingId: number;
+  name: string;
+  phone: string;
+  message?: string;
+  moveInDate?: string;
+}) => {
+  const response = await api.post('/leads', { ...payload, source: 'MOBILE_APP' });
+  return response.data;
+};
+
+export const bookListingVisit = async (payload: {
+  listingId: number;
+  name: string;
+  phone: string;
+  visitDate: string;
+}) => {
+  const response = await api.post('/visits', payload);
+  return response.data;
+};
+
+export const submitListingReview = async (listingId: string | number, payload: { rating: number; comment?: string }) => {
+  const response = await api.post(`/listings/${listingId}/reviews`, payload);
+  return response.data;
+};
+
+// ── Tenant Portal APIs ────────────────────────────────────────────────────────
+export const fetchTenantDashboard = async () => {
+  const response = await api.get('/tenant/dashboard');
   return response.data.data;
 };
 
-export const fetchOwnerLeads = async (): Promise<any[]> => {
-  const response = await api.get('/owner/leads');
+export const fetchTenantBookings = async () => {
+  const response = await api.get('/tenant/bookings');
   return response.data.data;
 };
 
-export const fetchOwnerAnalytics = async (): Promise<any> => {
-  const response = await api.get('/owner/analytics');
+export const fetchTenantRent = async () => {
+  const response = await api.get('/tenant/rent');
   return response.data.data;
 };
 
-export const fetchManagerTenants = async (): Promise<any[]> => {
-  const response = await api.get('/manager/tenants');
+export const fetchTenantSaved = async () => {
+  const response = await api.get('/tenant/saved');
   return response.data.data;
 };
 
-export const fetchManagerComplaints = async (): Promise<any[]> => {
-  const response = await api.get('/manager/complaints');
+export const fetchTenantComplaints = async () => {
+  const response = await api.get('/tenant/complaints');
   return response.data.data;
 };
 
-export const fetchListingRooms = async (listingId: string): Promise<any[]> => {
-  const response = await api.get(`/rooms?listingId=${listingId}`);
+export const submitTenantComplaint = async (payload: { title: string; description?: string; category: string }) => {
+  const response = await api.post('/tenant/complaints', payload);
+  return response.data;
+};
+
+export const activateTenantPartner = async () => {
+  const response = await api.post('/tenant/partner-activate');
+  return response.data;
+};
+
+// ── Account & Notifications ───────────────────────────────────────────────────
+export const fetchNotifications = async (limit = 30) => {
+  const response = await api.get(`/notifications?limit=${limit}`);
+  return response.data;
+};
+
+export const markNotificationRead = async (id?: number) => {
+  const response = await api.patch('/notifications', id ? { id } : {});
+  return response.data;
+};
+
+export const updateAccountProfile = async (payload: {
+  name?: string;
+  email?: string;
+  whatsappNumber?: string;
+  whatsappOptIn?: boolean;
+}) => {
+  const response = await api.patch('/account/profile', payload);
+  return response.data;
+};
+
+export const changeAccountPassword = async (payload: { currentPassword?: string; newPassword: string }) => {
+  const response = await api.post('/account/change-password', payload);
+  return response.data;
+};
+
+export const fetchAccountReferral = async () => {
+  const response = await api.get('/account/referral');
   return response.data.data;
 };
 
+// Re-export owner/manager helpers so existing imports continue working seamlessly
+export {
+  fetchOwnerListings,
+  fetchOwnerLeads,
+  fetchOwnerAnalytics,
+  fetchManagerTenants,
+  fetchManagerComplaints,
+  fetchListingRooms,
+} from './ownerService';

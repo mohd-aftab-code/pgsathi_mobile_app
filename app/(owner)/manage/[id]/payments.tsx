@@ -1,53 +1,135 @@
-import { View, Text, SafeAreaView, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  FlatList,
+  ActivityIndicator,
+  Modal,
+  TextInput,
+  ScrollView,
+  Alert,
+  RefreshControl,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Plus, CreditCard, CheckCircle } from 'lucide-react-native';
-import { api } from '../../../../src/services/api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Plus, IndianRupee, Trash2, X } from 'lucide-react-native';
+import {
+  fetchManagePayments,
+  fetchManagerTenants,
+  recordManagePayment,
+  voidManagePayment,
+} from '../../../../src/services/ownerService';
+import { extractErrorMessage } from '../../../../src/services/api';
 
 export default function Payments() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
-  const { data: payments, isLoading, error } = useQuery({
+  const [modalOpen, setModalOpen] = useState(false);
+  const [tenantId, setTenantId] = useState<number | null>(null);
+  const [amount, setAmount] = useState('');
+  const [mode, setMode] = useState('UPI');
+  const [type, setType] = useState('RENT');
+  const [saving, setSaving] = useState(false);
+
+  const { data: payments, isLoading, refetch, isRefetching } = useQuery({
     queryKey: ['pg-payments', id],
-    queryFn: async () => {
-      const response = await api.get(`/manage/payments?listingId=${id}`);
-      return response.data.data;
-    },
+    queryFn: () => fetchManagePayments(id as string),
     enabled: !!id,
   });
 
+  const { data: tenants } = useQuery({
+    queryKey: ['manager-tenants', id],
+    queryFn: () => fetchManagerTenants(id as string),
+    enabled: modalOpen,
+  });
+
+  const handleRecord = async () => {
+    if (!tenantId || !amount) return Alert.alert('Required', 'Select tenant and enter amount.');
+    setSaving(true);
+    try {
+      const now = new Date();
+      const forMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      await recordManagePayment({
+        tenantId,
+        amount: parseInt(amount, 10),
+        type,
+        mode,
+        forMonth,
+      });
+      setModalOpen(false);
+      setAmount('');
+      queryClient.invalidateQueries({ queryKey: ['pg-payments', id] });
+      Alert.alert('Recorded', 'Payment recorded successfully.');
+    } catch (err: any) {
+      Alert.alert('Error', extractErrorMessage(err, 'Failed to record payment'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleVoid = (paymentId: number) => {
+    Alert.alert('Void Payment?', 'Mark this payment as voided?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Void',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await voidManagePayment(paymentId);
+            queryClient.invalidateQueries({ queryKey: ['pg-payments', id] });
+          } catch (err: any) {
+            Alert.alert('Error', extractErrorMessage(err, 'Failed to void payment'));
+          }
+        },
+      },
+    ]);
+  };
+
   const renderPayment = ({ item }: { item: any }) => (
-    <View className="bg-white p-4 rounded-2xl mb-4 border border-neutral-100 shadow-sm flex-row items-center justify-between">
-      <View className="flex-row items-center flex-1">
-        <View className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mr-4">
-          <CreditCard size={24} color="#2563eb" />
+    <View className="bg-white p-4 rounded-2xl mb-3 border border-neutral-100 shadow-sm flex-row items-center justify-between">
+      <View className="flex-row items-center flex-1 pr-2">
+        <View className="w-11 h-11 rounded-xl bg-blue-50 items-center justify-center mr-3">
+          <IndianRupee size={20} color="#2563eb" />
         </View>
         <View className="flex-1">
-          <Text className="text-lg font-bold text-neutral-900" numberOfLines={1}>{item.tenant?.name || 'Tenant'}</Text>
-          <Text className="text-xs text-neutral-500 font-medium">Type: {item.type} • {item.method}</Text>
+          <Text className="text-base font-bold text-neutral-900" numberOfLines={1}>
+            {item.tenant?.name || 'Tenant'}
+          </Text>
+          <Text className="text-xs text-neutral-500">
+            {item.type} • {item.mode} {item.receiptNo ? `• ${item.receiptNo}` : ''}
+          </Text>
+          <Text className="text-xs text-neutral-400 mt-0.5">
+            {new Date(item.paidOn).toLocaleDateString('en-IN')}
+          </Text>
         </View>
       </View>
       <View className="items-end">
-        <Text className="text-base font-black text-blue-600">+₹{item.amount}</Text>
-        <Text className="text-xs text-neutral-400 mt-1">{new Date(item.paidOn).toLocaleDateString()}</Text>
+        <Text className="text-base font-black text-green-600">+₹{item.amount}</Text>
+        <TouchableOpacity onPress={() => handleVoid(item.id)} className="mt-1 p-1">
+          <Trash2 size={14} color="#dc2626" />
+        </TouchableOpacity>
       </View>
     </View>
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-neutral-50">
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-neutral-50">
       <View className="px-5 pt-6 pb-4 flex-row justify-between items-center border-b border-neutral-200 bg-white">
         <View className="flex-row items-center">
           <TouchableOpacity onPress={() => router.back()} className="mr-3">
             <ArrowLeft size={24} color="#171717" />
           </TouchableOpacity>
-          <Text className="text-xl font-black text-neutral-900">Payments Received</Text>
+          <Text className="text-xl font-black text-neutral-900">Payments</Text>
         </View>
-        <TouchableOpacity 
-          className="bg-blue-600 w-10 h-10 rounded-full flex items-center justify-center"
+        <TouchableOpacity
+          onPress={() => setModalOpen(true)}
+          className="bg-blue-600 w-10 h-10 rounded-full items-center justify-center"
         >
-          <Plus size={24} color="#ffffff" />
+          <Plus size={22} color="#fff" />
         </TouchableOpacity>
       </View>
 
@@ -55,28 +137,63 @@ export default function Payments() {
         <View className="flex-1 justify-center items-center">
           <ActivityIndicator size="large" color="#2563eb" />
         </View>
-      ) : error ? (
-        <View className="flex-1 justify-center items-center px-6">
-          <Text className="text-red-500 text-center font-bold">Failed to load payments.</Text>
-        </View>
       ) : (
         <FlatList
           data={payments || []}
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderPayment}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
           contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-          showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <View className="items-center justify-center mt-10 p-6 bg-white rounded-3xl border border-neutral-100 shadow-sm">
-              <View className="w-16 h-16 bg-neutral-100 rounded-full flex items-center justify-center mb-4">
-                <CheckCircle size={28} color="#9ca3af" />
-              </View>
-              <Text className="text-lg font-black text-neutral-900 mb-2">No Payments Received</Text>
-              <Text className="text-neutral-500 text-center mb-6">Record incoming payments from tenants to keep your accounts up to date.</Text>
+            <View className="bg-white p-8 rounded-3xl border border-neutral-100 items-center mt-8">
+              <Text className="text-neutral-500 font-medium">No payments recorded yet.</Text>
             </View>
           }
         />
       )}
+
+      <Modal visible={modalOpen} animationType="slide" transparent>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6">
+            <View className="flex-row justify-between items-center mb-4">
+              <Text className="text-lg font-black text-neutral-900">Record Payment</Text>
+              <TouchableOpacity onPress={() => setModalOpen(false)}><X size={22} color="#171717" /></TouchableOpacity>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3">
+              {(tenants || []).map((t: any) => (
+                <TouchableOpacity
+                  key={t.id}
+                  onPress={() => {
+                    setTenantId(t.id);
+                    if (!amount && t.monthlyRent) setAmount(String(t.monthlyRent));
+                  }}
+                  className={`mr-2 px-3.5 py-2 rounded-xl border ${tenantId === t.id ? 'bg-blue-600 border-blue-600' : 'bg-neutral-50 border-neutral-200'}`}
+                >
+                  <Text className={`text-xs font-bold ${tenantId === t.id ? 'text-white' : 'text-neutral-800'}`}>{t.name}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+            <TextInput value={amount} onChangeText={setAmount} keyboardType="numeric" placeholder="Amount (₹)" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3" />
+            <View className="flex-row gap-2 mb-3">
+              {['RENT', 'DEPOSIT', 'ELECTRICITY'].map((t) => (
+                <TouchableOpacity key={t} onPress={() => setType(t)} className={`flex-1 py-2 rounded-lg border items-center ${type === t ? 'bg-blue-50 border-blue-600' : 'border-neutral-200'}`}>
+                  <Text className="text-xs font-bold">{t}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <View className="flex-row gap-2 mb-5">
+              {['UPI', 'CASH', 'BANK_TRANSFER'].map((m) => (
+                <TouchableOpacity key={m} onPress={() => setMode(m)} className={`flex-1 py-2 rounded-lg border items-center ${mode === m ? 'bg-neutral-900 border-neutral-900' : 'border-neutral-200'}`}>
+                  <Text className={`text-xs font-bold ${mode === m ? 'text-white' : 'text-neutral-700'}`}>{m.replace('_', ' ')}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <TouchableOpacity onPress={handleRecord} disabled={saving} className="bg-blue-600 py-3.5 rounded-xl items-center">
+              <Text className="text-white font-bold">{saving ? 'Saving...' : 'Save Payment'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

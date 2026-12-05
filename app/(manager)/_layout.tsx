@@ -1,57 +1,36 @@
-import { Tabs } from 'expo-router';
-import { Home, ClipboardList, UserCircle } from 'lucide-react-native';
+import { Stack } from 'expo-router';
+import { COLORS } from '../../src/theme/tokens';
 
-export default function ManagerLayout() {
+export default function ManagerGroupLayout() {
   return (
-    <Tabs
+    <Stack
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#7c3aed',
-        tabBarInactiveTintColor: '#9ca3af',
-        tabBarStyle: {
-          borderTopWidth: 1,
-          borderTopColor: '#f3f4f6',
-          backgroundColor: '#ffffff',
-          height: 60,
-          paddingBottom: 10,
-          paddingTop: 10,
-        },
+        contentStyle: { backgroundColor: COLORS.canvas },
+        animation: 'slide_from_right',
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'My PGs',
-          tabBarIcon: ({ color }) => <Home size={24} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="tasks"
-        options={{
-          title: 'Tasks',
-          tabBarIcon: ({ color }) => <ClipboardList size={24} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ color }) => <UserCircle size={24} color={color} />,
-        }}
-      />
-      
-      {/* Hide the dynamic manage route from tabs */}
-      <Tabs.Screen name="manage/[id]/index" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/rooms" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/add-room" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/room/[roomId]/beds" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/add-tenant" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/bills" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/payments" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/expenses" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/mess" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/announcements" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/enquiries" options={{ href: null }} />
-    </Tabs>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="manage/[id]/index" />
+      <Stack.Screen name="manage/[id]/rooms" />
+      <Stack.Screen name="manage/[id]/add-room" />
+      <Stack.Screen name="manage/[id]/room/[roomId]/beds" />
+      <Stack.Screen name="manage/[id]/add-tenant" />
+      <Stack.Screen name="manage/[id]/tenants" />
+      <Stack.Screen name="manage/[id]/complaints" />
+      <Stack.Screen name="manage/[id]/bills" />
+      <Stack.Screen name="manage/[id]/add-bill" />
+      <Stack.Screen name="manage/[id]/payments" />
+      <Stack.Screen name="manage/[id]/expenses" />
+      <Stack.Screen name="manage/[id]/mess" />
+      <Stack.Screen name="manage/[id]/announcements" />
+      <Stack.Screen name="manage/[id]/enquiries" />
+      <Stack.Screen name="manage/[id]/reminders" />
+      <Stack.Screen name="manage/[id]/reports" />
+      <Stack.Screen name="manage/[id]/documents" />
+      <Stack.Screen name="manage/[id]/audit" />
+      <Stack.Screen name="manage/[id]/notifications" />
+      <Stack.Screen name="manage/[id]/settings" />
+    </Stack>
   );
 }

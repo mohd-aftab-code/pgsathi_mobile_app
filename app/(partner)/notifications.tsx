@@ -1,66 +1,77 @@
 import React from 'react';
-import { View, Text, SafeAreaView, TouchableOpacity, FlatList } from 'react-native';
-import { useRouter } from 'expo-router';
-import { ArrowLeft, Bell, DollarSign, UserPlus, Gift } from 'lucide-react-native';
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Bell, CheckCheck } from 'lucide-react-native';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchPartnerNotifications, markPartnerNotificationsRead } from '../../src/services/partnerService';
+import { formatDistanceToNow } from 'date-fns';
+import { ScreenHeader, EmptyState } from '../../src/components';
+import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
 export default function PartnerNotificationsScreen() {
-  const router = useRouter();
+  const queryClient = useQueryClient();
 
-  const mockNotifications = [
-    { id: '1', title: 'Payout Processed', message: 'Your commission of ₹12,000 has been credited to your bank account.', type: 'payout', time: '2 hours ago', read: false },
-    { id: '2', title: 'New Owner Onboarded', message: 'Vikram Singh has successfully listed their PG using your referral link.', type: 'referral', time: '1 day ago', read: false },
-    { id: '3', title: 'Bonus Unlocked!', message: 'Congratulations! You reached Gold Tier and earned a 2% bonus.', type: 'bonus', time: '3 days ago', read: true },
-  ];
+  const { data, isLoading, refetch, isRefetching } = useQuery({
+    queryKey: ['partner-notifications'],
+    queryFn: fetchPartnerNotifications,
+  });
 
-  const getIcon = (type: string) => {
-    switch (type) {
-      case 'payout': return <DollarSign size={20} color="#16a34a" />;
-      case 'referral': return <UserPlus size={20} color="#3b82f6" />;
-      case 'bonus': return <Gift size={20} color="#eab308" />;
-      default: return <Bell size={20} color="#737373" />;
-    }
-  };
+  const items = data?.items || [];
 
-  const getIconBg = (type: string) => {
-    switch (type) {
-      case 'payout': return 'bg-green-50';
-      case 'referral': return 'bg-blue-50';
-      case 'bonus': return 'bg-yellow-50';
-      default: return 'bg-neutral-100';
-    }
+  const handleMarkAll = async () => {
+    await markPartnerNotificationsRead();
+    queryClient.invalidateQueries({ queryKey: ['partner-notifications'] });
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-neutral-50">
-      <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-200 bg-white">
-        <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <ArrowLeft size={24} color="#171717" />
-        </TouchableOpacity>
-        <View>
-          <Text className="text-xl font-black text-neutral-900">Notifications</Text>
-          <Text className="text-xs text-neutral-500 font-medium">Payouts and updates</Text>
-        </View>
-      </View>
-      
-      <FlatList
-        data={mockNotifications}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{ padding: 16 }}
-        renderItem={({ item }) => (
-          <TouchableOpacity className={`p-4 mb-3 rounded-2xl flex-row items-start border ${item.read ? 'bg-white border-neutral-100' : 'bg-primary-50 border-primary-100'}`}>
-            <View className={`w-12 h-12 rounded-full items-center justify-center mr-3 ${getIconBg(item.type)}`}>
-              {getIcon(item.type)}
-            </View>
-            <View className="flex-1">
-              <View className="flex-row justify-between items-start mb-1">
-                <Text className={`font-bold text-base ${item.read ? 'text-neutral-900' : 'text-primary-900'}`}>{item.title}</Text>
-                <Text className="text-[10px] font-medium text-neutral-500 mt-1">{item.time}</Text>
-              </View>
-              <Text className="text-sm text-neutral-600 leading-5">{item.message}</Text>
-            </View>
-          </TouchableOpacity>
-        )}
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
+      <ScreenHeader
+        title="Notifications"
+        subtitle="Partner alerts & commission updates"
+        rightSlot={
+          items.some((i: any) => !i.isRead) ? (
+            <TouchableOpacity onPress={handleMarkAll} className="bg-primary-50 border border-primary-200 px-3 py-1.5 rounded-lg flex-row items-center">
+              <CheckCheck size={14} color={COLORS.primary[600]} />
+              <Text className="text-xs font-bold text-primary-700 ml-1">Mark read</Text>
+            </TouchableOpacity>
+          ) : undefined
+        }
       />
+
+      {isLoading ? (
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator size="large" color={COLORS.primary[600]} />
+        </View>
+      ) : (
+        <FlatList
+          data={items}
+          keyExtractor={(item) => item.id.toString()}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
+          contentContainerStyle={{ padding: 16 }}
+          ListEmptyComponent={
+            <EmptyState
+              icon={<Bell size={28} color={COLORS.primary[600]} />}
+              title="No Partner Notifications"
+              description="Commission approvals, payouts, and onboarding updates will appear here."
+            />
+          }
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              onPress={() => !item.isRead && markPartnerNotificationsRead(item.id).then(() => refetch())}
+              className={`p-4 rounded-2xl mb-3 border ${item.isRead ? 'bg-white border-neutral-200/80' : 'border-primary-200 bg-primary-50/50'}`}
+              style={SHADOWS.card}
+            >
+              <View className="flex-row justify-between items-start mb-1">
+                <Text className="font-bold text-neutral-900 text-sm flex-1 pr-2">{item.title}</Text>
+                <Text className="text-[10px] text-neutral-400">
+                  {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
+                </Text>
+              </View>
+              <Text className="text-xs text-neutral-600 leading-5">{item.message}</Text>
+            </TouchableOpacity>
+          )}
+        />
+      )}
     </SafeAreaView>
   );
 }

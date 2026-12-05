@@ -1,12 +1,16 @@
-import { View, Text, SafeAreaView, TouchableOpacity, TextInput, ScrollView, Alert } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, TextInput, ScrollView, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
-import { useState } from 'react';
-import { api } from '../../../../src/services/api';
+import { useQueryClient } from '@tanstack/react-query';
+import { createManageRoom } from '../../../../src/services/ownerService';
+import { extractErrorMessage } from '../../../../src/services/api';
 
 export default function AddRoom() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const [name, setName] = useState('');
   const [type, setType] = useState('SINGLE_ROOM');
@@ -16,41 +20,39 @@ export default function AddRoom() {
   const [isLoading, setIsLoading] = useState(false);
 
   const roomTypes = [
-    { label: 'Single Room', value: 'SINGLE_ROOM' },
-    { label: 'Double Sharing', value: 'DOUBLE_SHARING' },
-    { label: 'Triple Sharing', value: 'TRIPLE_SHARING' },
-    { label: 'Dormitory', value: 'DORMITORY' }
+    { label: 'Single Room', value: 'SINGLE_ROOM', beds: '1' },
+    { label: 'Double Sharing', value: 'DOUBLE_SHARING', beds: '2' },
+    { label: 'Triple Sharing', value: 'TRIPLE_SHARING', beds: '3' },
+    { label: 'Dormitory', value: 'DORMITORY', beds: '4' },
   ];
 
   const handleSave = async () => {
-    if (!name || !price || !bedsCount) {
+    if (!name.trim() || !price || !bedsCount) {
       Alert.alert('Error', 'Please fill all required fields');
       return;
     }
 
     setIsLoading(true);
     try {
-      // Assuming a POST endpoint exists at /manage/rooms or /rooms
-      await api.post(`/manage/rooms`, {
-        listingId: parseInt(id as string),
-        name,
+      await createManageRoom({
+        listingId: parseInt(id as string, 10),
+        name: name.trim(),
         type,
-        floor,
-        price: parseInt(price),
-        bedsCount: parseInt(bedsCount)
+        floor: floor.trim() || undefined,
+        price: parseInt(price, 10),
+        bedsCount: parseInt(bedsCount, 10),
       });
-      Alert.alert('Success', 'Room added successfully');
-      router.back();
-    } catch (error) {
-      console.error(error);
-      Alert.alert('Error', 'Failed to add room');
+      queryClient.invalidateQueries({ queryKey: ['listing-rooms', id] });
+      Alert.alert('Success', 'Room added successfully', [{ text: 'OK', onPress: () => router.back() }]);
+    } catch (err: any) {
+      Alert.alert('Error', extractErrorMessage(err, 'Failed to add room'));
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-white">
       <View className="px-5 pt-6 pb-4 flex-row items-center border-b border-neutral-100">
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
           <ArrowLeft size={24} color="#171717" />
@@ -85,16 +87,15 @@ export default function AddRoom() {
             {roomTypes.map((t) => (
               <TouchableOpacity
                 key={t.value}
-                onPress={() => setType(t.value)}
+                onPress={() => {
+                  setType(t.value);
+                  setBedsCount(t.beds);
+                }}
                 className={`px-4 py-2 rounded-xl border ${
-                  type === t.value 
-                    ? 'bg-violet-50 border-violet-600' 
-                    : 'bg-white border-neutral-200'
+                  type === t.value ? 'bg-violet-50 border-violet-600' : 'bg-white border-neutral-200'
                 }`}
               >
-                <Text className={`font-semibold ${
-                  type === t.value ? 'text-violet-700' : 'text-neutral-600'
-                }`}>
+                <Text className={`font-semibold ${type === t.value ? 'text-violet-700' : 'text-neutral-600'}`}>
                   {t.label}
                 </Text>
               </TouchableOpacity>
@@ -107,7 +108,7 @@ export default function AddRoom() {
             <Text className="text-sm font-bold text-neutral-700 mb-2">Price per Bed (₹) *</Text>
             <TextInput
               className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-900"
-              placeholder="0"
+              placeholder="6000"
               keyboardType="numeric"
               value={price}
               onChangeText={setPrice}
@@ -124,18 +125,15 @@ export default function AddRoom() {
             />
           </View>
         </View>
-
       </ScrollView>
 
       <View className="p-5 border-t border-neutral-100 bg-white">
-        <TouchableOpacity 
+        <TouchableOpacity
           className={`px-6 py-4 rounded-xl items-center ${isLoading ? 'bg-neutral-400' : 'bg-violet-600'}`}
           onPress={handleSave}
           disabled={isLoading}
         >
-          <Text className="text-white font-bold text-base">
-            {isLoading ? 'Saving...' : 'Save Room'}
-          </Text>
+          <Text className="text-white font-bold text-base">{isLoading ? 'Saving...' : 'Save Room'}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

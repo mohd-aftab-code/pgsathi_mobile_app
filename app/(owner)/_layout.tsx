@@ -1,85 +1,44 @@
-import { Tabs } from 'expo-router';
-import { Home, Building2, Users, UserCircle } from 'lucide-react-native';
+import { Stack } from 'expo-router';
+import { COLORS } from '../../src/theme/tokens';
 
-export default function OwnerLayout() {
+export default function OwnerGroupLayout() {
   return (
-    <Tabs
+    <Stack
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#7c3aed', // primary-600
-        tabBarInactiveTintColor: '#737373', // neutral-500
-        tabBarStyle: {
-          backgroundColor: '#ffffff',
-          borderTopColor: '#f5f5f5',
-          height: 60,
-          paddingBottom: 8,
-          paddingTop: 8,
-        },
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '500',
-        },
+        contentStyle: { backgroundColor: COLORS.canvas },
+        animation: 'slide_from_right',
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Dashboard',
-          tabBarIcon: ({ color, size }) => <Home size={22} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="listings"
-        options={{
-          title: 'My PGs',
-          tabBarIcon: ({ color, size }) => <Building2 size={22} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="leads"
-        options={{
-          title: 'Leads',
-          tabBarIcon: ({ color, size }) => <Users size={22} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="tenants"
-        options={{
-          title: 'Tenants',
-          tabBarIcon: ({ color, size }) => <UserCircle size={22} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="complaints"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen name="manage/[id]/index" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/rooms" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/add-room" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/room/[roomId]/beds" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/add-tenant" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/bills" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/payments" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/expenses" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/mess" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/announcements" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/staff" options={{ href: null }} />
-      <Tabs.Screen name="manage/[id]/documents" options={{ href: null }} />
-      
-      {/* Hide new owner account setting screens from tabs */}
-      <Tabs.Screen name="analytics" options={{ href: null }} />
-      <Tabs.Screen name="subscription" options={{ href: null }} />
-      <Tabs.Screen name="reviews" options={{ href: null }} />
-
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, size }) => <UserCircle size={22} color={color} />,
-        }}
-      />
-    </Tabs>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="complaints" />
+      <Stack.Screen name="add-pg" />
+      <Stack.Screen name="edit-pg" />
+      <Stack.Screen name="add-staff" />
+      <Stack.Screen name="analytics" />
+      <Stack.Screen name="subscription" />
+      <Stack.Screen name="reviews" />
+      <Stack.Screen name="verification" />
+      <Stack.Screen name="notifications" />
+      <Stack.Screen name="refer" />
+      <Stack.Screen name="manage/[id]/index" />
+      <Stack.Screen name="manage/[id]/rooms" />
+      <Stack.Screen name="manage/[id]/add-room" />
+      <Stack.Screen name="manage/[id]/room/[roomId]/beds" />
+      <Stack.Screen name="manage/[id]/add-tenant" />
+      <Stack.Screen name="manage/[id]/bills" />
+      <Stack.Screen name="manage/[id]/add-bill" />
+      <Stack.Screen name="manage/[id]/payments" />
+      <Stack.Screen name="manage/[id]/expenses" />
+      <Stack.Screen name="manage/[id]/mess" />
+      <Stack.Screen name="manage/[id]/announcements" />
+      <Stack.Screen name="manage/[id]/staff" />
+      <Stack.Screen name="manage/[id]/documents" />
+      <Stack.Screen name="manage/[id]/notifications" />
+      <Stack.Screen name="manage/[id]/reminders" />
+      <Stack.Screen name="manage/[id]/reports" />
+      <Stack.Screen name="manage/[id]/settings" />
+      <Stack.Screen name="manage/[id]/audit" />
+    </Stack>
   );
 }

@@ -1,303 +1,371 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Image } from 'react-native';
-import { Phone, Lock, Mail, Eye, EyeOff, AlertCircle } from 'lucide-react-native';
+import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Phone, Lock, Mail, Eye, EyeOff, AlertCircle, KeyRound, ArrowLeft } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { api } from '../../src/services/api';
+import { api, extractErrorMessage } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
+import { BrandLogo } from '../../src/components';
+import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
 type Tab = 'user' | 'manager';
+type UserLoginMode = 'password' | 'otp';
 
 export default function LoginScreen() {
   const router = useRouter();
   const login = useAuthStore((state) => state.login);
   const [tab, setTab] = useState<Tab>('user');
+  const [userMode, setUserMode] = useState<UserLoginMode>('password');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
   const [managerEmail, setManagerEmail] = useState('');
   const [managerPassword, setManagerPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [phoneError, setPhoneError] = useState('');
-  const [emailError, setEmailError] = useState('');
-  const [passwordError, setPasswordError] = useState('');
+  const [info, setInfo] = useState('');
 
   const clearErrors = () => {
     setError('');
-    setPhoneError('');
-    setEmailError('');
-    setPasswordError('');
+    setInfo('');
+  };
+
+  const navigateByUser = (user: any) => {
+    if (user.mustChangePassword) {
+      router.replace('/(auth)/change-password');
+      return;
+    }
+    if (user.role === 'OWNER') router.replace('/(owner)');
+    else if (user.role === 'PARTNER') router.replace('/(partner)');
+    else if (user.role === 'MANAGER' || user.isManager) router.replace('/(manager)');
+    else router.replace('/(tenant)');
   };
 
   const handleUserLogin = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     clearErrors();
-    let hasError = false;
 
-    if (phone.length !== 10) {
-      setPhoneError('Please enter a valid 10-digit phone number');
-      hasError = true;
-    }
-    if (!password) {
-      setPasswordError('Please enter your password');
-      hasError = true;
-    }
-    if (hasError) return;
+    if (phone.length !== 10) return setError('Please enter a valid 10-digit phone number');
 
-    setLoading(true);
-    
-    try {
-      const response = await api.post('/mobile/auth/login', { phone, password });
-      
-      if (response.data.success) {
-        const { user, token } = response.data;
-        await login(user, token);
-        
-        if (user.role === 'OWNER') router.replace('/(owner)');
-        else if (user.role === 'PARTNER') router.replace('/(partner)');
-        else router.replace('/(tenant)');
+    if (userMode === 'password') {
+      if (!password) return setError('Please enter your password');
+      setLoading(true);
+      try {
+        const response = await api.post('/mobile/auth/login', { phone, password });
+        if (response.data.success) {
+          const { user, token } = response.data;
+          await login(user, token);
+          navigateByUser(user);
+        }
+      } catch (err: any) {
+        setError(extractErrorMessage(err, 'Login failed. Please try again.'));
+      } finally {
+        setLoading(false);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Login failed. Please try again.');
-    } finally {
-      setLoading(false);
+    } else {
+      // OTP mode
+      if (!otpSent) {
+        setLoading(true);
+        try {
+          const res = await api.post('/mobile/auth/send-otp', { phone });
+          if (res.data.success) {
+            setOtpSent(true);
+            setInfo('6-digit OTP sent to your mobile number.');
+          }
+        } catch (err: any) {
+          setError(extractErrorMessage(err, 'Failed to send OTP.'));
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        if (otp.length !== 6) return setError('Please enter the 6-digit OTP');
+        setLoading(true);
+        try {
+          const res = await api.post('/mobile/auth/verify', { phone, otp });
+          if (res.data.success) {
+            const { user, token } = res.data;
+            await login(user, token);
+            navigateByUser(user);
+          }
+        } catch (err: any) {
+          setError(extractErrorMessage(err, 'Invalid or expired OTP.'));
+        } finally {
+          setLoading(false);
+        }
+      }
     }
   };
 
   const handleManagerLogin = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     clearErrors();
-    let hasError = false;
 
-    if (!managerEmail) {
-      setEmailError('Please enter your manager email');
-      hasError = true;
-    }
-    if (!managerPassword) {
-      setPasswordError('Please enter your password');
-      hasError = true;
-    }
-    if (hasError) return;
+    if (!managerEmail.trim()) return setError('Please enter your manager email');
+    if (!managerPassword) return setError('Please enter your password');
 
     setLoading(true);
-    
     try {
-      const response = await api.post('/mobile/auth/manager-login', { 
-        email: managerEmail, 
-        password: managerPassword 
+      const response = await api.post('/mobile/auth/manager-login', {
+        email: managerEmail.trim(),
+        password: managerPassword,
       });
-      
+
       if (response.data.success) {
         const { user, token } = response.data;
         await login(user, token);
         router.replace('/(manager)');
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Manager login failed.');
+      setError(extractErrorMessage(err, 'Manager login failed.'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <KeyboardAvoidingView 
+    <SafeAreaView className="flex-1 bg-canvas">
+      <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1"
       >
-        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 28, paddingTop: 40, paddingBottom: 24, justifyContent: 'center' }}>
-          
-          {/* Top Illustration or Logo Area */}
-          <View className="mb-10 items-center">
-            <Image 
-              source={require('../../assets/logo/logo.png')} 
-              style={{ width: 160, height: 60 }} 
-              resizeMode="contain" 
-            />
+        <View className="px-5 pt-2 flex-row items-center">
+          <TouchableOpacity
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tenant)'))}
+            className="flex-row items-center bg-white border border-neutral-200 px-3 py-1.5 rounded-full"
+          >
+            <ArrowLeft size={15} color={COLORS.neutral[800]} />
+            <Text className="text-xs font-bold text-neutral-800 ml-1">Browse PGs</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 22, paddingTop: 16, paddingBottom: 28, justifyContent: 'center' }}>
+          <View className="mb-7 items-center">
+            <BrandLogo variant="horizontal" width={180} height={54} />
           </View>
 
-          {/* Heading */}
-          <View className="mb-8">
-            <Text className="text-[28px] font-bold text-gray-900 tracking-tight mb-2">
-              Log in to your account
-            </Text>
-            <Text className="text-base text-gray-500">
-              Welcome back! Please enter your details.
-            </Text>
-          </View>
-
-          {/* Segmented Control Tabs */}
-          <View className="flex-row bg-gray-100 rounded-lg p-1 mb-8">
-            <TouchableOpacity
-              onPress={() => { 
-                Haptics.selectionAsync();
-                setTab('user'); 
-                clearErrors(); 
-              }}
-              activeOpacity={0.8}
-              className={`flex-1 py-3 items-center rounded-md ${tab === 'user' ? 'bg-white shadow-sm' : ''}`}
-            >
-              <Text className={`text-sm font-semibold ${tab === 'user' ? 'text-gray-900' : 'text-gray-500'}`}>User / Owner</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => { 
-                Haptics.selectionAsync();
-                setTab('manager'); 
-                clearErrors(); 
-              }}
-              activeOpacity={0.8}
-              className={`flex-1 py-3 items-center rounded-md ${tab === 'manager' ? 'bg-white shadow-sm' : ''}`}
-            >
-              <Text className={`text-sm font-semibold ${tab === 'manager' ? 'text-gray-900' : 'text-gray-500'}`}>Staff / Manager</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* General Error Message */}
-          {error ? (
-            <View className="flex-row items-center bg-red-50 p-4 rounded-lg mb-6 border border-red-100">
-              <AlertCircle size={20} color="#ef4444" />
-              <Text className="text-sm text-red-600 font-medium ml-2 flex-1">{error}</Text>
+          <View className="bg-white rounded-3xl p-6 border border-neutral-200/80" style={SHADOWS.card}>
+            <View className="mb-5">
+              <Text className="text-[26px] font-black text-neutral-900 tracking-tight mb-1">
+                Welcome back
+              </Text>
+              <Text className="text-sm text-neutral-500 font-medium">
+                Sign in as Tenant, Owner, Partner or PG Manager
+              </Text>
             </View>
-          ) : null}
 
-          {/* ══ FORM: User Login ══════════════════════════════════ */}
-          {tab === 'user' && (
-            <View>
-              <View className="mb-5">
-                <Text className="text-sm font-medium text-gray-700 mb-2">Phone number</Text>
-                <View className={`flex-row items-center bg-gray-50 border rounded-lg h-14 px-4 ${phoneError ? 'border-red-400 bg-red-50' : 'border-gray-200'}`}>
-                  <Phone size={20} color={phoneError ? "#ef4444" : "#6b7280"} />
-                  <Text className={`font-medium ml-2 mr-1 text-base ${phoneError ? 'text-red-500' : 'text-gray-500'}`}>+91</Text>
-                  <View className={`w-[1px] h-6 mx-2 ${phoneError ? 'bg-red-200' : 'bg-gray-300'}`} />
-                  <TextInput
-                    keyboardType="numeric"
-                    maxLength={10}
-                    value={phone}
-                    onChangeText={(t) => { setPhone(t.replace(/\D/g, '')); setPhoneError(''); }}
-                    className="flex-1 text-base text-gray-900 font-medium"
-                    placeholder="Enter 10 digits"
-                    placeholderTextColor={phoneError ? "#f87171" : "#9ca3af"}
-                  />
-                </View>
-                {phoneError ? <Text className="text-xs text-red-500 mt-1.5 ml-1">{phoneError}</Text> : null}
-              </View>
-
-              <View className="mb-6">
-                <Text className="text-sm font-medium text-gray-700 mb-2">Password</Text>
-                <View className={`flex-row items-center bg-gray-50 border rounded-lg h-14 px-4 ${passwordError ? 'border-red-400 bg-red-50' : 'border-gray-200'}`}>
-                  <Lock size={20} color={passwordError ? "#ef4444" : "#6b7280"} />
-                  <View className={`w-[1px] h-6 mx-3 ${passwordError ? 'bg-red-200' : 'bg-gray-300'}`} />
-                  <TextInput
-                    secureTextEntry={!showPass}
-                    value={password}
-                    onChangeText={(t) => { setPassword(t); setPasswordError(''); }}
-                    className="flex-1 text-base text-gray-900 font-medium"
-                    placeholder="Enter password"
-                    placeholderTextColor={passwordError ? "#f87171" : "#9ca3af"}
-                  />
-                  <TouchableOpacity onPress={() => { Haptics.selectionAsync(); setShowPass(!showPass); }} className="p-1">
-                    {showPass ? (
-                      <EyeOff size={22} color={passwordError ? "#ef4444" : "#6b7280"} />
-                    ) : (
-                      <Eye size={22} color={passwordError ? "#ef4444" : "#6b7280"} />
-                    )}
-                  </TouchableOpacity>
-                </View>
-                {passwordError ? <Text className="text-xs text-red-500 mt-1.5 ml-1">{passwordError}</Text> : null}
-              </View>
-
-              <View className="flex-row justify-end mb-8">
-                <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')}>
-                  <Text className="text-sm font-semibold text-indigo-600">Forgot password?</Text>
-                </TouchableOpacity>
-              </View>
-
+            {/* Segmented Control Tabs */}
+            <View className="flex-row bg-neutral-100 rounded-2xl p-1 mb-5 border border-neutral-200/70">
               <TouchableOpacity
-                onPress={handleUserLogin}
-                disabled={loading}
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  setTab('user');
+                  clearErrors();
+                }}
                 activeOpacity={0.8}
-                className={`w-full h-14 rounded-lg items-center justify-center ${loading ? 'bg-indigo-400 opacity-80' : 'bg-indigo-600'}`}
+                className={`flex-1 py-2.5 items-center rounded-xl ${tab === 'user' ? 'bg-white' : ''}`}
+                style={tab === 'user' ? SHADOWS.card : undefined}
               >
-                <Text className="text-white font-bold text-base">
-                  {loading ? 'Signing in...' : 'Sign in'}
+                <Text className={`text-xs font-bold ${tab === 'user' ? 'text-primary-700' : 'text-neutral-500'}`}>
+                  User / Owner / Partner
                 </Text>
               </TouchableOpacity>
 
-              <View className="flex-row justify-center mt-6">
-                <Text className="text-sm text-gray-600">Don't have an account? </Text>
-                <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
-                  <Text className="text-sm font-bold text-indigo-600">Sign up</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          )}
-
-          {/* ══ FORM: Manager Login ════════════════════════════════ */}
-          {tab === 'manager' && (
-            <View>
-              <View className="mb-5">
-                <Text className="text-sm font-medium text-gray-700 mb-2">Email address</Text>
-                <View className={`flex-row items-center bg-gray-50 border rounded-lg h-14 px-4 ${emailError ? 'border-red-400 bg-red-50' : 'border-gray-200'}`}>
-                  <Mail size={20} color={emailError ? "#ef4444" : "#6b7280"} />
-                  <View className={`w-[1px] h-6 mx-3 ${emailError ? 'bg-red-200' : 'bg-gray-300'}`} />
-                  <TextInput
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    value={managerEmail}
-                    onChangeText={(t) => { setManagerEmail(t); setEmailError(''); }}
-                    className="flex-1 text-base text-gray-900 font-medium"
-                    placeholder="manager@yourpg.in"
-                    placeholderTextColor={emailError ? "#f87171" : "#9ca3af"}
-                  />
-                </View>
-                {emailError ? <Text className="text-xs text-red-500 mt-1.5 ml-1">{emailError}</Text> : null}
-              </View>
-
-              <View className="mb-6">
-                <Text className="text-sm font-medium text-gray-700 mb-2">Password</Text>
-                <View className={`flex-row items-center bg-gray-50 border rounded-lg h-14 px-4 ${passwordError ? 'border-red-400 bg-red-50' : 'border-gray-200'}`}>
-                  <Lock size={20} color={passwordError ? "#ef4444" : "#6b7280"} />
-                  <View className={`w-[1px] h-6 mx-3 ${passwordError ? 'bg-red-200' : 'bg-gray-300'}`} />
-                  <TextInput
-                    secureTextEntry={!showPass}
-                    value={managerPassword}
-                    onChangeText={(t) => { setManagerPassword(t); setPasswordError(''); }}
-                    className="flex-1 text-base text-gray-900 font-medium"
-                    placeholder="Enter password"
-                    placeholderTextColor={passwordError ? "#f87171" : "#9ca3af"}
-                  />
-                  <TouchableOpacity onPress={() => { Haptics.selectionAsync(); setShowPass(!showPass); }} className="p-1">
-                    {showPass ? (
-                      <EyeOff size={22} color={passwordError ? "#ef4444" : "#6b7280"} />
-                    ) : (
-                      <Eye size={22} color={passwordError ? "#ef4444" : "#6b7280"} />
-                    )}
-                  </TouchableOpacity>
-                </View>
-                {passwordError ? <Text className="text-xs text-red-500 mt-1.5 ml-1">{passwordError}</Text> : null}
-              </View>
-              
-              <View className="flex-row justify-end mb-8">
-                <TouchableOpacity onPress={() => {}}>
-                  <Text className="text-sm font-semibold text-indigo-600">Contact Admin</Text>
-                </TouchableOpacity>
-              </View>
-
               <TouchableOpacity
-                onPress={handleManagerLogin}
-                disabled={loading}
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  setTab('manager');
+                  clearErrors();
+                }}
                 activeOpacity={0.8}
-                className={`w-full h-14 rounded-lg items-center justify-center ${loading ? 'bg-gray-700 opacity-80' : 'bg-gray-900'}`}
+                className={`flex-1 py-2.5 items-center rounded-xl ${tab === 'manager' ? 'bg-white' : ''}`}
+                style={tab === 'manager' ? SHADOWS.card : undefined}
               >
-                <Text className="text-white font-bold text-base">
-                  {loading ? 'Signing in...' : 'Sign in as Manager'}
+                <Text className={`text-xs font-bold ${tab === 'manager' ? 'text-primary-700' : 'text-neutral-500'}`}>
+                  Staff / Manager
                 </Text>
               </TouchableOpacity>
             </View>
-          )}
 
+            {error ? (
+              <View className="flex-row items-center bg-red-50 p-3.5 rounded-xl mb-5 border border-red-200">
+                <AlertCircle size={18} color={COLORS.error} />
+                <Text className="text-xs text-red-700 font-semibold ml-2 flex-1">{error}</Text>
+              </View>
+            ) : null}
+
+            {info ? (
+              <View className="flex-row items-center bg-green-50 p-3.5 rounded-xl mb-5 border border-green-200">
+                <Text className="text-xs text-green-700 font-semibold flex-1">{info}</Text>
+              </View>
+            ) : null}
+
+            {tab === 'user' && (
+              <View>
+                <View className="flex-row justify-end mb-3">
+                  <TouchableOpacity
+                    onPress={() => {
+                      setUserMode(userMode === 'password' ? 'otp' : 'password');
+                      setOtpSent(false);
+                      setOtp('');
+                      clearErrors();
+                    }}
+                  >
+                    <Text className="text-xs font-bold text-primary-600">
+                      {userMode === 'password' ? 'Login with OTP instead →' : 'Login with Password instead →'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View className="mb-4">
+                  <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">Phone number</Text>
+                  <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-xl h-13 px-4 py-3">
+                    <Phone size={18} color={COLORS.neutral[500]} />
+                    <Text className="font-bold ml-2 mr-1 text-sm text-neutral-500">+91</Text>
+                    <View className="w-[1px] h-5 mx-2 bg-neutral-300" />
+                    <TextInput
+                      keyboardType="numeric"
+                      maxLength={10}
+                      value={phone}
+                      onChangeText={(t) => {
+                        setPhone(t.replace(/\D/g, ''));
+                        setOtpSent(false);
+                      }}
+                      className="flex-1 text-base text-neutral-900 font-semibold"
+                      placeholder="10-digit mobile number"
+                      placeholderTextColor={COLORS.neutral[400]}
+                    />
+                  </View>
+                </View>
+
+                {userMode === 'password' ? (
+                  <>
+                    <View className="mb-3">
+                      <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">Password</Text>
+                      <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-xl h-13 px-4 py-3">
+                        <Lock size={18} color={COLORS.neutral[500]} />
+                        <View className="w-[1px] h-5 mx-3 bg-neutral-300" />
+                        <TextInput
+                          secureTextEntry={!showPass}
+                          value={password}
+                          onChangeText={setPassword}
+                          className="flex-1 text-base text-neutral-900 font-semibold"
+                          placeholder="Enter password"
+                          placeholderTextColor={COLORS.neutral[400]}
+                        />
+                        <TouchableOpacity onPress={() => setShowPass(!showPass)} className="p-1">
+                          {showPass ? <EyeOff size={20} color={COLORS.neutral[500]} /> : <Eye size={20} color={COLORS.neutral[500]} />}
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+
+                    <View className="flex-row justify-end mb-5">
+                      <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')}>
+                        <Text className="text-xs font-bold text-primary-600">Forgot password?</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </>
+                ) : (
+                  otpSent && (
+                    <View className="mb-5">
+                      <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">6-Digit OTP</Text>
+                      <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-xl h-13 px-4 py-3">
+                        <KeyRound size={18} color={COLORS.neutral[500]} />
+                        <View className="w-[1px] h-5 mx-3 bg-neutral-300" />
+                        <TextInput
+                          keyboardType="numeric"
+                          maxLength={6}
+                          value={otp}
+                          onChangeText={(t) => setOtp(t.replace(/\D/g, ''))}
+                          className="flex-1 text-base text-neutral-900 font-bold tracking-widest"
+                          placeholder="000000"
+                          placeholderTextColor={COLORS.neutral[400]}
+                        />
+                      </View>
+                    </View>
+                  )
+                )}
+
+                <TouchableOpacity
+                  onPress={handleUserLogin}
+                  disabled={loading}
+                  activeOpacity={0.85}
+                  className={`w-full h-13 py-3.5 rounded-xl items-center justify-center ${loading ? 'bg-primary-400' : 'bg-primary-600'}`}
+                  style={SHADOWS.elevated}
+                >
+                  <Text className="text-white font-bold text-base">
+                    {loading
+                      ? 'Please wait...'
+                      : userMode === 'password'
+                      ? 'Sign in'
+                      : otpSent
+                      ? 'Verify OTP & Sign in'
+                      : 'Send Login OTP'}
+                  </Text>
+                </TouchableOpacity>
+
+                <View className="flex-row justify-center mt-5 pt-4 border-t border-neutral-100">
+                  <Text className="text-sm text-neutral-500">Don't have an account? </Text>
+                  <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
+                    <Text className="text-sm font-bold text-primary-600">Sign up</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
+
+            {tab === 'manager' && (
+              <View>
+                <View className="mb-4">
+                  <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">Manager Email</Text>
+                  <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-xl h-13 px-4 py-3">
+                    <Mail size={18} color={COLORS.neutral[500]} />
+                    <View className="w-[1px] h-5 mx-3 bg-neutral-300" />
+                    <TextInput
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      value={managerEmail}
+                      onChangeText={setManagerEmail}
+                      className="flex-1 text-base text-neutral-900 font-semibold"
+                      placeholder="manager@yourpg.in"
+                      placeholderTextColor={COLORS.neutral[400]}
+                    />
+                  </View>
+                </View>
+
+                <View className="mb-6">
+                  <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">Password</Text>
+                  <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-xl h-13 px-4 py-3">
+                    <Lock size={18} color={COLORS.neutral[500]} />
+                    <View className="w-[1px] h-5 mx-3 bg-neutral-300" />
+                    <TextInput
+                      secureTextEntry={!showPass}
+                      value={managerPassword}
+                      onChangeText={setManagerPassword}
+                      className="flex-1 text-base text-neutral-900 font-semibold"
+                      placeholder="Enter password"
+                      placeholderTextColor={COLORS.neutral[400]}
+                    />
+                    <TouchableOpacity onPress={() => setShowPass(!showPass)} className="p-1">
+                      {showPass ? <EyeOff size={20} color={COLORS.neutral[500]} /> : <Eye size={20} color={COLORS.neutral[500]} />}
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                <TouchableOpacity
+                  onPress={handleManagerLogin}
+                  disabled={loading}
+                  activeOpacity={0.85}
+                  className={`w-full h-13 py-3.5 rounded-xl items-center justify-center ${loading ? 'bg-neutral-700' : 'bg-neutral-900'}`}
+                  style={SHADOWS.card}
+                >
+                  <Text className="text-white font-bold text-base">
+                    {loading ? 'Signing in...' : 'Sign in as Manager'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

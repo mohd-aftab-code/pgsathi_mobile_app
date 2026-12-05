@@ -1,0 +1,121 @@
+import React from 'react';
+import { View, Text, TouchableOpacity, ScrollView, Image, ActivityIndicator, RefreshControl } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { MapPin, Heart, IndianRupee } from 'lucide-react-native';
+import { fetchTenantSaved, toggleSaveListing } from '../../../src/services/listingService';
+import { resolveImageUrl } from '../../../src/services/api';
+import { useAuthStore } from '../../../src/store/authStore';
+import { ScreenHeader, StatusBadge, EmptyState } from '../../../src/components';
+import { COLORS, SHADOWS } from '../../../src/theme/tokens';
+
+export default function TenantSavedPGs() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
+  const { data: savedPGs, isLoading, refetch, isRefetching } = useQuery({
+    queryKey: ['tenant-saved'],
+    queryFn: fetchTenantSaved,
+    enabled: isAuthenticated,
+  });
+
+  const handleUnsave = async (id: number) => {
+    try {
+      await toggleSaveListing(id);
+      queryClient.invalidateQueries({ queryKey: ['tenant-saved'] });
+    } catch {}
+  };
+
+  return (
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
+      <ScreenHeader title="Saved PGs" subtitle="Your shortlisted properties" />
+
+      {!isAuthenticated ? (
+        <View className="flex-1 justify-center px-5">
+          <EmptyState
+            icon={<Heart size={28} color={COLORS.primary[600]} />}
+            title="Login Required"
+            description="Log in to view your saved properties."
+            actionLabel="Login"
+            onAction={() => router.push('/(auth)/login')}
+          />
+        </View>
+      ) : isLoading ? (
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator size="large" color={COLORS.primary[600]} />
+        </View>
+      ) : (
+        <ScrollView
+          className="flex-1 px-4 pt-5"
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
+        >
+          {!savedPGs || savedPGs.length === 0 ? (
+            <EmptyState
+              icon={<Heart size={28} color={COLORS.primary[600]} />}
+              title="No Saved PGs Yet"
+              description="Tap the heart icon on any PG while browsing to bookmark it here."
+              actionLabel="Explore PGs"
+              onAction={() => router.push('/(tenant)')}
+            />
+          ) : (
+            savedPGs.map((pg: any) => {
+              const imageUrl = resolveImageUrl(
+                pg.photos?.[0]?.url,
+                'https://placehold.co/600x400/e2e8f0/64748b?text=PGSathi'
+              );
+              const loc = `${pg.locality?.name || ''}, ${pg.city?.name || ''}`.replace(/^, /, '');
+              return (
+                <TouchableOpacity
+                  key={pg.id}
+                  className="bg-white rounded-2xl mb-4 overflow-hidden border border-neutral-200/80"
+                  style={SHADOWS.card}
+                  onPress={() => router.push(`/(tenant)/listing/${pg.id}`)}
+                >
+                  <Image source={{ uri: imageUrl }} className="w-full h-48 bg-neutral-200" resizeMode="cover" />
+                  <TouchableOpacity
+                    onPress={() => handleUnsave(pg.id)}
+                    className="absolute top-4 right-4 w-10 h-10 bg-white rounded-full items-center justify-center"
+                    style={SHADOWS.card}
+                  >
+                    <Heart size={20} color={COLORS.error} fill={COLORS.error} />
+                  </TouchableOpacity>
+
+                  <View className="p-4">
+                    <View className="flex-row justify-between items-center mb-2">
+                      <Text className="text-lg font-bold text-neutral-900 flex-1 mr-2" numberOfLines={1}>
+                        {pg.title}
+                      </Text>
+                      <StatusBadge label={pg.genderAllowed || 'COED'} />
+                    </View>
+
+                    <View className="flex-row items-center mb-3">
+                      <MapPin size={14} color={COLORS.neutral[500]} />
+                      <Text className="text-sm text-neutral-500 ml-1 flex-1" numberOfLines={1}>
+                        {loc || pg.address}
+                      </Text>
+                    </View>
+
+                    <View className="flex-row items-center justify-between border-t border-neutral-100 pt-3">
+                      <View className="flex-row items-center">
+                        <IndianRupee size={16} color={COLORS.primary[600]} />
+                        <Text className="text-lg font-bold text-primary-700">{pg.priceMin}</Text>
+                        <Text className="text-xs text-neutral-500 ml-1">/mo</Text>
+                      </View>
+                      <View className="bg-primary-50 px-4 py-2 rounded-xl border border-primary-100">
+                        <Text className="text-primary-700 font-bold text-sm">View Details</Text>
+                      </View>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              );
+            })
+          )}
+          <View className="h-8" />
+        </ScrollView>
+      )}
+    </SafeAreaView>
+  );
+}

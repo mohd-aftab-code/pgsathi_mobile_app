@@ -1,0 +1,199 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  FlatList,
+  ActivityIndicator,
+  Modal,
+  TextInput,
+  Alert,
+  Linking,
+  RefreshControl,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Plus, Phone, X } from 'lucide-react-native';
+import { fetchPartnerLeads, createPartnerLead, updatePartnerLead } from '../../../src/services/partnerService';
+import { extractErrorMessage } from '../../../src/services/api';
+
+const STAGES = ['NEW', 'CONTACTED', 'DEMO', 'NEGOTIATION', 'WON', 'LOST'];
+
+export default function PartnerLeadsScreen() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const [stageFilter, setStageFilter] = useState('');
+  const [addModal, setAddModal] = useState(false);
+  const [editLead, setEditLead] = useState<any>(null);
+
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [pgName, setPgName] = useState('');
+  const [city, setCity] = useState('');
+  const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const { data, isLoading, refetch, isRefetching } = useQuery({
+    queryKey: ['partner-leads', stageFilter],
+    queryFn: () => fetchPartnerLeads(stageFilter),
+  });
+
+  const leads = data?.data || [];
+
+  const handleAdd = async () => {
+    if (name.trim().length < 2 || phone.replace(/\D/g, '').length !== 10) {
+      return Alert.alert('Invalid Input', 'Enter lead name and 10-digit phone number.');
+    }
+    setSaving(true);
+    try {
+      await createPartnerLead({
+        name: name.trim(),
+        phone: phone.replace(/\D/g, ''),
+        pgName: pgName.trim() || undefined,
+        city: city.trim() || undefined,
+        notes: notes.trim() || undefined,
+      });
+      setAddModal(false);
+      setName('');
+      setPhone('');
+      setPgName('');
+      setCity('');
+      setNotes('');
+      queryClient.invalidateQueries({ queryKey: ['partner-leads'] });
+    } catch (err: any) {
+      Alert.alert('Error', extractErrorMessage(err, 'Failed to add lead'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleUpdateStage = async (stage: string) => {
+    if (!editLead) return;
+    try {
+      await updatePartnerLead(editLead.id, { stage });
+      setEditLead(null);
+      queryClient.invalidateQueries({ queryKey: ['partner-leads'] });
+    } catch (err: any) {
+      Alert.alert('Error', extractErrorMessage(err, 'Failed to update lead'));
+    }
+  };
+
+  return (
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-neutral-50">
+      <View className="px-5 pt-6 pb-4 flex-row items-center justify-between border-b border-neutral-200 bg-white">
+        <View className="flex-row items-center">
+          <TouchableOpacity onPress={() => router.back()} className="mr-3">
+            <ArrowLeft size={24} color="#171717" />
+          </TouchableOpacity>
+          <Text className="text-xl font-black text-neutral-900">Partner Lead Pipeline</Text>
+        </View>
+        <TouchableOpacity onPress={() => setAddModal(true)} className="bg-pink-600 w-10 h-10 rounded-full items-center justify-center">
+          <Plus size={22} color="#fff" />
+        </TouchableOpacity>
+      </View>
+
+      <View className="px-4 py-3">
+        <FlatList
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          data={['', ...STAGES]}
+          keyExtractor={(s) => s || 'ALL'}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              onPress={() => setStageFilter(item)}
+              className={`mr-2 px-3.5 py-1.5 rounded-lg border ${stageFilter === item ? 'bg-pink-600 border-pink-600' : 'bg-white border-neutral-200'}`}
+            >
+              <Text className={`text-xs font-bold ${stageFilter === item ? 'text-white' : 'text-neutral-700'}`}>
+                {item || 'ALL'}
+              </Text>
+            </TouchableOpacity>
+          )}
+        />
+      </View>
+
+      {isLoading ? (
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator size="large" color="#db2777" />
+        </View>
+      ) : (
+        <FlatList
+          data={leads}
+          keyExtractor={(item) => item.id.toString()}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
+          contentContainerStyle={{ padding: 16 }}
+          ListEmptyComponent={
+            <View className="bg-white p-8 rounded-3xl border border-neutral-100 items-center mt-8">
+              <Text className="text-neutral-500 font-medium">No leads in pipeline yet. Tap + to add one.</Text>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <View className="bg-white rounded-2xl p-4 mb-3 border border-neutral-100 shadow-sm">
+              <View className="flex-row justify-between items-start mb-2">
+                <View className="flex-1 pr-2">
+                  <Text className="font-bold text-neutral-900 text-base">{item.name}</Text>
+                  <Text className="text-xs text-neutral-500">
+                    {item.pgName ? `${item.pgName} • ` : ''}{item.city || item.phone}
+                  </Text>
+                </View>
+                <View className="bg-pink-50 px-2.5 py-1 rounded-md">
+                  <Text className="text-[10px] font-bold text-pink-700">{item.stage}</Text>
+                </View>
+              </View>
+              {item.notes ? <Text className="text-xs text-neutral-600 mb-3">{item.notes}</Text> : null}
+              <View className="flex-row justify-between items-center pt-2 border-t border-neutral-100">
+                <TouchableOpacity onPress={() => Linking.openURL(`tel:${item.phone}`)} className="flex-row items-center bg-blue-50 px-3 py-1.5 rounded-lg">
+                  <Phone size={13} color="#1d4ed8" />
+                  <Text className="text-xs font-bold text-blue-700 ml-1">{item.phone}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setEditLead(item)} className="bg-neutral-900 px-3.5 py-1.5 rounded-lg">
+                  <Text className="text-white text-xs font-bold">Move Stage</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+        />
+      )}
+
+      <Modal visible={addModal} animationType="slide" transparent>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6">
+            <View className="flex-row justify-between items-center mb-4">
+              <Text className="text-lg font-black text-neutral-900">Add Prospect Lead</Text>
+              <TouchableOpacity onPress={() => setAddModal(false)}><X size={22} color="#171717" /></TouchableOpacity>
+            </View>
+            <TextInput value={name} onChangeText={setName} placeholder="Owner Name *" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3" />
+            <TextInput value={phone} onChangeText={(t) => setPhone(t.replace(/\D/g, ''))} maxLength={10} keyboardType="numeric" placeholder="10-digit Phone *" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3" />
+            <TextInput value={pgName} onChangeText={setPgName} placeholder="PG Name (Optional)" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3" />
+            <TextInput value={city} onChangeText={setCity} placeholder="City (Optional)" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3" />
+            <TextInput value={notes} onChangeText={setNotes} placeholder="Follow-up notes..." className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-5" />
+            <TouchableOpacity onPress={handleAdd} disabled={saving} className="bg-pink-600 py-3.5 rounded-xl items-center">
+              <Text className="text-white font-bold">{saving ? 'Saving...' : 'Add Lead'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={!!editLead} animationType="slide" transparent>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6">
+            <View className="flex-row justify-between items-center mb-4">
+              <Text className="text-lg font-black text-neutral-900">Move Lead Stage</Text>
+              <TouchableOpacity onPress={() => setEditLead(null)}><X size={22} color="#171717" /></TouchableOpacity>
+            </View>
+            {STAGES.map((st) => (
+              <TouchableOpacity
+                key={st}
+                onPress={() => handleUpdateStage(st)}
+                className={`p-3.5 rounded-xl mb-2 border ${editLead?.stage === st ? 'bg-pink-50 border-pink-500' : 'bg-neutral-50 border-neutral-200'}`}
+              >
+                <Text className="font-bold text-sm text-neutral-800">{st}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
+  );
+}

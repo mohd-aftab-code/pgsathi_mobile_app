@@ -1,0 +1,311 @@
+import { api } from './api';
+
+// ── Owner APIs ────────────────────────────────────────────────────────────────
+export const fetchOwnerListings = async (): Promise<any[]> => {
+  const response = await api.get('/owner/listings');
+  return response.data.data || [];
+};
+
+export const fetchOwnerLeads = async (): Promise<any[]> => {
+  const response = await api.get('/owner/leads');
+  return response.data.data || [];
+};
+
+export const unlockOwnerLead = async (leadId: number) => {
+  const response = await api.post('/owner/leads/unlock', { leadId });
+  return response.data;
+};
+
+export const updateLeadPipeline = async (
+  leadId: number,
+  payload: { status?: string; notes?: string; isRead?: boolean }
+) => {
+  const response = await api.patch(`/manage/leads/${leadId}`, payload);
+  return response.data;
+};
+
+export const fetchOwnerAnalytics = async (listingId?: number | string): Promise<any> => {
+  const qs = listingId ? `?listingId=${listingId}` : '';
+  const response = await api.get(`/owner/analytics${qs}`);
+  return response.data.data;
+};
+
+export const fetchOwnerReviews = async (): Promise<any[]> => {
+  const response = await api.get('/owner/reviews');
+  return response.data.data || [];
+};
+
+export const moderateOwnerReview = async (reviewId: number, action: 'APPROVE' | 'REJECT') => {
+  const response = await api.patch('/owner/reviews', { reviewId, action });
+  return response.data;
+};
+
+export const fetchOwnerSubscription = async () => {
+  const response = await api.get('/owner/subscription');
+  return response.data.data;
+};
+
+export const createListing = async (payload: any) => {
+  const response = await api.post('/listings', payload);
+  return response.data;
+};
+
+export const updateListing = async (id: string | number, payload: any) => {
+  const response = await api.patch(`/listings/${id}`, payload);
+  return response.data;
+};
+
+export const lookupPincode = async (pincode: string) => {
+  const response = await api.get(`/geo/pincode?pincode=${pincode}`);
+  return response.data;
+};
+
+export const fetchVerificationWallet = async () => {
+  const response = await api.get('/verification/wallet');
+  return response.data;
+};
+
+export const createVerificationOrder = async (payload: any) => {
+  const response = await api.post('/verification/order', payload);
+  return response.data;
+};
+
+export const cancelVerificationRequest = async (requestId: number, reason = 'Cancelled by PG Owner') => {
+  const response = await api.post('/verification/cancel', { requestId, reason });
+  return response.data;
+};
+
+// ── Manager / Scoped Manage APIs ──────────────────────────────────────────────
+export const fetchManagerListings = async (): Promise<any[]> => {
+  const response = await api.get('/manager/listings');
+  return response.data.data || [];
+};
+
+export const fetchManagerListingById = async (id: string) => {
+  const response = await api.get(`/manager/listings/${id}`);
+  return response.data.data;
+};
+
+export const fetchManagerLeads = async (listingId?: string) => {
+  const qs = listingId ? `?listingId=${listingId}` : '';
+  const response = await api.get(`/manager/leads${qs}`);
+  return response.data.data || [];
+};
+
+export const fetchManagerTenants = async (listingId?: string): Promise<any[]> => {
+  const qs = listingId ? `?listingId=${listingId}` : '';
+  const response = await api.get(`/manager/tenants${qs}`);
+  return response.data.data || [];
+};
+
+export const fetchManagerComplaints = async (listingId?: string): Promise<any[]> => {
+  const qs = listingId ? `?listingId=${listingId}` : '';
+  const response = await api.get(`/manager/complaints${qs}`);
+  return response.data.data || [];
+};
+
+export const updateComplaintStatus = async (
+  id: number | string,
+  payload: { status?: string; priority?: string }
+) => {
+  const response = await api.patch(`/manage/complaints/${id}`, payload);
+  return response.data;
+};
+
+export const fetchListingRooms = async (listingId: string): Promise<any[]> => {
+  const response = await api.get(`/rooms?listingId=${listingId}`);
+  return response.data.data || [];
+};
+
+export const fetchRoomBeds = async (roomId: string) => {
+  const response = await api.get(`/beds?roomId=${roomId}`);
+  return response.data;
+};
+
+export const fetchRoomDetails = async (roomId: string) => {
+  const response = await api.get(`/manage/rooms/${roomId}`);
+  return response.data.data;
+};
+
+export const createManageRoom = async (payload: {
+  listingId: number;
+  name: string;
+  type: string;
+  floor?: string;
+  price: number;
+  bedsCount: number;
+}) => {
+  const response = await api.post('/manage/rooms', payload);
+  return response.data;
+};
+
+export const deleteManageRoom = async (roomId: number | string) => {
+  const response = await api.delete(`/manage/rooms/${roomId}`);
+  return response.data;
+};
+
+export const toggleBedOccupied = async (bedId: number, isOccupied: boolean) => {
+  const response = await api.patch('/beds', { bedId, isOccupied });
+  return response.data;
+};
+
+export const createManageTenant = async (payload: any) => {
+  const response = await api.post('/manage/tenants', payload);
+  return response.data;
+};
+
+export const updateManageTenant = async (tenantId: number | string, payload: any) => {
+  const response = await api.patch(`/manage/tenants/${tenantId}`, payload);
+  return response.data;
+};
+
+export const fetchManageTenantDetail = async (tenantId: number | string) => {
+  const response = await api.get(`/manage/tenants/${tenantId}`);
+  return response.data.data;
+};
+
+export const fetchManageBills = async (listingId?: string, month?: string) => {
+  const query = new URLSearchParams();
+  if (listingId) query.set('listingId', listingId);
+  if (month) query.set('month', month);
+  const response = await api.get(`/manage/billing?${query.toString()}`);
+  return response.data.data || [];
+};
+
+export const generateMonthlyBills = async (payload: { month?: string; listingId?: number }) => {
+  const response = await api.post('/manage/billing/generate', payload);
+  return response.data;
+};
+
+export const fetchManagePayments = async (listingId?: string) => {
+  const qs = listingId ? `?listingId=${listingId}` : '';
+  const response = await api.get(`/manage/payments${qs}`);
+  return response.data.data || [];
+};
+
+export const recordManagePayment = async (payload: {
+  tenantId: number;
+  amount: number;
+  type: string;
+  mode: string;
+  forMonth?: string;
+  rentBillId?: number;
+  note?: string;
+}) => {
+  const response = await api.post('/manage/payments', payload);
+  return response.data;
+};
+
+export const voidManagePayment = async (paymentId: number) => {
+  const response = await api.patch(`/manage/payments/${paymentId}`);
+  return response.data;
+};
+
+export const fetchManageExpenses = async (listingId?: string) => {
+  const qs = listingId ? `?listingId=${listingId}` : '';
+  const response = await api.get(`/manage/expenses${qs}`);
+  return response.data;
+};
+
+export const createManageExpense = async (payload: {
+  listingId?: number;
+  title: string;
+  amount: number;
+  category: string;
+  note?: string;
+}) => {
+  const response = await api.post('/manage/expenses', payload);
+  return response.data;
+};
+
+export const fetchManageMess = async (listingId: string) => {
+  const response = await api.get(`/manage/mess?listingId=${listingId}`);
+  return response.data.data || [];
+};
+
+export const updateManageMess = async (listingId: number, days: any[]) => {
+  const response = await api.put('/manage/mess', { listingId, days });
+  return response.data;
+};
+
+export const fetchManageAnnouncements = async (listingId?: string) => {
+  const qs = listingId ? `?listingId=${listingId}` : '';
+  const response = await api.get(`/manage/announcements${qs}`);
+  return response.data.data || [];
+};
+
+export const createManageAnnouncement = async (payload: {
+  listingId?: number;
+  title: string;
+  message: string;
+}) => {
+  const response = await api.post('/manage/announcements', payload);
+  return response.data;
+};
+
+export const deleteManageAnnouncement = async (id: number) => {
+  const response = await api.delete(`/manage/announcements?id=${id}`);
+  return response.data;
+};
+
+export const fetchManageStaff = async (listingId?: string) => {
+  const qs = listingId ? `?listingId=${listingId}` : '';
+  const response = await api.get(`/manage/staff${qs}`);
+  return response.data;
+};
+
+export const createManageStaff = async (payload: any) => {
+  const response = await api.post('/manage/staff', payload);
+  return response.data;
+};
+
+export const payoutManageStaff = async (staffId: number, payload: { amount: number; forMonth: string; mode: string }) => {
+  const response = await api.post(`/manage/staff/${staffId}/payout`, payload);
+  return response.data;
+};
+
+export const fetchManageReminders = async (month?: string, listingId?: string) => {
+  const query = new URLSearchParams();
+  if (month) query.set('month', month);
+  if (listingId) query.set('listingId', listingId);
+  const qs = query.toString() ? `?${query.toString()}` : '';
+  const response = await api.get(`/manage/reminders${qs}`);
+  return response.data;
+};
+
+export const fetchManageReports = async (months = 6, listingId?: string) => {
+  const query = new URLSearchParams({ months: String(months) });
+  if (listingId) query.set('listingId', listingId);
+  const response = await api.get(`/manage/reports?${query.toString()}`);
+  return response.data.data;
+};
+
+export const uploadPgPhoto = async (uri: string): Promise<{ url: string; publicId: string }> => {
+  const fileName = uri.split('/').pop() || `pg-${Date.now()}.jpg`;
+  const match = /\.(\w+)$/.exec(fileName.toLowerCase());
+  const ext = match?.[1];
+  const type = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+
+  const formData = new FormData();
+  formData.append('file', {
+    uri,
+    name: fileName,
+    type,
+  } as any);
+
+  const response = await api.post('/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return { url: response.data.url, publicId: response.data.publicId };
+};
+
+export const fetchManageDocuments = async (listingId?: string) => {
+  const qs = listingId ? `?listingId=${listingId}` : '';
+  const response = await api.get(`/manage/documents${qs}`);
+  return response.data.data || [];
+};
+
+export const fetchManageAudit = async (page = 1) => {
+  const response = await api.get(`/manage/audit?page=${page}`);
+  return response.data;
+};
