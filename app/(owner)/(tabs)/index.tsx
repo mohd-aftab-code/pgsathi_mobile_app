@@ -231,7 +231,7 @@ export default function OwnerDashboard() {
 
       <ScrollView
         className="flex-1 px-3.5 pt-3"
-        contentContainerStyle={{ paddingBottom: 88 }}
+        contentContainerStyle={{ paddingBottom: 112 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
       >
@@ -495,55 +495,56 @@ export default function OwnerDashboard() {
         {/* Compact & Structured Your Properties Section */}
         {cc?.perPgRows && cc.perPgRows.length > 0 && (
           <View className="mb-4">
-            <View className="flex-row justify-between items-center mb-1.5 px-0.5">
+            <View className="flex-row justify-between items-center mb-2 px-0.5">
               <Text className="text-[13px] font-black text-neutral-900">
                 Your Properties ({cc.perPgRows.length})
               </Text>
-              <View className="flex-row items-center gap-3">
-                <TouchableOpacity onPress={() => handleNavigate('/(owner)/add-pg')}>
-                  <Text className="text-[11px] font-bold text-emerald-700">+ Add PG</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleNavigate('/(owner)/(tabs)/listings')}>
-                  <Text className="text-[11px] font-bold text-primary-600">View All →</Text>
-                </TouchableOpacity>
-              </View>
+              <TouchableOpacity onPress={() => handleNavigate('/(owner)/(tabs)/listings')}>
+                <Text className="text-[11px] font-bold text-primary-600">View All →</Text>
+              </TouchableOpacity>
             </View>
 
             {cc.perPgRows.map((pg: any) => {
+              const hasMultiple = cc.perPgRows.length > 1;
               const isSelected = selectedListingId === pg.id;
               return (
                 <View
                   key={pg.id}
-                  className={`bg-white rounded-2xl p-3 mb-2 border ${
-                    isSelected ? 'border-primary-600 bg-primary-50/20' : 'border-neutral-200/80'
+                  className={`bg-white rounded-2xl p-3.5 mb-2.5 border ${
+                    hasMultiple && isSelected ? 'border-primary-300' : 'border-neutral-200/80'
                   }`}
                   style={SHADOWS.card}
                 >
-                  {/* Top Row: Icon + PG Name/City + Status */}
                   <TouchableOpacity
                     activeOpacity={0.85}
                     onPress={() => handleNavigate(`/(owner)/manage/${pg.id}`)}
                   >
-                    <View className="flex-row items-center justify-between mb-2">
+                    {/* Header Row: Soft Icon + Title & Location + Status Pill */}
+                    <View className="flex-row items-center justify-between mb-2.5">
                       <View className="flex-row items-center flex-1 pr-2">
-                        <View className={`w-8 h-8 rounded-xl items-center justify-center mr-2.5 ${isSelected ? 'bg-primary-600' : 'bg-primary-50 border border-primary-100'}`}>
-                          <Building2 size={15} color={isSelected ? '#fff' : COLORS.primary[700]} />
+                        <View className="w-9 h-9 rounded-xl bg-primary-50 border border-primary-100 items-center justify-center mr-2.5">
+                          <Building2 size={16} color={COLORS.primary[700]} />
                         </View>
                         <View className="flex-1">
-                          <Text className="font-black text-neutral-900 text-[13px]" numberOfLines={1}>
-                            {pg.title}
-                          </Text>
+                          <View className="flex-row items-center gap-1.5">
+                            <Text className="font-black text-neutral-900 text-sm" numberOfLines={1}>
+                              {pg.title}
+                            </Text>
+                            {hasMultiple && isSelected && (
+                              <View className="w-2 h-2 rounded-full bg-emerald-500" />
+                            )}
+                          </View>
                           <View className="flex-row items-center gap-1 mt-0.5">
                             {pg.city ? (
                               <View className="flex-row items-center gap-0.5">
                                 <MapPin size={10} color={COLORS.neutral[400]} />
-                                <Text className="text-[10.5px] font-medium text-neutral-500" numberOfLines={1}>
+                                <Text className="text-[11px] font-medium text-neutral-500" numberOfLines={1}>
                                   {pg.city}
                                 </Text>
                               </View>
                             ) : null}
-                            <Text className="text-[10.5px] font-semibold text-neutral-400">
-                              {pg.city ? '• ' : ''}{pg.leads || 0} leads{(pg.issues || 0) > 0 ? ` • ${pg.issues} open` : ''}
+                            <Text className="text-[11px] font-medium text-neutral-400">
+                              {pg.city ? '· ' : ''}{pg.leads || 0} leads{(pg.issues || 0) > 0 ? ` · ${pg.issues} open` : ''}
                             </Text>
                           </View>
                         </View>
@@ -551,59 +552,73 @@ export default function OwnerDashboard() {
                       <StatusBadge label={pg.status} />
                     </View>
 
-                    {/* Slim Occupancy Bar + Metrics Strip */}
-                    <View className="bg-neutral-50 rounded-xl px-2.5 py-2 border border-neutral-100">
-                      <View className="h-1.5 bg-neutral-200 rounded-full overflow-hidden mb-1.5">
+                    {/* Clean 3-Metric Row + Thin Occupancy Track */}
+                    <View className="bg-neutral-50/90 rounded-xl px-3 py-2 border border-neutral-100">
+                      <View className="flex-row items-center justify-between mb-1.5">
+                        <View className="flex-1">
+                          <Text className="text-[10px] font-semibold text-neutral-400">Occupancy</Text>
+                          <Text className="text-xs font-black text-neutral-900">
+                            {pg.occupied}/{pg.beds} beds ({pg.occupancyPct}%)
+                          </Text>
+                        </View>
+                        <View className="items-end mr-3">
+                          <Text className="text-[10px] font-semibold text-neutral-400">Collected</Text>
+                          <Text className="text-xs font-extrabold text-green-700">
+                            ₹{(pg.collected || 0).toLocaleString('en-IN')}
+                          </Text>
+                        </View>
+                        <View className="items-end">
+                          <Text className="text-[10px] font-semibold text-neutral-400">Due</Text>
+                          <Text className={`text-xs font-extrabold ${(pg.pending || 0) > 0 ? 'text-orange-600' : 'text-neutral-500'}`}>
+                            {(pg.pending || 0) > 0 ? `₹${pg.pending.toLocaleString('en-IN')}` : '₹0'}
+                          </Text>
+                        </View>
+                      </View>
+                      <View className="h-1.5 bg-neutral-200 rounded-full overflow-hidden">
                         <View
                           className="h-full bg-primary-600 rounded-full"
                           style={{ width: `${Math.min(100, Math.max(pg.occupied > 0 ? 4 : 0, pg.occupancyPct || 0))}%` }}
                         />
                       </View>
-                      <View className="flex-row items-center justify-between">
-                        <Text className="text-[11px] font-semibold text-neutral-600">
-                          Beds: <Text className="font-black text-neutral-900">{pg.occupied}/{pg.beds}</Text> ({pg.occupancyPct}%)
-                        </Text>
-                        <View className="flex-row items-center gap-2">
-                          <Text className="text-[11px] font-bold text-green-700">
-                            ₹{(pg.collected || 0).toLocaleString('en-IN')}
-                          </Text>
-                          {(pg.pending || 0) > 0 && (
-                            <Text className="text-[10.5px] font-bold text-orange-600">
-                              (₹{pg.pending.toLocaleString('en-IN')} due)
-                            </Text>
-                          )}
-                        </View>
-                      </View>
                     </View>
                   </TouchableOpacity>
 
-                  {/* Compact Bottom Action Strip */}
-                  <View className="flex-row items-center justify-between mt-2 pt-2 border-t border-neutral-100">
-                    <TouchableOpacity
-                      onPress={() => setSelectedListingId(isSelected ? undefined : pg.id)}
-                      className={`px-2.5 py-1 rounded-full flex-row items-center gap-1 border ${
-                        isSelected ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
-                      }`}
-                    >
-                      {isSelected && <Check size={11} color="#fff" />}
-                      <Text className={`text-[11px] font-bold ${isSelected ? 'text-white' : 'text-neutral-700'}`}>
-                        {isSelected ? 'Active PG' : 'Switch'}
-                      </Text>
-                    </TouchableOpacity>
+                  {/* Clean Action Footer */}
+                  <View className="flex-row items-center justify-between mt-2.5 pt-2.5 border-t border-neutral-100">
+                    {hasMultiple ? (
+                      <TouchableOpacity
+                        onPress={() => setSelectedListingId(isSelected ? undefined : pg.id)}
+                        className={`px-3 py-1.5 rounded-full flex-row items-center gap-1 border ${
+                          isSelected ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                        }`}
+                      >
+                        {isSelected && <Check size={11} color="#fff" />}
+                        <Text className={`text-[11px] font-bold ${isSelected ? 'text-white' : 'text-neutral-700'}`}>
+                          {isSelected ? 'Active' : 'Switch PG'}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        onPress={() => handleNavigate(`/(owner)/edit-pg?listingId=${pg.id}`)}
+                        className="px-3 py-1.5 rounded-full bg-neutral-50 border border-neutral-200"
+                      >
+                        <Text className="text-[11px] font-bold text-neutral-700">Edit PG</Text>
+                      </TouchableOpacity>
+                    )}
 
-                    <View className="flex-row items-center gap-1.5">
+                    <View className="flex-row items-center gap-2">
                       <TouchableOpacity
                         onPress={() => handleNavigate(`/(owner)/manage/${pg.id}/rooms`)}
-                        className="px-2.5 py-1 rounded-full bg-neutral-100 border border-neutral-200"
+                        className="px-3 py-1.5 rounded-full bg-neutral-50 border border-neutral-200"
                       >
                         <Text className="text-[11px] font-bold text-neutral-700">Rooms</Text>
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() => handleNavigate(`/(owner)/manage/${pg.id}`)}
-                        className="px-3 py-1 rounded-full bg-primary-50 border border-primary-200 flex-row items-center gap-0.5"
+                        className="px-3.5 py-1.5 rounded-full bg-primary-600 flex-row items-center gap-1"
                       >
-                        <Text className="text-[11px] font-bold text-primary-700">Manage</Text>
-                        <ChevronRight size={12} color={COLORS.primary[700]} />
+                        <Text className="text-[11px] font-bold text-white">Manage</Text>
+                        <ChevronRight size={12} color="#fff" />
                       </TouchableOpacity>
                     </View>
                   </View>
