@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, IndianRupee, Trash2, X, Wallet } from 'lucide-react-native';
+import { Plus, IndianRupee, Trash2, X, Wallet, Landmark, Banknote, RefreshCw } from 'lucide-react-native';
 import {
   fetchManagePayments,
   fetchManagerTenants,
@@ -22,13 +22,16 @@ import {
   voidManagePayment,
 } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
-import { ScreenHeader, EmptyState } from '../../../../src/components';
+import { ScreenHeader } from '../../../../src/components';
 import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
+
+type ModeTab = 'ALL' | 'UPI' | 'CASH' | 'BANK_TRANSFER';
 
 export default function Payments() {
   const { id } = useLocalSearchParams();
   const queryClient = useQueryClient();
 
+  const [activeModeTab, setActiveModeTab] = useState<ModeTab>('ALL');
   const [modalOpen, setModalOpen] = useState(false);
   const [tenantId, setTenantId] = useState<number | null>(null);
   const [amount, setAmount] = useState('');
@@ -47,6 +50,21 @@ export default function Payments() {
     queryFn: () => fetchManagerTenants(id as string),
     enabled: modalOpen,
   });
+
+  const summary = useMemo(() => {
+    const list = payments || [];
+    const total = list.reduce((s: number, p: any) => s + (p.amount || 0), 0);
+    const upiCount = list.filter((p: any) => p.mode === 'UPI').length;
+    const cashCount = list.filter((p: any) => p.mode === 'CASH').length;
+    const bankCount = list.filter((p: any) => p.mode === 'BANK_TRANSFER').length;
+    return { total, count: list.length, upiCount, cashCount, bankCount };
+  }, [payments]);
+
+  const filteredPayments = useMemo(() => {
+    const list = payments || [];
+    if (activeModeTab === 'ALL') return list;
+    return list.filter((p: any) => p.mode === activeModeTab);
+  }, [payments, activeModeTab]);
 
   const handleRecord = async () => {
     if (!tenantId || !amount) return Alert.alert('Required', 'Select tenant and enter amount.');
@@ -96,8 +114,12 @@ export default function Payments() {
       style={SHADOWS.card}
     >
       <View className="flex-row items-center flex-1 pr-2">
-        <View className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 items-center justify-center mr-3">
-          <IndianRupee size={20} color="#2563eb" />
+        <View className="w-11 h-11 rounded-xl bg-primary-50 border border-primary-100 items-center justify-center mr-3">
+          {item.mode === 'CASH' ? (
+            <Banknote size={20} color={COLORS.primary[600]} />
+          ) : (
+            <Landmark size={20} color={COLORS.primary[600]} />
+          )}
         </View>
         <View className="flex-1">
           <Text className="text-base font-bold text-neutral-900" numberOfLines={1}>
@@ -112,7 +134,7 @@ export default function Payments() {
         </View>
       </View>
       <View className="items-end">
-        <Text className="text-base font-black text-green-600">+₹{item.amount}</Text>
+        <Text className="text-base font-black text-green-600">+₹{(item.amount || 0).toLocaleString('en-IN')}</Text>
         <TouchableOpacity onPress={() => handleVoid(item.id)} className="mt-1 p-1">
           <Trash2 size={14} color="#dc2626" />
         </TouchableOpacity>
@@ -128,12 +150,49 @@ export default function Payments() {
         rightSlot={
           <TouchableOpacity
             onPress={() => setModalOpen(true)}
-            className="bg-primary-600 w-10 h-10 rounded-xl items-center justify-center"
+            className="bg-primary-600 w-10 h-10 rounded-full items-center justify-center"
           >
             <Plus size={20} color="#fff" />
           </TouchableOpacity>
         }
       />
+
+      {/* Summary & UPI/Cash Underline Tabs matching Screenshots 45-47 */}
+      <View className="bg-white border-b border-neutral-200 px-5 pt-4">
+        <Text className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1">
+          TOTAL COLLECTED
+        </Text>
+        <View className="flex-row items-center justify-between mb-4">
+          <Text className="text-3xl font-black text-neutral-900">
+            ₹{summary.total.toLocaleString('en-IN')}
+          </Text>
+          <View className="bg-primary-50 border border-primary-100 px-3 py-1 rounded-full">
+            <Text className="text-xs font-bold text-primary-700">{summary.count} transactions</Text>
+          </View>
+        </View>
+
+        <View className="flex-row">
+          {[
+            { key: 'ALL' as ModeTab, label: `All (${summary.count})` },
+            { key: 'UPI' as ModeTab, label: `UPI (${summary.upiCount})` },
+            { key: 'CASH' as ModeTab, label: `Cash (${summary.cashCount})` },
+            { key: 'BANK_TRANSFER' as ModeTab, label: `Bank (${summary.bankCount})` },
+          ].map((t) => {
+            const active = activeModeTab === t.key;
+            return (
+              <TouchableOpacity
+                key={t.key}
+                onPress={() => setActiveModeTab(t.key)}
+                className={`flex-1 pb-3 items-center border-b-2 ${active ? 'border-primary-600' : 'border-transparent'}`}
+              >
+                <Text className={`text-xs font-bold ${active ? 'text-primary-700' : 'text-neutral-500'}`}>
+                  {t.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
@@ -141,17 +200,34 @@ export default function Payments() {
         </View>
       ) : (
         <FlatList
-          data={payments || []}
+          data={filteredPayments}
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderPayment}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
           ListEmptyComponent={
-            <EmptyState
-              icon={<Wallet size={28} color={COLORS.primary[600]} />}
-              title="No Payments Recorded"
-              description="Tap + above to record a rent or deposit payment."
-            />
+            <View className="items-center justify-center py-14 px-6">
+              <View className="w-20 h-20 rounded-full bg-primary-50 border border-primary-100 items-center justify-center mb-4">
+                {activeModeTab === 'CASH' ? (
+                  <Banknote size={30} color={COLORS.primary[600]} />
+                ) : (
+                  <Landmark size={30} color={COLORS.primary[600]} />
+                )}
+              </View>
+              <Text className="text-lg font-black text-neutral-900 mb-1">
+                No {activeModeTab === 'ALL' ? '' : `${activeModeTab.replace('_', ' ')} `}payments yet
+              </Text>
+              <Text className="text-xs text-neutral-500 text-center mb-5">
+                Recorded rent, deposit, or UPI payments will appear here.
+              </Text>
+              <TouchableOpacity
+                onPress={() => refetch()}
+                className="border border-primary-600 px-5 py-2.5 rounded-full flex-row items-center gap-1.5"
+              >
+                <RefreshCw size={14} color={COLORS.primary[600]} />
+                <Text className="text-primary-700 text-xs font-bold">Refresh</Text>
+              </TouchableOpacity>
+            </View>
           }
         />
       )}

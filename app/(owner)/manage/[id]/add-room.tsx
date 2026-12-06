@@ -9,15 +9,17 @@ import { ScreenHeader } from '../../../../src/components';
 import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
 
 export default function AddRoom() {
-  const { id } = useLocalSearchParams();
+  const { id, type: initialType } = useLocalSearchParams();
   const router = useRouter();
   const queryClient = useQueryClient();
 
   const [name, setName] = useState('');
-  const [type, setType] = useState('SINGLE_ROOM');
+  const [type, setType] = useState((initialType as string) || 'SINGLE_ROOM');
   const [floor, setFloor] = useState('');
   const [price, setPrice] = useState('');
-  const [bedsCount, setBedsCount] = useState('1');
+  const [bedsCount, setBedsCount] = useState(
+    initialType === 'DOUBLE_SHARING' ? '2' : initialType === 'TRIPLE_SHARING' ? '3' : initialType === 'DORMITORY' ? '4' : '1'
+  );
   const [isLoading, setIsLoading] = useState(false);
 
   const roomTypes = [

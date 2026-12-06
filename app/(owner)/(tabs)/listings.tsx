@@ -1,10 +1,10 @@
-import React from 'react';
-import { View, Text, FlatList, Image, TouchableOpacity, RefreshControl } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, FlatList, Image, TouchableOpacity, RefreshControl, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { fetchOwnerListings } from '../../../src/services/ownerService';
 import { resolveImageUrl } from '../../../src/services/api';
-import { MapPin, MessageSquare, Eye, Building2, Plus } from 'lucide-react-native';
+import { MapPin, MessageSquare, Eye, Building2, Plus, Search, BedDouble, Edit3, Settings } from 'lucide-react-native';
 import { Skeleton, ScreenHeader, StatusBadge, EmptyState } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
 import { useRouter } from 'expo-router';
@@ -13,84 +13,107 @@ import { useAuthStore } from '../../../src/store/authStore';
 export default function OwnerListings() {
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const [search, setSearch] = useState('');
+
   const { data: listings, isLoading, error, refetch, isRefetching } = useQuery({
     queryKey: ['owner-listings'],
     queryFn: fetchOwnerListings,
     enabled: isAuthenticated,
   });
 
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return listings || [];
+    return (listings || []).filter(
+      (item: any) =>
+        String(item.title || '').toLowerCase().includes(q) ||
+        String(item.address || '').toLowerCase().includes(q) ||
+        String(item.city?.name || '').toLowerCase().includes(q)
+    );
+  }, [listings, search]);
+
   const renderListing = ({ item }: { item: any }) => {
     const imageUrl = resolveImageUrl(
       item.photos && item.photos.length > 0 ? item.photos[0].url : undefined,
-      'https://placehold.co/600x400/e2e8f0/64748b?text=PGSathi'
+      'https://placehold.co/600x400/f5f3ff/6d28d9?text=PGSathi'
     );
     const location = `${item.locality?.name || item.areaLocality || ''}, ${item.city?.name || ''}`.replace(/^, /, '');
-    const isActive = item.status === 'ACTIVE';
-    const isPending = item.status === 'PENDING';
 
     return (
       <TouchableOpacity
-        className="bg-white rounded-2xl mb-4 overflow-hidden border border-neutral-200/80 p-4"
+        className="bg-white rounded-3xl mb-4 overflow-hidden border border-neutral-200/80"
         style={SHADOWS.card}
         onPress={() => router.push(`/(owner)/manage/${item.id}`)}
-        activeOpacity={0.85}
+        activeOpacity={0.9}
       >
-        <View className="flex-row gap-4 mb-4">
-          <View className="w-20 h-20 bg-neutral-100 rounded-xl overflow-hidden border border-neutral-200">
-            <Image source={{ uri: imageUrl }} className="w-full h-full" resizeMode="cover" />
+        {/* Property Visual Banner matching Screenshot 2-3 */}
+        <View className="h-44 bg-neutral-100 relative">
+          <Image source={{ uri: imageUrl }} className="w-full h-full" resizeMode="cover" />
+          <View className="absolute top-3 right-3">
+            <StatusBadge label={item.status || 'PENDING'} />
           </View>
-          <View className="flex-1">
-            <Text className="font-extrabold text-neutral-900 text-base" numberOfLines={1}>
-              {item.title}
+          <View className="absolute bottom-3 left-3 bg-white/95 px-3 py-1 rounded-full flex-row items-center gap-1.5">
+            <BedDouble size={13} color={COLORS.primary[700]} />
+            <Text className="text-xs font-black text-neutral-900">
+              ₹{(item.priceMin || 0).toLocaleString('en-IN')}+ /mo
             </Text>
-            <View className="flex-row items-center gap-1 mt-1">
-              <MapPin size={12} color="#737373" />
-              <Text className="text-xs text-neutral-500" numberOfLines={1}>
-                {location || item.address}
+          </View>
+        </View>
+
+        <View className="p-4">
+          <Text className="font-black text-neutral-900 text-lg" numberOfLines={1}>
+            {item.title}
+          </Text>
+          <View className="flex-row items-center gap-1 mt-1 mb-3">
+            <MapPin size={13} color={COLORS.neutral[500]} />
+            <Text className="text-xs text-neutral-500 flex-1" numberOfLines={1}>
+              {location || item.address}
+            </Text>
+          </View>
+
+          <View className="flex-row flex-wrap gap-2 mb-3.5">
+            <View className="bg-primary-50 px-2.5 py-1 rounded-full border border-primary-100">
+              <Text className="text-[11px] font-bold text-primary-700">
+                {item.genderAllowed === 'BOYS' ? 'Boys PG' : item.genderAllowed === 'GIRLS' ? 'Girls PG' : 'Co-ed PG'}
               </Text>
             </View>
-            <Text className="text-sm font-bold text-neutral-900 mt-2">
-              ₹{item.priceMin} - ₹{item.priceMax || item.priceMin}{' '}
-              <Text className="text-neutral-500 font-medium text-xs">/mo</Text>
-            </Text>
+            {(item.roomTypes || []).slice(0, 2).map((rt: string) => (
+              <View key={rt} className="bg-neutral-100 px-2.5 py-1 rounded-full">
+                <Text className="text-[11px] font-semibold text-neutral-700 capitalize">
+                  {rt.replace('_', ' ').toLowerCase()}
+                </Text>
+              </View>
+            ))}
           </View>
-        </View>
 
-        <View className="flex-row items-center gap-2 mb-4">
-          <StatusBadge label={item.status || 'PENDING'} />
-          <View className="bg-neutral-50 px-2.5 py-1 rounded-full border border-neutral-200">
-            <Text className="text-[10px] font-semibold text-neutral-600 capitalize">
-              {(item.roomTypes || []).map((r: string) => r.replace('_', ' ').toLowerCase()).join(', ')} •{' '}
-              {item.genderAllowed === 'BOYS' ? 'Boys' : item.genderAllowed === 'GIRLS' ? 'Girls' : 'Co-ed'}
-            </Text>
-          </View>
-        </View>
-
-        <View className="flex-row justify-between items-center pt-4 border-t border-neutral-100">
-          <View className="flex-row gap-4">
-            <View className="flex-row items-center gap-1.5">
-              <MessageSquare size={16} color={COLORS.success} />
-              <Text className="font-black text-neutral-900">{item._count?.leads || 0}</Text>
+          <View className="flex-row items-center justify-between pt-3 border-t border-neutral-100">
+            <View className="flex-row items-center gap-4">
+              <View className="flex-row items-center gap-1">
+                <MessageSquare size={15} color={COLORS.success} />
+                <Text className="font-black text-xs text-neutral-800">{item._count?.leads || 0} leads</Text>
+              </View>
+              <View className="flex-row items-center gap-1">
+                <Eye size={15} color={COLORS.primary[600]} />
+                <Text className="font-black text-xs text-neutral-800">{item.totalViews || 0} views</Text>
+              </View>
             </View>
-            <View className="flex-row items-center gap-1.5">
-              <Eye size={16} color={COLORS.primary[600]} />
-              <Text className="font-black text-neutral-900">{item.totalViews || 0}</Text>
-            </View>
-          </View>
 
-          <View className="flex-row items-center gap-2">
-            <TouchableOpacity
-              className="bg-neutral-100 border border-neutral-200 px-3 py-2 rounded-xl"
-              onPress={() => router.push(`/(owner)/edit-pg?listingId=${item.id}`)}
-            >
-              <Text className="text-neutral-800 font-bold text-xs">Edit</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              className="bg-primary-600 px-3.5 py-2 rounded-xl"
-              onPress={() => router.push(`/(owner)/manage/${item.id}`)}
-            >
-              <Text className="text-white font-bold text-xs">Manage</Text>
-            </TouchableOpacity>
+            <View className="flex-row items-center gap-2">
+              <TouchableOpacity
+                className="bg-neutral-100 border border-neutral-200 px-3 py-2 rounded-xl flex-row items-center gap-1"
+                onPress={() => router.push(`/(owner)/edit-pg?listingId=${item.id}`)}
+              >
+                <Edit3 size={13} color={COLORS.neutral[700]} />
+                <Text className="text-neutral-800 font-bold text-xs">Edit</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="bg-primary-600 px-4 py-2 rounded-xl flex-row items-center gap-1"
+                onPress={() => router.push(`/(owner)/manage/${item.id}`)}
+              >
+                <Settings size={13} color="#fff" />
+                <Text className="text-white font-bold text-xs">Manage</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </TouchableOpacity>
@@ -100,25 +123,39 @@ export default function OwnerListings() {
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
       <ScreenHeader
-        title="My PGs"
-        subtitle="Manage properties, rooms & operations"
+        title="My Properties"
+        subtitle={`${filtered.length} PG${filtered.length === 1 ? '' : 's'} registered`}
         showBack={false}
         rightSlot={
           <TouchableOpacity
             onPress={() => router.push('/(owner)/add-pg')}
-            className="bg-primary-600 w-10 h-10 rounded-full items-center justify-center"
+            className="bg-primary-600 px-3.5 py-2 rounded-full flex-row items-center gap-1"
             style={SHADOWS.card}
           >
-            <Plus size={20} color="#fff" />
+            <Plus size={16} color="#fff" />
+            <Text className="text-white text-xs font-bold">Add PG</Text>
           </TouchableOpacity>
         }
       />
 
+      <View className="bg-white px-4 py-2.5 border-b border-neutral-100">
+        <View className="flex-row items-center bg-neutral-100 rounded-2xl px-3.5 h-11">
+          <Search size={16} color={COLORS.neutral[400]} />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search your PGs or areas..."
+            placeholderTextColor={COLORS.neutral[400]}
+            className="flex-1 ml-2 text-sm text-neutral-900"
+          />
+        </View>
+      </View>
+
       {isLoading ? (
-        <View className="px-5 pt-4">
-          {[1, 2, 3].map((key) => (
-            <View key={key} className="bg-white rounded-2xl mb-4 p-4 border border-neutral-200/80">
-              <Skeleton width="100%" height={120} borderRadius={12} />
+        <View className="px-4 pt-4">
+          {[1, 2].map((key) => (
+            <View key={key} className="bg-white rounded-3xl mb-4 p-4 border border-neutral-200/80">
+              <Skeleton width="100%" height={180} borderRadius={16} />
             </View>
           ))}
         </View>
@@ -131,11 +168,11 @@ export default function OwnerListings() {
         </View>
       ) : (
         <FlatList
-          data={listings}
+          data={filtered}
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderListing}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <EmptyState

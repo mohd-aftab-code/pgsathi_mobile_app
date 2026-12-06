@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -8,12 +8,13 @@ import {
   Alert,
   Modal,
   RefreshControl,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchOwnerLeads, unlockOwnerLead, updateLeadPipeline } from '../../../src/services/ownerService';
-import { extractErrorMessage } from '../../../src/services/api';
-import { Phone, MessageCircle, Mail, ExternalLink, LockOpen, X } from 'lucide-react-native';
+import { extractErrorMessage, buildWhatsAppUrl } from '../../../src/services/api';
+import { Phone, MessageCircle, Mail, Building2, LockOpen, X, Check } from 'lucide-react-native';
 import { Skeleton, ScreenHeader, StatusBadge, EmptyState } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
 import { formatDistanceToNow } from 'date-fns';
@@ -24,6 +25,7 @@ const LEAD_STAGES = ['NEW', 'CONTACTED', 'VISIT_SCHEDULED', 'CONVERTED', 'LOST']
 export default function OwnerLeads() {
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const [stageFilter, setStageFilter] = useState<string>('ALL');
   const [selectedLead, setSelectedLead] = useState<any>(null);
   const [updating, setUpdating] = useState(false);
 
@@ -33,11 +35,18 @@ export default function OwnerLeads() {
     enabled: isAuthenticated,
   });
 
+  const filteredLeads = useMemo(() => {
+    const list = leads || [];
+    if (stageFilter === 'ALL') return list;
+    return list.filter((l: any) => (l.status || 'NEW') === stageFilter);
+  }, [leads, stageFilter]);
+
   const handleCall = (phone: string) => Linking.openURL(`tel:${phone}`);
 
   const handleWhatsApp = (phone: string, name: string, listingTitle: string) => {
-    const text = `Hi ${name}, I am reaching out regarding your inquiry for ${listingTitle} on PGSathi.`;
-    Linking.openURL(`https://wa.me/91${String(phone || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(text)}`);
+    const text = `Namaste ${name}, I am reaching out regarding your inquiry for ${listingTitle} on PG Sathi.`;
+    const waUrl = buildWhatsAppUrl(phone, text);
+    if (waUrl) Linking.openURL(waUrl);
   };
 
   const handleUnlock = async (leadId: number) => {
@@ -70,22 +79,24 @@ export default function OwnerLeads() {
 
     return (
       <View
-        className={`bg-white rounded-2xl border p-4 mb-4 ${
-          isUnread ? 'border-orange-200 bg-orange-50/30' : 'border-neutral-200/80'
+        className={`bg-white rounded-3xl border p-4 mb-3.5 ${
+          isUnread ? 'border-primary-300' : 'border-neutral-200/80'
         }`}
         style={SHADOWS.card}
       >
         <View className="flex-row items-start justify-between gap-2 mb-3">
           <View className="flex-row items-center gap-3 flex-1">
-            <View className={`w-10 h-10 rounded-full items-center justify-center ${isUnread ? 'bg-orange-100' : 'bg-neutral-100'}`}>
-              <Text className={`font-bold ${isUnread ? 'text-orange-700' : 'text-neutral-600'}`}>
+            <View className="w-11 h-11 rounded-full bg-primary-50 border border-primary-200 items-center justify-center">
+              <Text className="font-black text-primary-700 text-base">
                 {(item.name || 'U').charAt(0).toUpperCase()}
               </Text>
             </View>
             <View className="flex-1">
               <View className="flex-row items-center gap-2">
-                <Text className="font-extrabold text-neutral-900 text-base">{item.name}</Text>
-                {isUnread && <View className="w-2 h-2 rounded-full bg-orange-500" />}
+                <Text className="font-black text-neutral-900 text-base" numberOfLines={1}>
+                  {item.name}
+                </Text>
+                {isUnread && <View className="w-2 h-2 rounded-full bg-primary-600" />}
               </View>
               <Text className="text-xs text-neutral-500 mt-0.5 font-medium">
                 {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
@@ -96,27 +107,25 @@ export default function OwnerLeads() {
           <StatusBadge label={item.status || 'NEW'} />
         </View>
 
-        <View className="mb-3">
+        <View className="bg-neutral-50 rounded-2xl p-3 border border-neutral-100 mb-3">
           <View className="flex-row items-center gap-1.5 mb-1">
-            <Text className="text-neutral-900 font-bold text-sm" numberOfLines={1}>
-              {item.listing?.title}
+            <Building2 size={13} color={COLORS.primary[600]} />
+            <Text className="text-neutral-900 font-bold text-xs flex-1" numberOfLines={1}>
+              {item.listing?.title || 'PG Inquiry'}
             </Text>
-            <ExternalLink size={13} color="#737373" />
           </View>
           {item.message ? (
-            <View className="bg-neutral-50 p-2.5 rounded-lg border border-neutral-100">
-              <Text className="text-xs text-neutral-600 italic" numberOfLines={2}>
-                "{item.message}"
-              </Text>
-            </View>
+            <Text className="text-xs text-neutral-600 italic mt-1" numberOfLines={2}>
+              "{item.message}"
+            </Text>
           ) : null}
         </View>
 
-        <View className="pt-3 border-t border-neutral-100 flex-row items-center justify-between gap-2">
+        <View className="flex-row items-center justify-between gap-2">
           {isMasked ? (
             <TouchableOpacity
               onPress={() => handleUnlock(item.id)}
-              className="bg-primary-600 px-3.5 py-2 rounded-xl flex-row items-center gap-1.5"
+              className="bg-primary-600 px-3.5 py-2 rounded-full flex-row items-center gap-1.5"
             >
               <LockOpen size={14} color="#fff" />
               <Text className="text-white font-bold text-xs">Unlock Contact</Text>
@@ -125,21 +134,26 @@ export default function OwnerLeads() {
             <View className="flex-row items-center gap-2">
               <TouchableOpacity
                 onPress={() => handleCall(item.phone)}
-                className="w-10 h-10 items-center justify-center bg-blue-50 border border-blue-100 rounded-xl"
+                className="bg-green-50 border border-green-100 px-3.5 py-2 rounded-full flex-row items-center gap-1.5"
               >
-                <Phone size={16} color="#1d4ed8" />
+                <Phone size={13} color="#15803d" />
+                <Text className="text-xs font-bold text-green-700">Call</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => handleWhatsApp(item.phone, item.name, item.listing?.title || 'our PG')}
-                className="w-10 h-10 items-center justify-center bg-green-50 border border-green-100 rounded-xl"
+                className="bg-green-50 border border-green-100 px-3.5 py-2 rounded-full flex-row items-center gap-1.5"
               >
-                <MessageCircle size={16} color="#15803d" />
+                <MessageCircle size={13} color="#15803d" />
+                <Text className="text-xs font-bold text-green-700">WhatsApp</Text>
               </TouchableOpacity>
             </View>
           )}
 
-          <TouchableOpacity onPress={() => setSelectedLead(item)} className="bg-neutral-900 px-4 py-2 rounded-xl">
-            <Text className="text-white font-bold text-xs">Update Status</Text>
+          <TouchableOpacity
+            onPress={() => setSelectedLead(item)}
+            className="bg-primary-50 border border-primary-200 px-3.5 py-2 rounded-full"
+          >
+            <Text className="text-primary-700 font-bold text-xs">Move Stage</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -148,33 +162,57 @@ export default function OwnerLeads() {
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
-      <ScreenHeader title="Leads" subtitle="Manage tenant inquiries and scheduled visits" showBack={false} />
+      <ScreenHeader
+        title="Enquiries"
+        subtitle={`${filteredLeads.length} prospect${filteredLeads.length === 1 ? '' : 's'}`}
+        showBack={false}
+      />
+
+      {/* Stage Filter Underline Tabs */}
+      <View className="bg-white border-b border-neutral-200 px-4 pt-2">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {['ALL', ...LEAD_STAGES].map((st) => {
+            const active = stageFilter === st;
+            return (
+              <TouchableOpacity
+                key={st}
+                onPress={() => setStageFilter(st)}
+                className={`mr-5 pb-2.5 border-b-2 ${active ? 'border-primary-600' : 'border-transparent'}`}
+              >
+                <Text className={`text-xs font-bold ${active ? 'text-primary-700' : 'text-neutral-500'}`}>
+                  {st === 'ALL' ? 'All' : st.replace('_', ' ')}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       {isLoading ? (
-        <View className="px-5">
+        <View className="px-4 pt-4">
           {[1, 2, 3].map((k) => (
-            <View key={k} className="bg-white rounded-2xl mb-4 p-4">
-              <Skeleton width="100%" height={100} borderRadius={12} />
+            <View key={k} className="bg-white rounded-3xl mb-4 p-4">
+              <Skeleton width="100%" height={110} borderRadius={16} />
             </View>
           ))}
         </View>
       ) : error ? (
         <View className="flex-1 justify-center items-center px-6">
-          <Text className="text-red-500 text-center font-bold">Failed to load leads.</Text>
+          <Text className="text-red-500 text-center font-bold">Failed to load enquiries.</Text>
         </View>
       ) : (
         <FlatList
-          data={leads}
+          data={filteredLeads}
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderLead}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <EmptyState
               icon={<Mail size={28} color={COLORS.primary[600]} />}
-              title="No Leads Found"
-              description="You haven't received any inquiries yet."
+              title="No Enquiries Found"
+              description="Tenant leads & scheduled visit inquiries will appear here."
             />
           }
         />
@@ -189,20 +227,24 @@ export default function OwnerLeads() {
                 <X size={22} color="#171717" />
               </TouchableOpacity>
             </View>
-            {LEAD_STAGES.map((st) => (
-              <TouchableOpacity
-                key={st}
-                disabled={updating}
-                onPress={() => handleStageUpdate(st)}
-                className={`p-4 rounded-xl mb-2 border ${
-                  selectedLead?.status === st ? 'bg-violet-50 border-violet-500' : 'bg-neutral-50 border-neutral-200'
-                }`}
-              >
-                <Text className={`font-bold text-sm ${selectedLead?.status === st ? 'text-violet-700' : 'text-neutral-800'}`}>
-                  {st.replace('_', ' ')}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            {LEAD_STAGES.map((st) => {
+              const selected = selectedLead?.status === st;
+              return (
+                <TouchableOpacity
+                  key={st}
+                  disabled={updating}
+                  onPress={() => handleStageUpdate(st)}
+                  className={`p-4 rounded-2xl mb-2 border flex-row items-center justify-between ${
+                    selected ? 'bg-primary-50 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                  }`}
+                >
+                  <Text className={`font-bold text-sm ${selected ? 'text-primary-700' : 'text-neutral-800'}`}>
+                    {st.replace('_', ' ')}
+                  </Text>
+                  {selected && <Check size={16} color={COLORS.primary[700]} />}
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
       </Modal>
