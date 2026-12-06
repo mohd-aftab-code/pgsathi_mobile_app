@@ -19,7 +19,6 @@
     "expo-status-bar": "~58.0.5",
     "lucide-react-native": "^1.27.0",
     "nativewind": "^4.2.6",
-    "pgsathi": "file:../pgsathi/pgsathi",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -39,10 +38,10 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "set BROWSERSLIST_IGNORE_OLD_DATA=true && expo start",
-    "android": "set BROWSERSLIST_IGNORE_OLD_DATA=true && expo start --android",
-    "ios": "set BROWSERSLIST_IGNORE_OLD_DATA=true && expo start --ios",
-    "web": "set BROWSERSLIST_IGNORE_OLD_DATA=true && expo start --web"
+    "start": "cross-env BROWSERSLIST_IGNORE_OLD_DATA=true expo start",
+    "android": "cross-env BROWSERSLIST_IGNORE_OLD_DATA=true expo start --android",
+    "ios": "cross-env BROWSERSLIST_IGNORE_OLD_DATA=true expo start --ios",
+    "web": "cross-env BROWSERSLIST_IGNORE_OLD_DATA=true expo start --web"
   },
   "private": true
 }
