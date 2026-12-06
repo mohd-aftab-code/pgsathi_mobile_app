@@ -38,6 +38,8 @@ import {
   Settings,
   X,
   BellRing,
+  Check,
+  MapPin,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -126,57 +128,57 @@ export default function OwnerDashboard() {
   const quickActionTiles = [
     {
       title: 'Residents',
-      subtitle: `${occupiedBeds} active stays`,
-      icon: <Users size={20} color={COLORS.primary[600]} />,
+      badge: `${occupiedBeds}`,
+      icon: <Users size={18} color={COLORS.primary[600]} />,
       bg: 'bg-primary-50',
       route: '/(owner)/(tabs)/tenants',
     },
     {
-      title: 'Rooms & Beds',
-      subtitle: `${vacantBeds} beds free`,
-      icon: <BedDouble size={20} color="#2563eb" />,
+      title: 'Rooms',
+      badge: `${vacantBeds} free`,
+      icon: <BedDouble size={18} color="#2563eb" />,
       bg: 'bg-blue-50',
       route: manageBaseId ? `/(owner)/manage/${manageBaseId}/rooms` : '/(owner)/(tabs)/listings',
     },
     {
-      title: 'Invoices & Bills',
-      subtitle: 'Auto rent bills',
-      icon: <Receipt size={20} color={COLORS.success} />,
+      title: 'Invoices',
+      badge: 'Bills',
+      icon: <Receipt size={18} color={COLORS.success} />,
       bg: 'bg-green-50',
       route: manageBaseId ? `/(owner)/manage/${manageBaseId}/bills` : '/(owner)/(tabs)/listings',
     },
     {
-      title: 'Revenue & P&L',
-      subtitle: `Net ₹${(cc?.netProfit || 0).toLocaleString('en-IN')}`,
-      icon: <TrendingUp size={20} color="#0891b2" />,
-      bg: 'bg-cyan-50',
-      route: manageBaseId ? `/(owner)/manage/${manageBaseId}/reports` : '/(owner)/analytics',
-    },
-    {
       title: 'Payments',
-      subtitle: `₹${(cc?.collectedRent || 0).toLocaleString('en-IN')} collected`,
-      icon: <Wallet size={20} color={COLORS.primary[700]} />,
+      badge: `₹${Math.round((cc?.collectedRent || 0) / 1000)}k`,
+      icon: <Wallet size={18} color={COLORS.primary[700]} />,
       bg: 'bg-primary-50',
       route: manageBaseId ? `/(owner)/manage/${manageBaseId}/payments` : '/(owner)/(tabs)/listings',
     },
     {
-      title: 'Rent Reminders',
-      subtitle: `${pendingRentCount} due now`,
-      icon: <BellRing size={20} color={COLORS.warning} />,
+      title: 'P&L Reports',
+      badge: 'Stats',
+      icon: <TrendingUp size={18} color="#0891b2" />,
+      bg: 'bg-cyan-50',
+      route: manageBaseId ? `/(owner)/manage/${manageBaseId}/reports` : '/(owner)/analytics',
+    },
+    {
+      title: 'Reminders',
+      badge: pendingRentCount > 0 ? `${pendingRentCount} due` : 'Paid',
+      icon: <BellRing size={18} color={COLORS.warning} />,
       bg: 'bg-amber-50',
       route: manageBaseId ? `/(owner)/manage/${manageBaseId}/reminders` : '/(owner)/(tabs)/tenants',
     },
     {
       title: 'Enquiries',
-      subtitle: `${analytics?.stats?.leads30 || 0} in 30d`,
-      icon: <MessageSquare size={20} color={COLORS.secondary} />,
+      badge: `${analytics?.stats?.leads30 || 0} leads`,
+      icon: <MessageSquare size={18} color={COLORS.secondary} />,
       bg: 'bg-orange-50',
       route: '/(owner)/(tabs)/leads',
     },
     {
       title: 'Complaints',
-      subtitle: `${cc?.openIssues || 0} open issues`,
-      icon: <AlertCircle size={20} color={COLORS.error} />,
+      badge: `${cc?.openIssues || 0} open`,
+      icon: <AlertCircle size={18} color={COLORS.error} />,
       bg: 'bg-red-50',
       route: '/(owner)/complaints',
     },
@@ -219,18 +221,20 @@ export default function OwnerDashboard() {
         </View>
 
         {/* Compact Horizontal Property Switcher Chips */}
-        {listings.length > 1 && (
+        {listings.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-2">
-            <TouchableOpacity
-              onPress={() => setSelectedListingId(undefined)}
-              className={`px-2.5 py-1 rounded-full mr-1.5 border ${
-                !selectedListingId ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
-              }`}
-            >
-              <Text className={`text-[11px] font-bold ${!selectedListingId ? 'text-white' : 'text-neutral-600'}`}>
-                All ({listings.length})
-              </Text>
-            </TouchableOpacity>
+            {listings.length > 1 && (
+              <TouchableOpacity
+                onPress={() => setSelectedListingId(undefined)}
+                className={`px-2.5 py-1 rounded-full mr-1.5 border ${
+                  !selectedListingId ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                }`}
+              >
+                <Text className={`text-[11px] font-bold ${!selectedListingId ? 'text-white' : 'text-neutral-600'}`}>
+                  All ({listings.length})
+                </Text>
+              </TouchableOpacity>
+            )}
             {listings.map((l: any) => (
               <TouchableOpacity
                 key={l.id}
@@ -247,6 +251,13 @@ export default function OwnerDashboard() {
                 </Text>
               </TouchableOpacity>
             ))}
+            <TouchableOpacity
+              onPress={() => handleNavigate('/(owner)/add-pg')}
+              className="px-2.5 py-1 rounded-full border border-dashed border-primary-300 bg-primary-50/60 flex-row items-center gap-0.5"
+            >
+              <Plus size={11} color={COLORS.primary[700]} />
+              <Text className="text-[11px] font-bold text-primary-700">Add PG</Text>
+            </TouchableOpacity>
           </ScrollView>
         )}
       </View>
@@ -439,66 +450,74 @@ export default function OwnerDashboard() {
           </TouchableOpacity>
         )}
 
-        {/* Compact Quick Actions 2-Column Grid */}
-        <View className="flex-row justify-between items-center mb-2 px-1">
-          <Text className="text-sm font-black text-neutral-900">Quick Actions</Text>
+        {/* Compact Quick Actions 4x2 Icon Grid */}
+        <View className="flex-row justify-between items-center mb-2 px-0.5">
+          <Text className="text-[13px] font-black text-neutral-900">Quick Actions</Text>
           {manageBaseId && (
             <TouchableOpacity onPress={() => handleNavigate(`/(owner)/manage/${manageBaseId}`)}>
-              <Text className="text-[11px] font-bold text-primary-600">All Tools →</Text>
+              <Text className="text-[11px] font-bold text-primary-600">All 17 Tools →</Text>
             </TouchableOpacity>
           )}
         </View>
-        <View className="flex-row flex-wrap justify-between mb-2">
-          {quickActionTiles.map((tile) => (
+        <View className="bg-white rounded-2xl p-2.5 mb-3 border border-neutral-200/80 flex-row flex-wrap justify-between" style={SHADOWS.card}>
+          {quickActionTiles.map((tile, idx) => (
             <TouchableOpacity
               key={tile.title}
-              activeOpacity={0.85}
+              activeOpacity={0.8}
               onPress={() => handleNavigate(tile.route)}
-              className="w-[48.8%] bg-white rounded-2xl p-2.5 mb-2 border border-neutral-200/80 flex-row items-center"
-              style={SHADOWS.card}
+              className={`w-[24%] items-center py-2 px-1 rounded-xl ${idx < 4 ? 'mb-1.5' : ''}`}
             >
-              <View className={`w-9 h-9 rounded-xl ${tile.bg} items-center justify-center mr-2.5`}>
+              <View className={`w-10 h-10 rounded-xl ${tile.bg} items-center justify-center mb-1`}>
                 {tile.icon}
               </View>
-              <View className="flex-1">
-                <Text className="text-xs font-black text-neutral-900" numberOfLines={1}>{tile.title}</Text>
-                <Text className="text-[10px] font-medium text-neutral-500" numberOfLines={1}>{tile.subtitle}</Text>
-              </View>
+              <Text className="text-[11px] font-bold text-neutral-900 text-center" numberOfLines={1}>
+                {tile.title}
+              </Text>
+              <Text className="text-[9.5px] font-semibold text-neutral-400 text-center mt-0.5" numberOfLines={1}>
+                {tile.badge}
+              </Text>
             </TouchableOpacity>
           ))}
         </View>
 
-        {/* Pending Rent List with 1-Click WhatsApp Reminder */}
+        {/* Compact Pending Rent List with 1-Click WhatsApp Reminder */}
         {cc?.pendingRentTenants && cc.pendingRentTenants.length > 0 && (
-          <View className="mb-5">
-            <View className="flex-row justify-between items-center mb-2.5 px-1">
-              <Text className="text-base font-black text-neutral-900">
+          <View className="mb-3">
+            <View className="flex-row justify-between items-center mb-1.5 px-0.5">
+              <Text className="text-[13px] font-black text-neutral-900">
                 Pending Rent ({cc.pendingRentTenants.length})
               </Text>
-              <Text className="text-xs font-bold text-orange-600">
+              <Text className="text-[11px] font-bold text-orange-600">
                 ₹{(cc.pendingRent || 0).toLocaleString('en-IN')} due
               </Text>
             </View>
-            <View className="bg-white rounded-3xl border border-neutral-200/80 overflow-hidden" style={SHADOWS.card}>
-              {cc.pendingRentTenants.slice(0, 5).map((t: any, idx: number) => (
+            <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden" style={SHADOWS.card}>
+              {cc.pendingRentTenants.slice(0, 4).map((t: any, idx: number) => (
                 <View
                   key={t.id}
-                  className={`p-3.5 flex-row items-center justify-between ${
-                    idx < Math.min(cc.pendingRentTenants.length, 5) - 1 ? 'border-b border-neutral-100' : ''
+                  className={`px-3 py-2.5 flex-row items-center justify-between ${
+                    idx < Math.min(cc.pendingRentTenants.length, 4) - 1 ? 'border-b border-neutral-100' : ''
                   }`}
                 >
-                  <View className="flex-1 pr-2">
-                    <Text className="font-bold text-neutral-900 text-sm" numberOfLines={1}>{t.name}</Text>
-                    <Text className="text-[11px] text-neutral-500" numberOfLines={1}>
-                      {t.listingTitle} · Due ₹{t.due.toLocaleString('en-IN')}
-                    </Text>
+                  <View className="flex-row items-center flex-1 pr-2">
+                    <View className="w-8 h-8 rounded-full bg-orange-50 border border-orange-200 items-center justify-center mr-2.5">
+                      <Text className="text-xs font-black text-orange-700">
+                        {(t.name || 'T').charAt(0).toUpperCase()}
+                      </Text>
+                    </View>
+                    <View className="flex-1">
+                      <Text className="font-bold text-neutral-900 text-xs" numberOfLines={1}>{t.name}</Text>
+                      <Text className="text-[10.5px] text-neutral-500" numberOfLines={1}>
+                        {t.listingTitle} · Due ₹{t.due.toLocaleString('en-IN')}
+                      </Text>
+                    </View>
                   </View>
                   <TouchableOpacity
                     onPress={() => sendWhatsAppReminder(t)}
-                    className="bg-green-50 border border-green-200 px-3 py-1.5 rounded-xl flex-row items-center gap-1"
+                    className="bg-green-50 border border-green-200 px-2.5 py-1 rounded-full flex-row items-center gap-1"
                   >
-                    <MessageCircle size={13} color={COLORS.success} />
-                    <Text className="text-[11px] font-bold text-green-700">Remind</Text>
+                    <MessageCircle size={12} color={COLORS.success} />
+                    <Text className="text-[10.5px] font-bold text-green-700">Remind</Text>
                   </TouchableOpacity>
                 </View>
               ))}
@@ -506,58 +525,120 @@ export default function OwnerDashboard() {
           </View>
         )}
 
-        {/* Properties Summary */}
+        {/* Compact & Structured Your Properties Section */}
         {cc?.perPgRows && cc.perPgRows.length > 0 && (
-          <View className="mb-6">
-            <View className="flex-row justify-between items-center mb-2.5 px-1">
-              <Text className="text-base font-black text-neutral-900">Your Properties</Text>
-              <TouchableOpacity onPress={() => handleNavigate('/(owner)/(tabs)/listings')}>
-                <Text className="text-xs font-bold text-primary-600">View All →</Text>
-              </TouchableOpacity>
+          <View className="mb-4">
+            <View className="flex-row justify-between items-center mb-1.5 px-0.5">
+              <Text className="text-[13px] font-black text-neutral-900">
+                Your Properties ({cc.perPgRows.length})
+              </Text>
+              <View className="flex-row items-center gap-3">
+                <TouchableOpacity onPress={() => handleNavigate('/(owner)/add-pg')}>
+                  <Text className="text-[11px] font-bold text-emerald-700">+ Add PG</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => handleNavigate('/(owner)/(tabs)/listings')}>
+                  <Text className="text-[11px] font-bold text-primary-600">View All →</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-            {cc.perPgRows.slice(0, 4).map((pg: any) => {
+
+            {cc.perPgRows.map((pg: any) => {
               const isSelected = selectedListingId === pg.id;
               return (
                 <View
                   key={pg.id}
-                  className={`bg-white rounded-2xl p-4 mb-2.5 border ${
+                  className={`bg-white rounded-2xl p-3 mb-2 border ${
                     isSelected ? 'border-primary-600 bg-primary-50/20' : 'border-neutral-200/80'
                   }`}
                   style={SHADOWS.card}
                 >
-                  <TouchableOpacity onPress={() => handleNavigate(`/(owner)/manage/${pg.id}`)}>
-                    <View className="flex-row justify-between items-center mb-2">
-                      <Text className="font-extrabold text-neutral-900 text-sm flex-1 pr-2" numberOfLines={1}>
-                        {pg.title}
-                      </Text>
+                  {/* Top Row: Icon + PG Name/City + Status */}
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => handleNavigate(`/(owner)/manage/${pg.id}`)}
+                  >
+                    <View className="flex-row items-center justify-between mb-2">
+                      <View className="flex-row items-center flex-1 pr-2">
+                        <View className={`w-8 h-8 rounded-xl items-center justify-center mr-2.5 ${isSelected ? 'bg-primary-600' : 'bg-primary-50 border border-primary-100'}`}>
+                          <Building2 size={15} color={isSelected ? '#fff' : COLORS.primary[700]} />
+                        </View>
+                        <View className="flex-1">
+                          <Text className="font-black text-neutral-900 text-[13px]" numberOfLines={1}>
+                            {pg.title}
+                          </Text>
+                          <View className="flex-row items-center gap-1 mt-0.5">
+                            {pg.city ? (
+                              <View className="flex-row items-center gap-0.5">
+                                <MapPin size={10} color={COLORS.neutral[400]} />
+                                <Text className="text-[10.5px] font-medium text-neutral-500" numberOfLines={1}>
+                                  {pg.city}
+                                </Text>
+                              </View>
+                            ) : null}
+                            <Text className="text-[10.5px] font-semibold text-neutral-400">
+                              {pg.city ? '• ' : ''}{pg.leads || 0} leads{(pg.issues || 0) > 0 ? ` • ${pg.issues} open` : ''}
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
                       <StatusBadge label={pg.status} />
                     </View>
-                    <View className="flex-row justify-between items-center pt-2 border-t border-neutral-100">
-                      <Text className="text-xs text-neutral-500 font-semibold">
-                        Beds: <Text className="text-neutral-900 font-bold">{pg.occupied}/{pg.beds}</Text> ({pg.occupancyPct}%)
-                      </Text>
-                      <Text className="text-xs text-neutral-500 font-semibold">
-                        Collected: <Text className="text-green-700 font-bold">₹{pg.collected.toLocaleString('en-IN')}</Text>
-                      </Text>
+
+                    {/* Slim Occupancy Bar + Metrics Strip */}
+                    <View className="bg-neutral-50 rounded-xl px-2.5 py-2 border border-neutral-100">
+                      <View className="h-1.5 bg-neutral-200 rounded-full overflow-hidden mb-1.5">
+                        <View
+                          className="h-full bg-primary-600 rounded-full"
+                          style={{ width: `${Math.min(100, Math.max(pg.occupied > 0 ? 4 : 0, pg.occupancyPct || 0))}%` }}
+                        />
+                      </View>
+                      <View className="flex-row items-center justify-between">
+                        <Text className="text-[11px] font-semibold text-neutral-600">
+                          Beds: <Text className="font-black text-neutral-900">{pg.occupied}/{pg.beds}</Text> ({pg.occupancyPct}%)
+                        </Text>
+                        <View className="flex-row items-center gap-2">
+                          <Text className="text-[11px] font-bold text-green-700">
+                            ₹{(pg.collected || 0).toLocaleString('en-IN')}
+                          </Text>
+                          {(pg.pending || 0) > 0 && (
+                            <Text className="text-[10.5px] font-bold text-orange-600">
+                              (₹{pg.pending.toLocaleString('en-IN')} due)
+                            </Text>
+                          )}
+                        </View>
+                      </View>
                     </View>
                   </TouchableOpacity>
-                  <View className="flex-row items-center gap-2 mt-3 pt-2.5 border-t border-neutral-100">
+
+                  {/* Compact Bottom Action Strip */}
+                  <View className="flex-row items-center justify-between mt-2 pt-2 border-t border-neutral-100">
                     <TouchableOpacity
                       onPress={() => setSelectedListingId(isSelected ? undefined : pg.id)}
-                      className={`flex-1 py-2 rounded-xl items-center border ${
+                      className={`px-2.5 py-1 rounded-full flex-row items-center gap-1 border ${
                         isSelected ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
                       }`}
                     >
-                      <Text className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-neutral-700'}`}>
-                        {isSelected ? 'Active Property' : 'Switch to PG'}
+                      {isSelected && <Check size={11} color="#fff" />}
+                      <Text className={`text-[11px] font-bold ${isSelected ? 'text-white' : 'text-neutral-700'}`}>
+                        {isSelected ? 'Active PG' : 'Switch'}
                       </Text>
                     </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => handleNavigate(`/(owner)/manage/${pg.id}`)}
-                      className="flex-1 py-2 rounded-xl items-center bg-primary-50 border border-primary-200"
-                    >
-                      <Text className="text-xs font-bold text-primary-700">Manage PG →</Text>
-                    </TouchableOpacity>
+
+                    <View className="flex-row items-center gap-1.5">
+                      <TouchableOpacity
+                        onPress={() => handleNavigate(`/(owner)/manage/${pg.id}/rooms`)}
+                        className="px-2.5 py-1 rounded-full bg-neutral-100 border border-neutral-200"
+                      >
+                        <Text className="text-[11px] font-bold text-neutral-700">Rooms</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => handleNavigate(`/(owner)/manage/${pg.id}`)}
+                        className="px-3 py-1 rounded-full bg-primary-50 border border-primary-200 flex-row items-center gap-0.5"
+                      >
+                        <Text className="text-[11px] font-bold text-primary-700">Manage</Text>
+                        <ChevronRight size={12} color={COLORS.primary[700]} />
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 </View>
               );
