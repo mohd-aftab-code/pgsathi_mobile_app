@@ -317,3 +317,91 @@ export const fetchManageAudit = async (page = 1) => {
   const response = await api.get(`/manage/audit?page=${page}`);
   return response.data;
 };
+
+export const lookupRegisteredTenant = async (phone: string) => {
+  const response = await api.get(`/manage/tenants/lookup?phone=${encodeURIComponent(phone)}`);
+  return response.data;
+};
+
+export const bulkImportTenants = async (
+  listingId: number,
+  rows: Array<{ name: string; phone: string; email?: string; monthlyRent?: number }>
+) => {
+  const response = await api.post('/manage/tenants/import', { listingId, rows });
+  return response.data;
+};
+
+export const createTenantAgreement = async (
+  tenantId: number | string,
+  payload: {
+    startDate?: string;
+    endDate?: string;
+    monthlyRent?: number;
+    deposit?: number;
+    noticeDays?: number;
+    terms?: string;
+    markSigned?: boolean;
+  }
+) => {
+  const response = await api.post(`/manage/tenants/${tenantId}/agreements`, payload);
+  return response.data;
+};
+
+export const updateTenantAgreement = async (
+  tenantId: number | string,
+  payload: { agreementId: number; status: 'DRAFT' | 'SIGNED' | 'EXPIRED' }
+) => {
+  const response = await api.patch(`/manage/tenants/${tenantId}/agreements`, payload);
+  return response.data;
+};
+
+export const deleteTenantAgreement = async (tenantId: number | string, agreementId: number) => {
+  const response = await api.delete(`/manage/tenants/${tenantId}/agreements?agreementId=${agreementId}`);
+  return response.data;
+};
+
+export const updateManageBill = async (
+  billId: number | string,
+  payload: { rentAmount?: number; electricity?: number; otherAmount?: number; lateFee?: number; note?: string }
+) => {
+  const response = await api.patch(`/manage/billing/${billId}`, payload);
+  return response.data;
+};
+
+export const deleteManageExpense = async (expenseId: number | string) => {
+  const response = await api.delete(`/manage/expenses/${expenseId}`);
+  return response.data;
+};
+
+export const updateManageStaff = async (
+  staffId: number | string,
+  payload: { name?: string; role?: string; phone?: string; salary?: number; password?: string; loginEmail?: string; listingIds?: number[]; active?: boolean }
+) => {
+  const response = await api.patch(`/manage/staff/${staffId}`, payload);
+  return response.data;
+};
+
+export const deleteManageStaff = async (staffId: number | string) => {
+  const response = await api.delete(`/manage/staff/${staffId}`);
+  return response.data;
+};
+
+export const createManageComplaint = async (payload: {
+  listingId: number;
+  tenantId?: number;
+  title: string;
+  description?: string;
+  category?: string;
+  priority?: string;
+}) => {
+  const response = await api.post('/manage/complaints', payload);
+  return response.data;
+};
+
+export const updateAccountPreferences = async (payload: {
+  messMenuEnabled?: boolean;
+  expensesEnabled?: boolean;
+}) => {
+  const response = await api.patch('/account/preferences', payload);
+  return response.data;
+};

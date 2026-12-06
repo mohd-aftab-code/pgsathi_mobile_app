@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, ScrollView, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, ScrollView, Alert, ActivityIndicator, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -14,9 +14,19 @@ import {
   ArrowRight,
   Lock,
   IndianRupee,
+  Upload,
+  ChevronRight,
+  CheckCircle2,
+  X,
 } from 'lucide-react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchListingRooms, fetchRoomDetails, createManageTenant } from '../../../../src/services/ownerService';
+import {
+  fetchListingRooms,
+  fetchRoomDetails,
+  createManageTenant,
+  lookupRegisteredTenant,
+  bulkImportTenants,
+} from '../../../../src/services/ownerService';
 import { fetchListingById } from '../../../../src/services/listingService';
 import { extractErrorMessage } from '../../../../src/services/api';
 import { ScreenHeader } from '../../../../src/components';
@@ -38,6 +48,72 @@ export default function AddTenant() {
   const [monthlyRent, setMonthlyRent] = useState('');
   const [securityDeposit, setSecurityDeposit] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [lookupStatus, setLookupStatus] = useState<string | null>(null);
+  const [bulkModal, setBulkModal] = useState(false);
+  const [bulkText, setBulkText] = useState('');
+  const [importing, setImporting] = useState(false);
+
+  const handlePhoneChange = async (raw: string) => {
+    const clean = raw.replace(/\D/g, '').slice(0, 10);
+    setPhone(clean);
+    if (clean.length < 10) {
+      setLookupStatus(null);
+      return;
+    }
+    try {
+      const res = await lookupRegisteredTenant(clean);
+      if (res?.found && res?.user) {
+        if (!name.trim() && res.user.name) setName(res.user.name);
+        if (!email.trim() && res.user.email) setEmail(res.user.email);
+        if (res.user.isExistingTenant && res.user.currentStay) {
+          setLookupStatus(
+            `Registered user found • Currently staying at ${res.user.currentStay.pgTitle}`
+          );
+        } else {
+          setLookupStatus(`Verified PG Sathi account found: ${res.user.name || clean}`);
+        }
+      } else {
+        setLookupStatus(null);
+      }
+    } catch {
+      setLookupStatus(null);
+    }
+  };
+
+  const handleBulkImport = async () => {
+    const lines = bulkText
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length === 0) {
+      return Alert.alert('Empty List', 'Enter at least one line: Name, Phone, Rent');
+    }
+    const rows = lines.map((line) => {
+      const parts = line.split(/[,\t;]+/).map((p) => p.trim());
+      return {
+        name: parts[0] || '',
+        phone: (parts[1] || '').replace(/\D/g, '').slice(-10),
+        monthlyRent: parts[2] ? parseInt(parts[2].replace(/[^\d]/g, ''), 10) || 0 : 0,
+      };
+    });
+    setImporting(true);
+    try {
+      const res = await bulkImportTenants(parseInt(id as string, 10), rows);
+      setBulkModal(false);
+      setBulkText('');
+      queryClient.invalidateQueries({ queryKey: ['manager-tenants'] });
+      queryClient.invalidateQueries({ queryKey: ['owner-analytics'] });
+      Alert.alert(
+        'Bulk Import Complete',
+        `Added ${res.created || 0} resident(s)${res.skipped ? ` • ${res.skipped} duplicate(s) skipped` : ''}.`,
+        [{ text: 'OK', onPress: () => router.back() }]
+      );
+    } catch (err: any) {
+      Alert.alert('Import Failed', extractErrorMessage(err, 'Could not import residents'));
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const { data: pg } = useQuery({
     queryKey: ['listing', id],
@@ -191,6 +267,26 @@ export default function AddTenant() {
       <ScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
         {step === 1 && (
           <View>
+            {/* Bulk Upload Residents Banner matching Screenshot 31 */}
+            <TouchableOpacity
+              onPress={() => setBulkModal(true)}
+              className="bg-white rounded-3xl p-4 border border-neutral-200/80 mb-4 flex-row items-center justify-between"
+              style={SHADOWS.card}
+            >
+              <View className="flex-row items-center flex-1 pr-3">
+                <View className="w-11 h-11 rounded-2xl bg-primary-50 border border-primary-100 items-center justify-center mr-3">
+                  <Upload size={19} color={COLORS.primary[600]} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-sm font-black text-neutral-900">Bulk upload residents</Text>
+                  <Text className="text-xs text-neutral-500 mt-0.5">
+                    Import multiple tenants at once in seconds
+                  </Text>
+                </View>
+              </View>
+              <ChevronRight size={17} color={COLORS.neutral[400]} />
+            </TouchableOpacity>
+
             <View className="bg-white rounded-3xl p-5 border border-neutral-200/80 mb-4" style={SHADOWS.card}>
               <View className="flex-row items-center gap-3 mb-4">
                 <View className="w-11 h-11 rounded-2xl bg-primary-50 items-center justify-center border border-primary-100">
@@ -214,9 +310,15 @@ export default function AddTenant() {
                   keyboardType="numeric"
                   maxLength={10}
                   value={phone}
-                  onChangeText={(t) => setPhone(t.replace(/\D/g, ''))}
+                  onChangeText={handlePhoneChange}
                 />
               </View>
+              {lookupStatus && (
+                <View className="bg-green-50 border border-green-200 rounded-xl px-3 py-2 mb-3.5 flex-row items-center gap-2">
+                  <CheckCircle2 size={14} color="#16a34a" />
+                  <Text className="text-xs font-bold text-green-800 flex-1">{lookupStatus}</Text>
+                </View>
+              )}
 
               <Text className="text-xs font-bold text-neutral-600 mb-1.5">Tenant Name *</Text>
               <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-2xl px-4 h-12 mb-3.5">
@@ -431,6 +533,43 @@ export default function AddTenant() {
           </TouchableOpacity>
         )}
       </View>
+      {/* Bulk Import Modal */}
+      <Modal visible={bulkModal} animationType="slide" transparent>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6 pb-8">
+            <View className="flex-row justify-between items-center mb-3">
+              <View>
+                <Text className="text-lg font-black text-neutral-900">Bulk Import Residents</Text>
+                <Text className="text-xs text-neutral-500">One resident per line: Name, 10-digit Phone, Monthly Rent</Text>
+              </View>
+              <TouchableOpacity onPress={() => setBulkModal(false)}>
+                <X size={20} color={COLORS.neutral[700]} />
+              </TouchableOpacity>
+            </View>
+            <View className="bg-primary-50 border border-primary-100 rounded-xl p-3 mb-3">
+              <Text className="text-[11px] font-semibold text-primary-900">
+                Example:{'\n'}Rahul Sharma, 9876543210, 6500{'\n'}Aman Verma, 9123456789, 5500
+              </Text>
+            </View>
+            <TextInput
+              value={bulkText}
+              onChangeText={setBulkText}
+              multiline
+              textAlignVertical="top"
+              placeholder="Paste tenant list here..."
+              placeholderTextColor={COLORS.neutral[400]}
+              className="bg-neutral-50 border border-neutral-200 rounded-2xl p-4 min-h-[150px] text-neutral-900 mb-4"
+            />
+            <TouchableOpacity
+              onPress={handleBulkImport}
+              disabled={importing}
+              className="bg-primary-600 py-3.5 rounded-2xl items-center"
+            >
+              <Text className="text-white font-bold">{importing ? 'Importing...' : 'Import Residents'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

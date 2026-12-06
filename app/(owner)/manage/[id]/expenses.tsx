@@ -13,8 +13,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, TrendingDown, X } from 'lucide-react-native';
-import { fetchManageExpenses, createManageExpense } from '../../../../src/services/ownerService';
+import { Plus, TrendingDown, X, Trash2 } from 'lucide-react-native';
+import { fetchManageExpenses, createManageExpense, deleteManageExpense } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
 import { ScreenHeader, EmptyState } from '../../../../src/components';
 import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
@@ -64,6 +64,24 @@ export default function Expenses() {
     }
   };
 
+  const handleDeleteExpense = (exp: any) => {
+    Alert.alert('Delete Expense?', `Remove "${exp.title}" (₹${exp.amount})?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteManageExpense(exp.id);
+            queryClient.invalidateQueries({ queryKey: ['pg-expenses', id] });
+          } catch (err: any) {
+            Alert.alert('Error', extractErrorMessage(err, 'Failed to delete expense'));
+          }
+        },
+      },
+    ]);
+  };
+
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas">
       <ScreenHeader
@@ -110,7 +128,12 @@ export default function Expenses() {
                   <Text className="text-xs text-neutral-500">{item.category} • {new Date(item.spentOn).toLocaleDateString('en-IN')}</Text>
                 </View>
               </View>
-              <Text className="text-base font-black text-red-600">-₹{item.amount}</Text>
+              <View className="flex-row items-center gap-2.5">
+                <Text className="text-base font-black text-red-600">-₹{item.amount}</Text>
+                <TouchableOpacity onPress={() => handleDeleteExpense(item)} className="bg-red-50 p-1.5 rounded-lg">
+                  <Trash2 size={14} color="#dc2626" />
+                </TouchableOpacity>
+              </View>
             </View>
           )}
         />

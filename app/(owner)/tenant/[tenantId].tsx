@@ -8,6 +8,8 @@ import {
   Alert,
   Linking,
   RefreshControl,
+  Modal,
+  TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
@@ -23,14 +25,23 @@ import {
   CheckCircle2,
   UserX,
   ExternalLink,
+  Edit3,
+  Plus,
+  X,
+  FileCheck2,
+  Trash2,
+  Printer,
 } from 'lucide-react-native';
 import {
   fetchManageTenantDetail,
   updateManageTenant,
   uploadManageTenantDocument,
   uploadPgPhoto,
+  createTenantAgreement,
+  updateTenantAgreement,
+  deleteTenantAgreement,
 } from '../../../src/services/ownerService';
-import { extractErrorMessage, buildWhatsAppUrl, resolveImageUrl } from '../../../src/services/api';
+import { extractErrorMessage, buildWhatsAppUrl, resolveImageUrl, WEB_URL } from '../../../src/services/api';
 import { ScreenHeader, StatusBadge } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
 
@@ -40,6 +51,85 @@ export default function TenantDetailScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
+  const [editModal, setEditModal] = useState(false);
+  const [editRent, setEditRent] = useState('');
+  const [editDeposit, setEditDeposit] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [agModal, setAgModal] = useState(false);
+  const [agTerms, setAgTerms] = useState('');
+  const [agNoticeDays, setAgNoticeDays] = useState('30');
+  const [agMarkSigned, setAgMarkSigned] = useState(false);
+  const [savingAg, setSavingAg] = useState(false);
+
+  const handleSaveEditTenant = async () => {
+    if (!tenant) return;
+    setSavingEdit(true);
+    try {
+      await updateManageTenant(tenant.id, {
+        monthlyRent: parseInt(editRent, 10) || tenant.monthlyRent,
+        securityDeposit: parseInt(editDeposit || '0', 10) || 0,
+      });
+      setEditModal(false);
+      queryClient.invalidateQueries({ queryKey: ['manage-tenant-detail', idStr] });
+      queryClient.invalidateQueries({ queryKey: ['manager-tenants'] });
+      Alert.alert('Updated', 'Tenant rent & deposit details saved.');
+    } catch (err: any) {
+      Alert.alert('Error', extractErrorMessage(err, 'Failed to update tenant'));
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleCreateAgreement = async () => {
+    if (!tenant) return;
+    setSavingAg(true);
+    try {
+      await createTenantAgreement(tenant.id, {
+        monthlyRent: tenant.monthlyRent,
+        deposit: tenant.securityDeposit,
+        noticeDays: parseInt(agNoticeDays || '30', 10) || 30,
+        terms: agTerms.trim() || undefined,
+        markSigned: agMarkSigned,
+      });
+      setAgModal(false);
+      setAgTerms('');
+      queryClient.invalidateQueries({ queryKey: ['manage-tenant-detail', idStr] });
+      Alert.alert('Created', 'Rent agreement created.');
+    } catch (err: any) {
+      Alert.alert('Error', extractErrorMessage(err, 'Failed to create agreement'));
+    } finally {
+      setSavingAg(false);
+    }
+  };
+
+  const handleToggleAgreementStatus = async (ag: any, status: 'SIGNED' | 'EXPIRED') => {
+    if (!tenant) return;
+    try {
+      await updateTenantAgreement(tenant.id, { agreementId: ag.id, status });
+      queryClient.invalidateQueries({ queryKey: ['manage-tenant-detail', idStr] });
+    } catch (err: any) {
+      Alert.alert('Error', extractErrorMessage(err, 'Failed to update agreement'));
+    }
+  };
+
+  const handleDeleteAgreement = (agreementId: number) => {
+    if (!tenant) return;
+    Alert.alert('Delete Agreement?', 'Remove this rent agreement permanently?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteTenantAgreement(tenant.id, agreementId);
+            queryClient.invalidateQueries({ queryKey: ['manage-tenant-detail', idStr] });
+          } catch (err: any) {
+            Alert.alert('Error', extractErrorMessage(err, 'Failed to delete agreement'));
+          }
+        },
+      },
+    ]);
+  };
 
   const { data: tenant, isLoading, error, refetch, isRefetching } = useQuery({
     queryKey: ['manage-tenant-detail', idStr],
@@ -102,7 +192,21 @@ export default function TenantDetailScreen() {
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
       <ScreenHeader
         title={tenant?.name || 'Tenant Profile'}
-        subtitle={tenant?.listing?.title || 'Tenancy, payments & KYC'}
+        subtitle={tenant?.listing?.title || 'Tenancy, agreements & KYC'}
+        rightSlot={
+          tenant ? (
+            <TouchableOpacity
+              onPress={() => {
+                setEditRent(String(tenant.monthlyRent || ''));
+                setEditDeposit(String(tenant.securityDeposit || '0'));
+                setEditModal(true);
+              }}
+              className="w-9 h-9 rounded-full bg-neutral-100 items-center justify-center"
+            >
+              <Edit3 size={16} color={COLORS.neutral[700]} />
+            </TouchableOpacity>
+          ) : null
+        }
       />
 
       {isLoading ? (
@@ -229,6 +333,66 @@ export default function TenantDetailScreen() {
             )}
           </View>
 
+          {/* Rent Agreements Section */}
+          <View className="bg-white rounded-3xl p-5 border border-neutral-200/80 mb-4" style={SHADOWS.card}>
+            <View className="flex-row justify-between items-center mb-3">
+              <Text className="text-base font-black text-neutral-900">
+                Rent Agreements ({(tenant.agreements || []).length})
+              </Text>
+              <TouchableOpacity
+                onPress={() => setAgModal(true)}
+                className="bg-primary-600 px-3 py-1.5 rounded-xl flex-row items-center gap-1"
+              >
+                <Plus size={13} color="#fff" />
+                <Text className="text-white text-xs font-bold">New</Text>
+              </TouchableOpacity>
+            </View>
+
+            {(!tenant.agreements || tenant.agreements.length === 0) ? (
+              <Text className="text-xs text-neutral-400">No rent agreement generated yet.</Text>
+            ) : (
+              tenant.agreements.map((ag: any) => (
+                <View key={ag.id} className="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-100 mb-2.5">
+                  <View className="flex-row justify-between items-center mb-1.5">
+                    <View className="flex-row items-center gap-1.5">
+                      <FileCheck2 size={15} color={COLORS.primary[600]} />
+                      <Text className="text-xs font-black text-neutral-900">
+                        Agreement #{ag.id} • ₹{(ag.monthlyRent || 0).toLocaleString('en-IN')}/mo
+                      </Text>
+                    </View>
+                    <StatusBadge label={ag.status || 'DRAFT'} />
+                  </View>
+                  <Text className="text-[11px] text-neutral-500 mb-2.5">
+                    Deposit ₹{(ag.deposit || 0).toLocaleString('en-IN')} • Notice {ag.noticeDays || 30}d
+                  </Text>
+                  <View className="flex-row items-center gap-2">
+                    {ag.status === 'DRAFT' && (
+                      <TouchableOpacity
+                        onPress={() => handleToggleAgreementStatus(ag, 'SIGNED')}
+                        className="bg-green-50 border border-green-200 px-2.5 py-1.5 rounded-lg"
+                      >
+                        <Text className="text-[11px] font-bold text-green-700">Mark Signed</Text>
+                      </TouchableOpacity>
+                    )}
+                    <TouchableOpacity
+                      onPress={() => Linking.openURL(`${WEB_URL}/api/manage/agreements/${ag.id}/print`)}
+                      className="bg-primary-50 border border-primary-200 px-2.5 py-1.5 rounded-lg flex-row items-center gap-1"
+                    >
+                      <Printer size={11} color={COLORS.primary[700]} />
+                      <Text className="text-[11px] font-bold text-primary-700">Print / PDF</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => handleDeleteAgreement(ag.id)}
+                      className="bg-red-50 border border-red-200 p-1.5 rounded-lg ml-auto"
+                    >
+                      <Trash2 size={12} color="#dc2626" />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))
+            )}
+          </View>
+
           {/* Recent Payments */}
           <View className="bg-white rounded-3xl p-5 border border-neutral-200/80" style={SHADOWS.card}>
             <Text className="text-base font-black text-neutral-900 mb-3">
@@ -260,6 +424,87 @@ export default function TenantDetailScreen() {
           </View>
         </ScrollView>
       )}
+
+      {/* Edit Rent & Deposit Modal */}
+      <Modal visible={editModal} animationType="slide" transparent>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6 pb-8">
+            <View className="flex-row justify-between items-center mb-4">
+              <Text className="text-lg font-black text-neutral-900">Edit Rent &amp; Deposit</Text>
+              <TouchableOpacity onPress={() => setEditModal(false)}>
+                <X size={20} color={COLORS.neutral[700]} />
+              </TouchableOpacity>
+            </View>
+            <Text className="text-xs font-bold text-neutral-600 mb-1.5">Monthly Rent (₹)</Text>
+            <TextInput
+              value={editRent}
+              onChangeText={setEditRent}
+              keyboardType="numeric"
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3 text-neutral-900 font-bold"
+            />
+            <Text className="text-xs font-bold text-neutral-600 mb-1.5">Security Deposit (₹)</Text>
+            <TextInput
+              value={editDeposit}
+              onChangeText={setEditDeposit}
+              keyboardType="numeric"
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-5 text-neutral-900 font-bold"
+            />
+            <TouchableOpacity
+              onPress={handleSaveEditTenant}
+              disabled={savingEdit}
+              className="bg-primary-600 py-3.5 rounded-2xl items-center"
+            >
+              <Text className="text-white font-bold">{savingEdit ? 'Saving...' : 'Save Changes'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* New Rent Agreement Modal */}
+      <Modal visible={agModal} animationType="slide" transparent>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6 pb-8">
+            <View className="flex-row justify-between items-center mb-4">
+              <Text className="text-lg font-black text-neutral-900">Create Rent Agreement</Text>
+              <TouchableOpacity onPress={() => setAgModal(false)}>
+                <X size={20} color={COLORS.neutral[700]} />
+              </TouchableOpacity>
+            </View>
+            <Text className="text-xs font-bold text-neutral-600 mb-1.5">Notice Period (Days)</Text>
+            <TextInput
+              value={agNoticeDays}
+              onChangeText={setAgNoticeDays}
+              keyboardType="numeric"
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3 text-neutral-900 font-bold"
+            />
+            <Text className="text-xs font-bold text-neutral-600 mb-1.5">Special Terms (Optional)</Text>
+            <TextInput
+              value={agTerms}
+              onChangeText={setAgTerms}
+              placeholder="e.g. Gate closes 10:30 PM, electricity extra"
+              placeholderTextColor={COLORS.neutral[400]}
+              multiline
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3 min-h-[80px] text-neutral-900"
+            />
+            <TouchableOpacity
+              onPress={() => setAgMarkSigned(!agMarkSigned)}
+              className={`p-3.5 rounded-xl border mb-5 flex-row items-center justify-between ${
+                agMarkSigned ? 'bg-green-50 border-green-300' : 'bg-neutral-50 border-neutral-200'
+              }`}
+            >
+              <Text className="text-xs font-bold text-neutral-800">Mark Agreement as Already Signed</Text>
+              <CheckCircle2 size={18} color={agMarkSigned ? '#16a34a' : COLORS.neutral[400]} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleCreateAgreement}
+              disabled={savingAg}
+              className="bg-primary-600 py-3.5 rounded-2xl items-center"
+            >
+              <Text className="text-white font-bold">{savingAg ? 'Creating...' : 'Create Agreement'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

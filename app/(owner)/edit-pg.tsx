@@ -41,8 +41,19 @@ const STEPS = [
   { id: 1, key: 'Basics', label: 'Basics' },
   { id: 2, key: 'Location', label: 'Location' },
   { id: 3, key: 'Facilities', label: 'Amenities' },
-  { id: 4, key: 'Pricing', label: 'Rent' },
+  { id: 4, key: 'Pricing', label: 'Rent & Charges' },
   { id: 5, key: 'Photos', label: 'Photos' },
+];
+
+const AMENITY_SLUGS = [
+  { slug: 'wifi', label: 'Wi-Fi' },
+  { slug: 'ac', label: 'AC' },
+  { slug: 'power_backup', label: 'Power Backup' },
+  { slug: 'ro_water', label: 'RO Water' },
+  { slug: 'attached_bath', label: 'Attached Bath' },
+  { slug: 'cctv', label: 'CCTV' },
+  { slug: 'fridge', label: 'Fridge' },
+  { slug: 'lift', label: 'Lift' },
 ];
 
 export default function OwnerEditPGScreen() {
@@ -70,6 +81,14 @@ export default function OwnerEditPGScreen() {
   const [laundryService, setLaundryService] = useState(false);
   const [roomCleaning, setRoomCleaning] = useState(false);
   const [parking, setParking] = useState(false);
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
+  const [noticePeriod, setNoticePeriod] = useState(false);
+  const [noticePeriodDays, setNoticePeriodDays] = useState('30');
+  const [gateClosingTime, setGateClosingTime] = useState(false);
+  const [curfewTime, setCurfewTime] = useState('10:30 PM');
+  const [electricityCharge, setElectricityCharge] = useState('');
+  const [maintenanceCharge, setMaintenanceCharge] = useState('');
+  const [foodCharge, setFoodCharge] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [photos, setPhotos] = useState<Array<{ url: string; publicId?: string }>>([]);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -89,6 +108,18 @@ export default function OwnerEditPGScreen() {
     setLaundryService(Boolean(pg.laundryService));
     setRoomCleaning(Boolean(pg.roomCleaning));
     setParking(Boolean(pg.parking));
+    setSelectedAmenities(
+      Array.isArray(pg.amenities)
+        ? pg.amenities.map((a: any) => a.amenity?.slug || a.slug).filter(Boolean)
+        : []
+    );
+    setNoticePeriod(Boolean(pg.noticePeriod));
+    setNoticePeriodDays(pg.noticePeriodDays ? String(pg.noticePeriodDays) : '30');
+    setGateClosingTime(Boolean(pg.gateClosingTime));
+    setCurfewTime(pg.curfewTime || '10:30 PM');
+    setElectricityCharge(pg.electricityCharge ? String(pg.electricityCharge) : '');
+    setMaintenanceCharge(pg.maintenanceCharge ? String(pg.maintenanceCharge) : '');
+    setFoodCharge(pg.foodCharge ? String(pg.foodCharge) : '');
     setIsActive(Boolean(pg.isActive));
     setPhotos(
       Array.isArray(pg.photos)
@@ -142,6 +173,14 @@ export default function OwnerEditPGScreen() {
         laundryService,
         roomCleaning,
         parking,
+        amenities: selectedAmenities,
+        noticePeriod,
+        noticePeriodDays: noticePeriod && noticePeriodDays ? parseInt(noticePeriodDays, 10) : null,
+        gateClosingTime,
+        curfewTime: gateClosingTime ? curfewTime.trim() || null : null,
+        electricityCharge: electricityCharge ? parseInt(electricityCharge, 10) : null,
+        maintenanceCharge: maintenanceCharge ? parseInt(maintenanceCharge, 10) : null,
+        foodCharge: foodCharge ? parseInt(foodCharge, 10) : null,
         isActive,
         photos,
       });
@@ -331,13 +370,15 @@ export default function OwnerEditPGScreen() {
 
                 <View className="bg-white rounded-3xl p-5 border border-neutral-200/80 mb-4" style={SHADOWS.card}>
                   <View className="flex-row items-center justify-between mb-4">
-                    <Text className="text-xs text-neutral-500">Tap to switch on included facilities</Text>
+                    <Text className="text-xs text-neutral-500">PG Services &amp; Amenities</Text>
                     <View className="bg-primary-50 border border-primary-200 px-2.5 py-1 rounded-full">
-                      <Text className="text-[11px] font-bold text-primary-700">{facilityCount} of 4 active</Text>
+                      <Text className="text-[11px] font-bold text-primary-700">
+                        {facilityCount + selectedAmenities.length} active
+                      </Text>
                     </View>
                   </View>
 
-                  <View className="flex-row flex-wrap justify-between">
+                  <View className="flex-row flex-wrap justify-between mb-3">
                     {[
                       { label: 'Food Included', val: foodIncluded, set: setFoodIncluded, icon: <UtensilsCrossed size={16} color={foodIncluded ? COLORS.primary[600] : COLORS.neutral[400]} /> },
                       { label: 'Laundry', val: laundryService, set: setLaundryService, icon: <Shirt size={16} color={laundryService ? COLORS.primary[600] : COLORS.neutral[400]} /> },
@@ -366,6 +407,73 @@ export default function OwnerEditPGScreen() {
                         </View>
                       </TouchableOpacity>
                     ))}
+                  </View>
+
+                  <Text className="text-xs font-bold text-neutral-600 mb-2">Room &amp; Building Amenities</Text>
+                  <View className="flex-row flex-wrap justify-between mb-3">
+                    {AMENITY_SLUGS.map((am) => {
+                      const active = selectedAmenities.includes(am.slug);
+                      return (
+                        <TouchableOpacity
+                          key={am.slug}
+                          onPress={() =>
+                            setSelectedAmenities((prev) =>
+                              prev.includes(am.slug) ? prev.filter((s) => s !== am.slug) : [...prev, am.slug]
+                            )
+                          }
+                          className={`w-[48%] p-3 rounded-2xl border-2 mb-2.5 flex-row items-center justify-between ${
+                            active ? 'bg-primary-50/40 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                          }`}
+                        >
+                          <Text className={`text-xs font-bold ${active ? 'text-neutral-900' : 'text-neutral-500'}`}>
+                            {am.label}
+                          </Text>
+                          <View
+                            className={`w-5 h-5 rounded-full items-center justify-center border ${
+                              active ? 'bg-primary-600 border-primary-600' : 'bg-white border-neutral-300'
+                            }`}
+                          >
+                            {active && <Check size={11} color="#fff" />}
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+
+                  <View className="pt-3 border-t border-neutral-100">
+                    <View className="flex-row items-center justify-between py-2">
+                      <Text className="text-xs font-bold text-neutral-800">Notice Period Required</Text>
+                      <Switch
+                        value={noticePeriod}
+                        onValueChange={setNoticePeriod}
+                        trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
+                      />
+                    </View>
+                    {noticePeriod && (
+                      <TextInput
+                        value={noticePeriodDays}
+                        onChangeText={setNoticePeriodDays}
+                        keyboardType="numeric"
+                        placeholder="Notice days (e.g. 30)"
+                        className="bg-neutral-50 border border-neutral-200 rounded-xl px-3.5 py-2.5 mb-2 text-xs font-bold text-neutral-900"
+                      />
+                    )}
+                    <View className="flex-row items-center justify-between py-2">
+                      <Text className="text-xs font-bold text-neutral-800">Gate Closing Curfew</Text>
+                      <Switch
+                        value={gateClosingTime}
+                        onValueChange={setGateClosingTime}
+                        trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
+                      />
+                    </View>
+                    {gateClosingTime && (
+                      <TextInput
+                        value={curfewTime}
+                        onChangeText={setCurfewTime}
+                        placeholder="Curfew time (e.g. 10:30 PM)"
+                        className="bg-neutral-50 border border-neutral-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-neutral-900"
+                      />
+                    )}
                   </View>
                 </View>
               </View>
@@ -410,8 +518,41 @@ export default function OwnerEditPGScreen() {
                     value={securityDeposit}
                     onChangeText={setSecurityDeposit}
                     keyboardType="numeric"
-                    className="bg-neutral-50 border border-neutral-200 rounded-2xl px-4 py-3 font-bold text-neutral-900"
+                    className="bg-neutral-50 border border-neutral-200 rounded-2xl px-4 py-3 mb-4 font-bold text-neutral-900"
                   />
+
+                  <View className="flex-row gap-3 mb-2">
+                    <View className="flex-1">
+                      <Text className="text-xs font-bold text-neutral-600 mb-1.5">Electricity (₹/mo)</Text>
+                      <TextInput
+                        value={electricityCharge}
+                        onChangeText={setElectricityCharge}
+                        keyboardType="numeric"
+                        placeholder="0"
+                        className="bg-neutral-50 border border-neutral-200 rounded-2xl px-3.5 py-3 font-bold text-neutral-900"
+                      />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-xs font-bold text-neutral-600 mb-1.5">Maintenance (₹)</Text>
+                      <TextInput
+                        value={maintenanceCharge}
+                        onChangeText={setMaintenanceCharge}
+                        keyboardType="numeric"
+                        placeholder="0"
+                        className="bg-neutral-50 border border-neutral-200 rounded-2xl px-3.5 py-3 font-bold text-neutral-900"
+                      />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-xs font-bold text-neutral-600 mb-1.5">Food Charge (₹)</Text>
+                      <TextInput
+                        value={foodCharge}
+                        onChangeText={setFoodCharge}
+                        keyboardType="numeric"
+                        placeholder="0"
+                        className="bg-neutral-50 border border-neutral-200 rounded-2xl px-3.5 py-3 font-bold text-neutral-900"
+                      />
+                    </View>
+                  </View>
 
                   <TouchableOpacity
                     onPress={() => router.push(`/(owner)/manage/${id}/rooms` as any)}

@@ -14,8 +14,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, UserSquare2, PhoneCall, IndianRupee, X } from 'lucide-react-native';
-import { fetchManageStaff, payoutManageStaff } from '../../../../src/services/ownerService';
+import { Plus, UserSquare2, PhoneCall, IndianRupee, X, Edit3, Trash2 } from 'lucide-react-native';
+import { fetchManageStaff, payoutManageStaff, updateManageStaff, deleteManageStaff } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
 import { ScreenHeader, EmptyState } from '../../../../src/components';
 import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
@@ -27,7 +27,59 @@ export default function Staff() {
 
   const [payoutStaff, setPayoutStaff] = useState<any>(null);
   const [payoutAmount, setPayoutAmount] = useState('');
+  const [editingStaff, setEditingStaff] = useState<any>(null);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editSalary, setEditSalary] = useState('');
+  const [editPassword, setEditPassword] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const openEditStaff = (item: any) => {
+    setEditingStaff(item);
+    setEditName(item.name || '');
+    setEditPhone(item.phone || '');
+    setEditSalary(String(item.salary || 0));
+    setEditPassword('');
+  };
+
+  const handleSaveEditStaff = async () => {
+    if (!editingStaff || !editName.trim()) return;
+    setSaving(true);
+    try {
+      await updateManageStaff(editingStaff.id, {
+        name: editName.trim(),
+        phone: editPhone.trim() || undefined,
+        salary: parseInt(editSalary || '0', 10) || 0,
+        password: editPassword.trim().length >= 6 ? editPassword.trim() : undefined,
+        loginEmail: editingStaff.loginEmail,
+      });
+      setEditingStaff(null);
+      queryClient.invalidateQueries({ queryKey: ['pg-staff', id] });
+      Alert.alert('Updated', 'Staff details updated.');
+    } catch (err: any) {
+      Alert.alert('Error', extractErrorMessage(err, 'Failed to update staff'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteStaff = (item: any) => {
+    Alert.alert('Remove Staff?', `Deactivate ${item.name}?${item.role === 'MANAGER' ? ' Manager app access will be revoked.' : ''}`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Deactivate',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteManageStaff(item.id);
+            queryClient.invalidateQueries({ queryKey: ['pg-staff', id] });
+          } catch (err: any) {
+            Alert.alert('Error', extractErrorMessage(err, 'Failed to deactivate staff'));
+          }
+        },
+      },
+    ]);
+  };
 
   const { data: resData, isLoading, error, refetch, isRefetching } = useQuery({
     queryKey: ['pg-staff', id],
@@ -76,12 +128,18 @@ export default function Staff() {
         </View>
       </View>
       <View className="items-end gap-1.5">
-        <View className="flex-row gap-2">
+        <View className="flex-row gap-1.5">
           {item.phone && (
             <TouchableOpacity onPress={() => Linking.openURL(`tel:${item.phone}`)} className="bg-neutral-100 p-2 rounded-xl">
-              <PhoneCall size={15} color={COLORS.neutral[600]} />
+              <PhoneCall size={14} color={COLORS.neutral[600]} />
             </TouchableOpacity>
           )}
+          <TouchableOpacity onPress={() => openEditStaff(item)} className="bg-neutral-100 p-2 rounded-xl">
+            <Edit3 size={14} color={COLORS.neutral[700]} />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => handleDeleteStaff(item)} className="bg-red-50 p-2 rounded-xl">
+            <Trash2 size={14} color="#dc2626" />
+          </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
               setPayoutStaff(item);
@@ -150,6 +208,34 @@ export default function Staff() {
             <TextInput value={payoutAmount} onChangeText={setPayoutAmount} keyboardType="numeric" placeholder="Salary Amount (₹)" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-5" />
             <TouchableOpacity onPress={handlePayout} disabled={saving} className="bg-primary-600 py-3.5 rounded-xl items-center">
               <Text className="text-white font-bold">{saving ? 'Paying...' : 'Confirm Salary Payout'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+      {/* Edit Staff Modal */}
+      <Modal visible={!!editingStaff} animationType="slide" transparent>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6 pb-8">
+            <View className="flex-row justify-between items-center mb-4">
+              <Text className="text-lg font-black text-neutral-900">Edit Staff — {editingStaff?.name}</Text>
+              <TouchableOpacity onPress={() => setEditingStaff(null)}>
+                <X size={22} color={COLORS.neutral[900]} />
+              </TouchableOpacity>
+            </View>
+            <Text className="text-xs font-bold text-neutral-600 mb-1">Full Name</Text>
+            <TextInput value={editName} onChangeText={setEditName} className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3 text-neutral-900" />
+            <Text className="text-xs font-bold text-neutral-600 mb-1">Phone</Text>
+            <TextInput value={editPhone} onChangeText={setEditPhone} keyboardType="numeric" maxLength={10} className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3 text-neutral-900" />
+            <Text className="text-xs font-bold text-neutral-600 mb-1">Monthly Salary (₹)</Text>
+            <TextInput value={editSalary} onChangeText={setEditSalary} keyboardType="numeric" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3 text-neutral-900" />
+            {editingStaff?.role === 'MANAGER' && (
+              <>
+                <Text className="text-xs font-bold text-neutral-600 mb-1">Reset Password (Optional, min 6 chars)</Text>
+                <TextInput value={editPassword} onChangeText={setEditPassword} secureTextEntry placeholder="Leave blank to keep unchanged" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-4 text-neutral-900" />
+              </>
+            )}
+            <TouchableOpacity onPress={handleSaveEditStaff} disabled={saving} className="bg-primary-600 py-3.5 rounded-2xl items-center mt-1">
+              <Text className="text-white font-bold">{saving ? 'Saving...' : 'Save Changes'}</Text>
             </TouchableOpacity>
           </View>
         </View>

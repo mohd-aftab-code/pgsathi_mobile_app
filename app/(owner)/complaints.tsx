@@ -1,11 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, Alert, RefreshControl } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, Alert, RefreshControl, Modal, TextInput, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchManagerComplaints, updateComplaintStatus } from '../../src/services/ownerService';
+import {
+  fetchManagerComplaints,
+  updateComplaintStatus,
+  fetchOwnerListings,
+  createManageComplaint,
+} from '../../src/services/ownerService';
 import { extractErrorMessage } from '../../src/services/api';
-import { Wrench, CheckCircle2, Building2 } from 'lucide-react-native';
+import { Wrench, CheckCircle2, Building2, Plus, X } from 'lucide-react-native';
 import { Skeleton, ScreenHeader, EmptyState, StatusBadge } from '../../src/components';
 import { COLORS, SHADOWS } from '../../src/theme/tokens';
 import { formatDistanceToNow } from 'date-fns';
@@ -19,12 +24,49 @@ export default function ComplaintsScreen() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [tab, setTab] = useState<TabFilter>('ALL');
+  const [logModal, setLogModal] = useState(false);
+  const [logTitle, setLogTitle] = useState('');
+  const [logDesc, setLogDesc] = useState('');
+  const [logCat, setLogCat] = useState('PLUMBING');
+  const [logListingId, setLogListingId] = useState<number | null>(listingId ? Number(listingId) : null);
+  const [creating, setCreating] = useState(false);
+
+  const { data: listings } = useQuery({
+    queryKey: ['owner-listings'],
+    queryFn: fetchOwnerListings,
+    enabled: isAuthenticated,
+  });
 
   const { data: complaints, isLoading, error, refetch, isRefetching } = useQuery({
     queryKey: ['manager-complaints', listingId],
     queryFn: () => fetchManagerComplaints(listingId as string | undefined),
     enabled: isAuthenticated,
   });
+
+  const handleLogComplaint = async () => {
+    const targetListing = logListingId || listings?.[0]?.id;
+    if (!targetListing || !logTitle.trim()) {
+      return Alert.alert('Required', 'Choose a property and enter complaint title.');
+    }
+    setCreating(true);
+    try {
+      await createManageComplaint({
+        listingId: targetListing,
+        title: logTitle.trim(),
+        description: logDesc.trim() || undefined,
+        category: logCat,
+      });
+      setLogModal(false);
+      setLogTitle('');
+      setLogDesc('');
+      queryClient.invalidateQueries({ queryKey: ['manager-complaints'] });
+      Alert.alert('Logged', 'Maintenance complaint created.');
+    } catch (err: any) {
+      Alert.alert('Error', extractErrorMessage(err, 'Failed to create complaint'));
+    } finally {
+      setCreating(false);
+    }
+  };
 
   const filtered = useMemo(() => {
     const list = complaints || [];
@@ -111,7 +153,18 @@ export default function ComplaintsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
-      <ScreenHeader title="Complaints" subtitle={`${filtered.length} ticket${filtered.length === 1 ? '' : 's'}`} />
+      <ScreenHeader
+        title="Complaints"
+        subtitle={`${filtered.length} ticket${filtered.length === 1 ? '' : 's'}`}
+        rightSlot={
+          <TouchableOpacity
+            onPress={() => setLogModal(true)}
+            className="bg-primary-600 w-9 h-9 rounded-full items-center justify-center"
+          >
+            <Plus size={18} color="#fff" />
+          </TouchableOpacity>
+        }
+      />
 
       <View className="bg-white border-b border-neutral-200 flex-row px-5">
         {(['ALL', 'OPEN', 'RESOLVED'] as TabFilter[]).map((t) => {
@@ -159,6 +212,73 @@ export default function ComplaintsScreen() {
           }
         />
       )}
+
+      {/* Log Complaint Modal */}
+      <Modal visible={logModal} animationType="slide" transparent>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6 pb-8">
+            <View className="flex-row justify-between items-center mb-4">
+              <Text className="text-lg font-black text-neutral-900">Log Maintenance Issue</Text>
+              <TouchableOpacity onPress={() => setLogModal(false)}>
+                <X size={20} color={COLORS.neutral[700]} />
+              </TouchableOpacity>
+            </View>
+            {listings && listings.length > 0 && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3">
+                {listings.map((l: any) => {
+                  const chosen = (logListingId || listings[0]?.id) === l.id;
+                  return (
+                    <TouchableOpacity
+                      key={l.id}
+                      onPress={() => setLogListingId(l.id)}
+                      className={`mr-2 px-3.5 py-2 rounded-full border ${
+                        chosen ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                      }`}
+                    >
+                      <Text className={`text-xs font-bold ${chosen ? 'text-white' : 'text-neutral-700'}`}>{l.title}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            )}
+            <View className="flex-row flex-wrap gap-2 mb-3">
+              {['PLUMBING', 'ELECTRICAL', 'FOOD', 'INTERNET', 'CLEANING', 'OTHER'].map((c) => (
+                <TouchableOpacity
+                  key={c}
+                  onPress={() => setLogCat(c)}
+                  className={`px-3 py-1.5 rounded-full border ${
+                    logCat === c ? 'bg-primary-50 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                  }`}
+                >
+                  <Text className={`text-[11px] font-bold ${logCat === c ? 'text-primary-700' : 'text-neutral-600'}`}>{c}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <TextInput
+              value={logTitle}
+              onChangeText={setLogTitle}
+              placeholder="Issue Title (e.g. Room 102 WiFi down)"
+              placeholderTextColor={COLORS.neutral[400]}
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3 text-neutral-900"
+            />
+            <TextInput
+              value={logDesc}
+              onChangeText={setLogDesc}
+              placeholder="Details (Optional)"
+              placeholderTextColor={COLORS.neutral[400]}
+              multiline
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-5 min-h-[80px] text-neutral-900"
+            />
+            <TouchableOpacity
+              onPress={handleLogComplaint}
+              disabled={creating}
+              className="bg-primary-600 py-3.5 rounded-2xl items-center"
+            >
+              <Text className="text-white font-bold">{creating ? 'Saving...' : 'Create Ticket'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

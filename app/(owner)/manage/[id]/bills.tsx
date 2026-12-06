@@ -10,6 +10,8 @@ import {
   TextInput,
   Linking,
   Share,
+  Modal,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -26,8 +28,10 @@ import {
   MessageCircle,
   Wallet,
   X,
+  SlidersHorizontal,
+  Edit3,
 } from 'lucide-react-native';
-import { fetchManageBills, generateMonthlyBills } from '../../../../src/services/ownerService';
+import { fetchManageBills, generateMonthlyBills, updateManageBill } from '../../../../src/services/ownerService';
 import { extractErrorMessage, buildWhatsAppUrl } from '../../../../src/services/api';
 import { ScreenHeader, EmptyState } from '../../../../src/components';
 import { COLORS, GRADIENTS, SHADOWS } from '../../../../src/theme/tokens';
@@ -43,6 +47,14 @@ export default function RentBills() {
   const [generating, setGenerating] = useState(false);
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<FilterTab>('ALL');
+  const [monthFilter, setMonthFilter] = useState<string>('ALL');
+  const [filterModal, setFilterModal] = useState(false);
+  const [editingBill, setEditingBill] = useState<any>(null);
+  const [editRentAmt, setEditRentAmt] = useState('');
+  const [editElecAmt, setEditElecAmt] = useState('');
+  const [editOtherAmt, setEditOtherAmt] = useState('');
+  const [editLateFee, setEditLateFee] = useState('');
+  const [savingBill, setSavingBill] = useState(false);
 
   const { data: bills, isLoading, error, refetch, isRefetching } = useQuery({
     queryKey: ['pg-bills', id],
@@ -62,6 +74,14 @@ export default function RentBills() {
     return { totalReceived, totalPending };
   }, [bills]);
 
+  const monthsAvailable = useMemo(() => {
+    const set = new Set<string>();
+    (bills || []).forEach((b: any) => {
+      if (b.forMonth) set.add(b.forMonth);
+    });
+    return Array.from(set);
+  }, [bills]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (bills || []).filter((item: any) => {
@@ -71,6 +91,7 @@ export default function RentBills() {
 
       if (tab === 'PAID' && !isPaid) return false;
       if (tab === 'PENDING' && isPaid) return false;
+      if (monthFilter !== 'ALL' && item.forMonth !== monthFilter) return false;
 
       if (!q) return true;
       return (
@@ -79,7 +100,35 @@ export default function RentBills() {
         String(item.billNo || '').toLowerCase().includes(q)
       );
     });
-  }, [bills, search, tab]);
+  }, [bills, search, tab, monthFilter]);
+
+  const openEditBill = (item: any) => {
+    setEditingBill(item);
+    setEditRentAmt(String(item.rentAmount || 0));
+    setEditElecAmt(String(item.electricity || 0));
+    setEditOtherAmt(String(item.otherAmount || 0));
+    setEditLateFee(String(item.lateFee || 0));
+  };
+
+  const handleSaveBill = async () => {
+    if (!editingBill) return;
+    setSavingBill(true);
+    try {
+      await updateManageBill(editingBill.id, {
+        rentAmount: parseInt(editRentAmt || '0', 10) || 0,
+        electricity: parseInt(editElecAmt || '0', 10) || 0,
+        otherAmount: parseInt(editOtherAmt || '0', 10) || 0,
+        lateFee: parseInt(editLateFee || '0', 10) || 0,
+      });
+      setEditingBill(null);
+      queryClient.invalidateQueries({ queryKey: ['pg-bills', id] });
+      Alert.alert('Updated', 'Invoice charges updated.');
+    } catch (err: any) {
+      Alert.alert('Error', extractErrorMessage(err, 'Failed to update invoice'));
+    } finally {
+      setSavingBill(false);
+    }
+  };
 
   const handleAutoGenerate = async () => {
     setGenerating(true);
@@ -178,6 +227,12 @@ export default function RentBills() {
 
           <View className="flex-row items-center gap-2">
             <TouchableOpacity
+              onPress={() => openEditBill(item)}
+              className="w-9 h-9 rounded-xl bg-neutral-100 items-center justify-center"
+            >
+              <Edit3 size={15} color={COLORS.neutral[700]} />
+            </TouchableOpacity>
+            <TouchableOpacity
               onPress={() => handleShareReceipt(item, total, isPaid)}
               className="w-9 h-9 rounded-xl bg-neutral-100 items-center justify-center"
             >
@@ -274,21 +329,33 @@ export default function RentBills() {
                 </LinearGradient>
               </View>
 
-              {/* Search Input */}
-              <View className="flex-row items-center bg-white border border-neutral-200 rounded-2xl px-3.5 h-11 mb-3">
-                <Search size={16} color={COLORS.neutral[400]} />
-                <TextInput
-                  value={search}
-                  onChangeText={setSearch}
-                  placeholder="Search resident name, phone or bill..."
-                  placeholderTextColor={COLORS.neutral[400]}
-                  className="flex-1 ml-2 text-sm text-neutral-900"
-                />
-                {search ? (
-                  <TouchableOpacity onPress={() => setSearch('')}>
-                    <X size={15} color={COLORS.neutral[400]} />
-                  </TouchableOpacity>
-                ) : null}
+              {/* Search + Filter Modal Button matching Screenshot 42-43 */}
+              <View className="flex-row items-center gap-2 mb-3">
+                <View className="flex-1 flex-row items-center bg-white border border-neutral-200 rounded-2xl px-3.5 h-11">
+                  <Search size={16} color={COLORS.neutral[400]} />
+                  <TextInput
+                    value={search}
+                    onChangeText={setSearch}
+                    placeholder="Search resident name, phone or bill..."
+                    placeholderTextColor={COLORS.neutral[400]}
+                    className="flex-1 ml-2 text-sm text-neutral-900"
+                  />
+                  {search ? (
+                    <TouchableOpacity onPress={() => setSearch('')}>
+                      <X size={15} color={COLORS.neutral[400]} />
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+                <TouchableOpacity
+                  onPress={() => setFilterModal(true)}
+                  className={`w-11 h-11 rounded-2xl border items-center justify-center ${
+                    monthFilter !== 'ALL' || tab !== 'ALL'
+                      ? 'bg-primary-50 border-primary-500'
+                      : 'bg-white border-neutral-200'
+                  }`}
+                >
+                  <SlidersHorizontal size={17} color={COLORS.primary[700]} />
+                </TouchableOpacity>
               </View>
 
               {/* 3-Way Segmented Pill Tabs matching Screenshot 43-44 */}
@@ -319,6 +386,129 @@ export default function RentBills() {
           }
         />
       )}
+      {/* Filter Invoices Bottom Sheet matching Screenshot 42 */}
+      <Modal visible={filterModal} animationType="slide" transparent onRequestClose={() => setFilterModal(false)}>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6 pb-8">
+            <View className="flex-row justify-between items-center mb-4">
+              <Text className="text-lg font-black text-neutral-900">Filter invoices</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setMonthFilter('ALL');
+                  setTab('ALL');
+                  setSearch('');
+                }}
+              >
+                <Text className="text-xs font-bold text-red-600">Reset</Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text className="text-[11px] font-bold uppercase text-neutral-400 mb-2">INVOICE NUMBER / RESIDENT</Text>
+            <TextInput
+              value={search}
+              onChangeText={setSearch}
+              placeholder="e.g. INV-2026-001 or name"
+              placeholderTextColor={COLORS.neutral[400]}
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-4 text-neutral-900"
+            />
+
+            <Text className="text-[11px] font-bold uppercase text-neutral-400 mb-2">BILLING MONTH</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
+              <TouchableOpacity
+                onPress={() => setMonthFilter('ALL')}
+                className={`mr-2 px-3.5 py-2 rounded-full border ${
+                  monthFilter === 'ALL' ? 'bg-primary-50 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                }`}
+              >
+                <Text className={`text-xs font-bold ${monthFilter === 'ALL' ? 'text-primary-700' : 'text-neutral-600'}`}>
+                  All months
+                </Text>
+              </TouchableOpacity>
+              {monthsAvailable.map((m) => (
+                <TouchableOpacity
+                  key={m}
+                  onPress={() => setMonthFilter(m)}
+                  className={`mr-2 px-3.5 py-2 rounded-full border ${
+                    monthFilter === m ? 'bg-primary-50 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                  }`}
+                >
+                  <Text className={`text-xs font-bold ${monthFilter === m ? 'text-primary-700' : 'text-neutral-600'}`}>
+                    {m}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            <Text className="text-[11px] font-bold uppercase text-neutral-400 mb-2">PAYMENT STATUS</Text>
+            <View className="flex-row border border-neutral-200 rounded-2xl p-1 mb-5">
+              {(['ALL', 'PAID', 'PENDING'] as FilterTab[]).map((t) => (
+                <TouchableOpacity
+                  key={t}
+                  onPress={() => setTab(t)}
+                  className={`flex-1 py-2.5 rounded-xl items-center ${tab === t ? 'bg-primary-600' : 'bg-transparent'}`}
+                >
+                  <Text className={`text-xs font-bold ${tab === t ? 'text-white' : 'text-neutral-600'}`}>
+                    {t === 'ALL' ? 'All' : t === 'PAID' ? 'Paid' : 'Pending'}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <TouchableOpacity
+              onPress={() => setFilterModal(false)}
+              className="bg-primary-600 py-3.5 rounded-2xl items-center"
+            >
+              <Text className="text-white font-black text-sm">
+                Show {filtered.length} invoice{filtered.length === 1 ? '' : 's'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Edit Invoice Charges Modal */}
+      <Modal visible={!!editingBill} animationType="slide" transparent onRequestClose={() => setEditingBill(null)}>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6 pb-8">
+            <View className="flex-row justify-between items-center mb-4">
+              <View>
+                <Text className="text-lg font-black text-neutral-900">Edit Invoice Charges</Text>
+                <Text className="text-xs text-neutral-500">{editingBill?.tenant?.name} • {editingBill?.billNo}</Text>
+              </View>
+              <TouchableOpacity onPress={() => setEditingBill(null)}>
+                <X size={20} color={COLORS.neutral[700]} />
+              </TouchableOpacity>
+            </View>
+            <View className="flex-row gap-3 mb-3">
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-neutral-600 mb-1">Base Rent (₹)</Text>
+                <TextInput value={editRentAmt} onChangeText={setEditRentAmt} keyboardType="numeric" className="bg-neutral-50 border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold text-neutral-900" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-neutral-600 mb-1">Electricity (₹)</Text>
+                <TextInput value={editElecAmt} onChangeText={setEditElecAmt} keyboardType="numeric" className="bg-neutral-50 border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold text-neutral-900" />
+              </View>
+            </View>
+            <View className="flex-row gap-3 mb-5">
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-neutral-600 mb-1">Other Charges (₹)</Text>
+                <TextInput value={editOtherAmt} onChangeText={setEditOtherAmt} keyboardType="numeric" className="bg-neutral-50 border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold text-neutral-900" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-neutral-600 mb-1">Late Fee (₹)</Text>
+                <TextInput value={editLateFee} onChangeText={setEditLateFee} keyboardType="numeric" className="bg-neutral-50 border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold text-neutral-900" />
+              </View>
+            </View>
+            <TouchableOpacity
+              onPress={handleSaveBill}
+              disabled={savingBill}
+              className="bg-primary-600 py-3.5 rounded-2xl items-center"
+            >
+              <Text className="text-white font-bold">{savingBill ? 'Updating...' : 'Save Charges'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

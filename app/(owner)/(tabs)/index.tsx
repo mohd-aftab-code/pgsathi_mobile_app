@@ -8,6 +8,7 @@ import {
   Linking,
   Share,
   Modal,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -51,6 +52,7 @@ export default function OwnerDashboard() {
   const router = useRouter();
   const [selectedListingId, setSelectedListingId] = useState<number | undefined>(undefined);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
   const [skipProfileNudge, setSkipProfileNudge] = useState(false);
 
   const { data: analytics, isLoading, refetch, isRefetching } = useQuery({
@@ -104,6 +106,7 @@ export default function OwnerDashboard() {
       message: `Check out ${title} on PG Sathi! View rooms, amenities & book beds directly: ${url}`,
     });
   };
+  const activeShareUrl = activeListing?.slug ? `${WEB_URL}/pg/${activeListing.slug}` : WEB_URL;
 
   const sendWhatsAppReminder = (tenant: any) => {
     const cleanPhone = String(tenant.phone || '').replace(/\D/g, '');
@@ -413,23 +416,27 @@ export default function OwnerDashboard() {
               </Text>
               <View className="flex-row items-center gap-2.5 mt-3.5">
                 <TouchableOpacity
-                  onPress={handleSharePg}
+                  onPress={() => setQrModalOpen(true)}
                   className="bg-primary-600 px-3.5 py-2 rounded-full flex-row items-center gap-1.5"
                 >
-                  <Share2 size={13} color="#fff" />
-                  <Text className="text-white text-xs font-bold">Share PG</Text>
+                  <QrCode size={13} color="#fff" />
+                  <Text className="text-white text-xs font-bold">Show QR</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  onPress={() => handleNavigate(`/(owner)/edit-pg?listingId=${manageBaseId}`)}
-                  className="bg-primary-50 border border-primary-100 px-3 py-2 rounded-full"
+                  onPress={handleSharePg}
+                  className="bg-primary-50 border border-primary-100 px-3 py-2 rounded-full flex-row items-center gap-1"
                 >
-                  <Text className="text-primary-700 text-xs font-bold">Edit PG</Text>
+                  <Share2 size={12} color={COLORS.primary[700]} />
+                  <Text className="text-primary-700 text-xs font-bold">Share</Text>
                 </TouchableOpacity>
               </View>
             </View>
-            <View className="w-16 h-16 rounded-2xl bg-primary-50 border border-primary-100 items-center justify-center">
+            <TouchableOpacity
+              onPress={() => setQrModalOpen(true)}
+              className="w-16 h-16 rounded-2xl bg-primary-50 border border-primary-100 items-center justify-center"
+            >
               <QrCode size={32} color={COLORS.primary[600]} />
-            </View>
+            </TouchableOpacity>
           </View>
         ) : (
           <TouchableOpacity
@@ -563,6 +570,59 @@ export default function OwnerDashboard() {
           {manageBaseId ? 'New Resident' : 'Add First PG'}
         </Text>
       </TouchableOpacity>
+
+      {/* PG Share QR Modal */}
+      <Modal visible={qrModalOpen} transparent animationType="slide" onRequestClose={() => setQrModalOpen(false)}>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6 pb-8 items-center">
+            <View className="w-10 h-1 bg-neutral-200 rounded-full mb-4" />
+            <View className="w-full flex-row items-center justify-between mb-3">
+              <View className="flex-1 pr-2">
+                <Text className="text-lg font-black text-neutral-900" numberOfLines={1}>
+                  {activeListing?.title || 'PG Sathi Listing'}
+                </Text>
+                <Text className="text-xs text-neutral-500">Residents can scan to check rooms & request a bed</Text>
+              </View>
+              <TouchableOpacity onPress={() => setQrModalOpen(false)} className="w-9 h-9 bg-neutral-100 rounded-full items-center justify-center">
+                <X size={18} color={COLORS.neutral[700]} />
+              </TouchableOpacity>
+            </View>
+
+            <View className="bg-primary-50/50 border border-primary-100 rounded-3xl p-5 my-3 items-center">
+              <Image
+                source={{ uri: `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(activeShareUrl)}` }}
+                style={{ width: 200, height: 200 }}
+                resizeMode="contain"
+              />
+            </View>
+
+            <Text className="text-xs text-neutral-500 text-center mb-4" numberOfLines={1}>
+              {activeShareUrl}
+            </Text>
+
+            <View className="flex-row gap-3 w-full">
+              <TouchableOpacity
+                onPress={handleSharePg}
+                className="flex-1 bg-primary-600 py-3.5 rounded-2xl flex-row items-center justify-center gap-2"
+              >
+                <Share2 size={16} color="#fff" />
+                <Text className="text-white font-bold text-sm">Share Link</Text>
+              </TouchableOpacity>
+              {manageBaseId && (
+                <TouchableOpacity
+                  onPress={() => {
+                    setQrModalOpen(false);
+                    handleNavigate(`/(owner)/manage/${manageBaseId}/rooms`);
+                  }}
+                  className="flex-1 bg-neutral-100 py-3.5 rounded-2xl items-center justify-center"
+                >
+                  <Text className="text-neutral-800 font-bold text-sm">View Rooms</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* 3-Dot Overflow Menu Modal matching Reference Screenshot 50 */}
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>

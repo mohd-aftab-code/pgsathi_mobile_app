@@ -8,6 +8,7 @@ import {
   TextInput,
   Alert,
   Linking,
+  Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../../src/store/authStore';
@@ -38,7 +39,7 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { updateAccountProfile } from '../../../src/services/listingService';
-import { fetchOwnerListings } from '../../../src/services/ownerService';
+import { fetchOwnerListings, updateAccountPreferences } from '../../../src/services/ownerService';
 import { extractErrorMessage, WEB_URL } from '../../../src/services/api';
 import { BrandLogo } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
@@ -51,6 +52,33 @@ export default function OwnerProfile() {
   const [email, setEmail] = useState(user?.email || '');
   const [whatsappNumber, setWhatsappNumber] = useState(user?.whatsappNumber || user?.phone || '');
   const [saving, setSaving] = useState(false);
+  const [messEnabled, setMessEnabled] = useState(Boolean((user as any)?.messMenuEnabled));
+  const [expensesEnabled, setExpensesEnabled] = useState(Boolean((user as any)?.expensesEnabled ?? true));
+  const [whatsappOptIn, setWhatsappOptIn] = useState(Boolean((user as any)?.whatsappOptIn ?? true));
+
+  const togglePref = async (key: 'messMenuEnabled' | 'expensesEnabled', nextVal: boolean) => {
+    if (key === 'messMenuEnabled') setMessEnabled(nextVal);
+    else setExpensesEnabled(nextVal);
+    try {
+      await updateAccountPreferences({ [key]: nextVal });
+      await updateUser({ [key]: nextVal } as any);
+    } catch (err: any) {
+      if (key === 'messMenuEnabled') setMessEnabled(!nextVal);
+      else setExpensesEnabled(!nextVal);
+      Alert.alert('Error', extractErrorMessage(err, 'Could not update preference'));
+    }
+  };
+
+  const toggleWhatsappOptIn = async (nextVal: boolean) => {
+    setWhatsappOptIn(nextVal);
+    try {
+      const res = await updateAccountProfile({ whatsappOptIn: nextVal });
+      if (res.success && res.data) await updateUser(res.data);
+    } catch (err: any) {
+      setWhatsappOptIn(!nextVal);
+      Alert.alert('Error', extractErrorMessage(err, 'Could not update WhatsApp preference'));
+    }
+  };
 
   const { data: listings } = useQuery({
     queryKey: ['owner-listings'],
@@ -283,6 +311,44 @@ export default function OwnerProfile() {
               <ChevronRight size={17} color={COLORS.neutral[400]} />
             </TouchableOpacity>
           )}
+        </View>
+
+        {/* CRM Modules & Automation matching Reference Screenshots 5-6 & Web Settings */}
+        <Text className="text-sm font-black text-neutral-900 mb-2.5 px-1">CRM Modules &amp; Alerts</Text>
+        <View className="bg-white rounded-3xl border border-neutral-200/80 overflow-hidden mb-5" style={SHADOWS.card}>
+          <View className="p-4 flex-row items-center justify-between border-b border-neutral-100">
+            <View className="flex-1 pr-3">
+              <Text className="text-sm font-bold text-neutral-900">WhatsApp Alerts &amp; Updates</Text>
+              <Text className="text-xs text-neutral-500 mt-0.5">Receive inquiry alerts and rent updates on WhatsApp</Text>
+            </View>
+            <Switch
+              value={whatsappOptIn}
+              onValueChange={toggleWhatsappOptIn}
+              trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[600] }}
+            />
+          </View>
+          <View className="p-4 flex-row items-center justify-between border-b border-neutral-100">
+            <View className="flex-1 pr-3">
+              <Text className="text-sm font-bold text-neutral-900">Mess Menu Planner</Text>
+              <Text className="text-xs text-neutral-500 mt-0.5">Enable weekly food &amp; meal schedule module</Text>
+            </View>
+            <Switch
+              value={messEnabled}
+              onValueChange={(v) => togglePref('messMenuEnabled', v)}
+              trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[600] }}
+            />
+          </View>
+          <View className="p-4 flex-row items-center justify-between">
+            <View className="flex-1 pr-3">
+              <Text className="text-sm font-bold text-neutral-900">Expenses Ledger</Text>
+              <Text className="text-xs text-neutral-500 mt-0.5">Track electricity, grocery &amp; maintenance expenses</Text>
+            </View>
+            <Switch
+              value={expensesEnabled}
+              onValueChange={(v) => togglePref('expensesEnabled', v)}
+              trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[600] }}
+            />
+          </View>
         </View>
 
         {/* Growth, Subscription & Security */}

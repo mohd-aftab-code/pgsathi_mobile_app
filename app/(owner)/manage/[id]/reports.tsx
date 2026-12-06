@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, RefreshControl, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter, useSegments } from 'expo-router';
-import { Users, Calendar, Infinity, ArrowDownLeft, ArrowUpRight, Plus, Zap, PiggyBank } from 'lucide-react-native';
+import { Users, Calendar, Infinity, ArrowDownLeft, ArrowUpRight, Plus, Zap, PiggyBank, ChevronLeft, ChevronRight, Landmark } from 'lucide-react-native';
 import { useQuery } from '@tanstack/react-query';
-import { fetchManageReports } from '../../../../src/services/ownerService';
+import { fetchManageReports, fetchManagePayments } from '../../../../src/services/ownerService';
 import { ScreenHeader } from '../../../../src/components';
 import { COLORS, GRADIENTS, SHADOWS } from '../../../../src/theme/tokens';
 
@@ -15,14 +15,50 @@ export default function ReportsScreen() {
   const segments = useSegments();
   const base = segments[0] === '(manager)' ? '/(manager)' : '/(owner)';
   const listingIdStr = id ? String(id) : undefined;
+  const [selectedMonthIdx, setSelectedMonthIdx] = useState<number | null>(null);
 
   const { data: report, isLoading, refetch, isRefetching } = useQuery({
     queryKey: ['pg-reports', listingIdStr],
     queryFn: () => fetchManageReports(6, listingIdStr),
   });
 
+  const { data: payments } = useQuery({
+    queryKey: ['pg-payments', listingIdStr],
+    queryFn: () => fetchManagePayments(listingIdStr),
+  });
+
   const cur = report?.current || {};
   const monthly = report?.monthly || [];
+  const activeIdx = selectedMonthIdx !== null ? selectedMonthIdx : Math.max(0, monthly.length - 1);
+  const activeMonthData = monthly[activeIdx] || {
+    month: cur.month || 'Current',
+    income: cur.income || 0,
+    expense: cur.expense || 0,
+    net: cur.net || 0,
+  };
+
+  const paymentBreakdown = useMemo(() => {
+    const list = (payments || []).filter((p: any) => !p.voided);
+    let upi = 0;
+    let cash = 0;
+    let bank = 0;
+    list.forEach((p: any) => {
+      if (p.mode === 'CASH') cash += p.amount || 0;
+      else if (p.mode === 'BANK_TRANSFER') bank += p.amount || 0;
+      else upi += p.amount || 0;
+    });
+    const total = Math.max(1, upi + cash + bank);
+    return {
+      upi,
+      cash,
+      bank,
+      upiPct: Math.round((upi / total) * 100),
+      cashPct: Math.round((cash / total) * 100),
+      bankPct: Math.round((bank / total) * 100),
+      hasAny: upi + cash + bank > 0,
+      recent: list.slice(0, 5),
+    };
+  }, [payments]);
   const total6Income = monthly.reduce((sum: number, m: any) => sum + (m.income || 0), 0);
   const maxMonthIncome = Math.max(1, ...monthly.map((m: any) => m.income || 0));
   const incomePct =
@@ -126,7 +162,7 @@ export default function ReportsScreen() {
               <View className="h-full bg-primary-600 rounded-full" style={{ width: `${incomePct}%` }} />
             </View>
 
-            {/* Profit Overview Card matching Screenshot 38 */}
+            {/* Profit Overview Card with Month Switcher matching Screenshot 38 */}
             <Text className="text-sm font-black text-neutral-900 mb-2.5 px-1">Profit overview</Text>
             <View className="bg-white rounded-3xl p-5 border border-neutral-200/80 mb-5" style={SHADOWS.card}>
               <View className="flex-row items-center justify-between mb-3">
@@ -136,27 +172,109 @@ export default function ReportsScreen() {
                   </View>
                   <Text className="text-base font-black text-neutral-900">PG profit</Text>
                 </View>
-                <View className="bg-neutral-100 px-3 py-1 rounded-full">
-                  <Text className="text-xs font-bold text-neutral-700">{cur.month || 'Current'}</Text>
+                <View className="flex-row items-center bg-neutral-100 rounded-full px-2 py-1 gap-2">
+                  <TouchableOpacity
+                    disabled={activeIdx <= 0}
+                    onPress={() => setSelectedMonthIdx(Math.max(0, activeIdx - 1))}
+                    className="p-0.5"
+                  >
+                    <ChevronLeft size={14} color={activeIdx <= 0 ? COLORS.neutral[300] : COLORS.neutral[700]} />
+                  </TouchableOpacity>
+                  <Text className="text-xs font-bold text-neutral-700">{activeMonthData.month}</Text>
+                  <TouchableOpacity
+                    disabled={activeIdx >= monthly.length - 1}
+                    onPress={() => setSelectedMonthIdx(Math.min(monthly.length - 1, activeIdx + 1))}
+                    className="p-0.5"
+                  >
+                    <ChevronRight size={14} color={activeIdx >= monthly.length - 1 ? COLORS.neutral[300] : COLORS.neutral[700]} />
+                  </TouchableOpacity>
                 </View>
               </View>
 
               <Text className="text-[10px] font-bold uppercase tracking-wider text-green-700">NET PROFIT</Text>
-              <Text className={`text-3xl font-black mb-4 ${(cur.net || 0) >= 0 ? 'text-neutral-900' : 'text-red-600'}`}>
-                {(cur.net || 0) >= 0 ? '+' : ''}₹{(cur.net || 0).toLocaleString('en-IN')}
+              <Text className={`text-3xl font-black mb-4 ${(activeMonthData.net || 0) >= 0 ? 'text-neutral-900' : 'text-red-600'}`}>
+                {(activeMonthData.net || 0) >= 0 ? '+' : ''}₹{(activeMonthData.net || 0).toLocaleString('en-IN')}
               </Text>
 
               <View className="flex-row gap-3">
                 <View className="flex-1 bg-green-50 border border-green-100 rounded-2xl p-3.5">
                   <Text className="text-[11px] font-semibold text-green-800 mb-1">Rent collected</Text>
-                  <Text className="text-base font-black text-green-700">₹{(cur.income || 0).toLocaleString('en-IN')}</Text>
+                  <Text className="text-base font-black text-green-700">₹{(activeMonthData.income || 0).toLocaleString('en-IN')}</Text>
                 </View>
                 <View className="flex-1 bg-red-50 border border-red-100 rounded-2xl p-3.5">
                   <Text className="text-[11px] font-semibold text-red-800 mb-1">Expenses</Text>
-                  <Text className="text-base font-black text-red-600">₹{(cur.expense || 0).toLocaleString('en-IN')}</Text>
+                  <Text className="text-base font-black text-red-600">₹{(activeMonthData.expense || 0).toLocaleString('en-IN')}</Text>
                 </View>
               </View>
             </View>
+
+            {/* How Residents Paid & Recent Payments matching Screenshot 39-40 */}
+            {paymentBreakdown.hasAny && (
+              <>
+                <Text className="text-sm font-black text-neutral-900 mb-2.5 px-1">How residents paid</Text>
+                <View className="bg-white rounded-3xl p-5 border border-neutral-200/80 mb-5" style={SHADOWS.card}>
+                  <View className="h-3 bg-neutral-100 rounded-full overflow-hidden flex-row mb-4">
+                    {paymentBreakdown.upiPct > 0 && (
+                      <View className="h-full bg-primary-600" style={{ width: `${paymentBreakdown.upiPct}%` }} />
+                    )}
+                    {paymentBreakdown.cashPct > 0 && (
+                      <View className="h-full bg-emerald-500" style={{ width: `${paymentBreakdown.cashPct}%` }} />
+                    )}
+                    {paymentBreakdown.bankPct > 0 && (
+                      <View className="h-full bg-blue-500" style={{ width: `${paymentBreakdown.bankPct}%` }} />
+                    )}
+                  </View>
+
+                  {[
+                    { label: 'UPI Direct', val: paymentBreakdown.upi, pct: paymentBreakdown.upiPct, dot: 'bg-primary-600' },
+                    { label: 'Cash', val: paymentBreakdown.cash, pct: paymentBreakdown.cashPct, dot: 'bg-emerald-500' },
+                    { label: 'Bank Transfer', val: paymentBreakdown.bank, pct: paymentBreakdown.bankPct, dot: 'bg-blue-500' },
+                  ].map((row, idx) => (
+                    <View key={row.label} className={`flex-row items-center justify-between py-2 ${idx < 2 ? 'border-b border-neutral-100' : ''}`}>
+                      <View className="flex-row items-center gap-2">
+                        <View className={`w-2.5 h-2.5 rounded-full ${row.dot}`} />
+                        <Text className="text-xs font-semibold text-neutral-700">{row.label}</Text>
+                      </View>
+                      <View className="flex-row items-center gap-4">
+                        <Text className="text-xs font-black text-neutral-900">₹{row.val.toLocaleString('en-IN')}</Text>
+                        <Text className="text-xs font-semibold text-neutral-400 w-9 text-right">{row.pct}%</Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+
+                {paymentBreakdown.recent.length > 0 && (
+                  <>
+                    <Text className="text-sm font-black text-neutral-900 mb-2.5 px-1">Recent payments</Text>
+                    <View className="bg-white rounded-3xl border border-neutral-200/80 overflow-hidden mb-5" style={SHADOWS.card}>
+                      {paymentBreakdown.recent.map((p: any, idx: number) => (
+                        <View
+                          key={p.id}
+                          className={`p-4 flex-row items-center justify-between ${
+                            idx < paymentBreakdown.recent.length - 1 ? 'border-b border-neutral-100' : ''
+                          }`}
+                        >
+                          <View className="flex-row items-center gap-3 flex-1 pr-2">
+                            <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center">
+                              <Landmark size={17} color={COLORS.primary[600]} />
+                            </View>
+                            <View className="flex-1">
+                              <Text className="text-sm font-bold text-neutral-900" numberOfLines={1}>
+                                {p.mode} • {p.tenant?.name || 'Resident'}
+                              </Text>
+                              <Text className="text-[11px] text-neutral-500 mt-0.5">
+                                {new Date(p.paidOn).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                              </Text>
+                            </View>
+                          </View>
+                          <Text className="text-sm font-black text-green-600">+₹{(p.amount || 0).toLocaleString('en-IN')}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  </>
+                )}
+              </>
+            )}
 
             {/* Occupancy Card */}
             <View className="bg-white p-4 rounded-3xl border border-neutral-200/80 mb-5" style={SHADOWS.card}>
