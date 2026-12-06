@@ -34,6 +34,7 @@ export default function ChangePasswordScreen() {
           text: 'Continue',
           onPress: () => {
             if (user?.role === 'OWNER') router.replace('/(owner)');
+            else if (user?.role === 'MANAGER') router.replace('/(manager)');
             else if (user?.role === 'PARTNER') router.replace('/(partner)');
             else router.replace('/(tenant)');
           },

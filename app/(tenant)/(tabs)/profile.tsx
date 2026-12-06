@@ -1,5 +1,15 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Modal, TextInput, Alert } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  Modal,
+  TextInput,
+  Alert,
+  Switch,
+  Linking,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../../src/store/authStore';
 import { useRouter } from 'expo-router';
@@ -8,7 +18,7 @@ import {
   LogOut,
   Phone,
   Mail,
-  Shield,
+  ShieldCheck,
   ChevronRight,
   CalendarClock,
   Heart,
@@ -16,10 +26,18 @@ import {
   Gift,
   Edit3,
   X,
+  Bell,
+  IndianRupee,
+  MessageSquareWarning,
+  BadgeCheck,
+  Info,
+  FileText,
+  Trash2,
 } from 'lucide-react-native';
 import { updateAccountProfile } from '../../../src/services/listingService';
-import { extractErrorMessage } from '../../../src/services/api';
-import { SHADOWS } from '../../../src/theme/tokens';
+import { extractErrorMessage, WEB_URL } from '../../../src/services/api';
+import { BrandLogo } from '../../../src/components';
+import { COLORS, SHADOWS } from '../../../src/theme/tokens';
 
 export default function TenantProfile() {
   const { user, isAuthenticated, logout, updateUser } = useAuthStore();
@@ -28,21 +46,57 @@ export default function TenantProfile() {
   const [editModal, setEditModal] = useState(false);
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
-  const [whatsappNumber, setWhatsappNumber] = useState(user?.whatsappNumber || user?.phone || '');
+  const [whatsappNumber, setWhatsappNumber] = useState(
+    String(user?.whatsappNumber || user?.phone || '').replace(/\D/g, '').slice(-10)
+  );
+  const [whatsappOptIn, setWhatsappOptIn] = useState(Boolean(user?.whatsappOptIn ?? true));
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setWhatsappOptIn(Boolean(user?.whatsappOptIn ?? true));
+  }, [user?.whatsappOptIn]);
 
   const handleLogout = async () => {
     await logout();
     router.replace('/(auth)/login');
   };
 
+  const toggleWhatsappOptIn = async (nextVal: boolean) => {
+    setWhatsappOptIn(nextVal);
+    try {
+      const res = await updateAccountProfile({ whatsappOptIn: nextVal });
+      if (res.success && res.data) await updateUser(res.data);
+    } catch (err: any) {
+      setWhatsappOptIn(!nextVal);
+      Alert.alert('Error', extractErrorMessage(err, 'Could not update WhatsApp preference'));
+    }
+  };
+
+  const openEditModal = () => {
+    setName(user?.name || '');
+    setEmail(user?.email || '');
+    setWhatsappNumber(String(user?.whatsappNumber || user?.phone || '').replace(/\D/g, '').slice(-10));
+    setEditModal(true);
+  };
+
   const handleSaveProfile = async () => {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanWa = whatsappNumber.replace(/\D/g, '').slice(-10);
+
+    if (cleanName.length < 2) {
+      return Alert.alert('Invalid Name', 'Please enter at least 2 characters for your name.');
+    }
+    if (whatsappNumber.trim().length > 0 && cleanWa.length !== 10) {
+      return Alert.alert('Invalid WhatsApp Number', 'Enter a 10-digit WhatsApp number or leave blank.');
+    }
+
     setSaving(true);
     try {
       const res = await updateAccountProfile({
-        name: name.trim() || undefined,
-        email: email.trim() || undefined,
-        whatsappNumber: whatsappNumber.trim(),
+        name: cleanName,
+        email: cleanEmail || undefined,
+        whatsappNumber: cleanWa,
       });
       if (res.success && res.data) {
         await updateUser(res.data);
@@ -56,26 +110,25 @@ export default function TenantProfile() {
     }
   };
 
-  const renderMenuItem = (icon: any, title: string, color: string, onPress: () => void) => (
-    <TouchableOpacity
-      className="flex-row items-center justify-between py-4 border-b border-neutral-100"
-      onPress={onPress}
-    >
-      <View className="flex-row items-center gap-3">
-        <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: `${color}15` }}>
-          {icon}
-        </View>
-        <Text className="font-bold text-neutral-900 text-base">{title}</Text>
-      </View>
-      <ChevronRight size={20} color="#a3a3a3" />
-    </TouchableOpacity>
-  );
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Delete Account',
+      'For security, tenant account deletion is verified via support@pgsathi.in to protect active rent receipts.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Email Support',
+          onPress: () => Linking.openURL('mailto:support@pgsathi.in?subject=Account%20Deletion%20Request'),
+        },
+      ]
+    );
+  };
 
   if (!isAuthenticated) {
     return (
       <SafeAreaView className="flex-1 bg-canvas justify-center items-center px-6" edges={['top']}>
         <View className="w-20 h-20 rounded-full bg-primary-100 items-center justify-center mb-4">
-          <User size={36} color="#7c3aed" />
+          <User size={36} color={COLORS.primary[600]} />
         </View>
         <Text className="text-xl font-black text-neutral-900 mb-2">Guest Mode</Text>
         <Text className="text-sm text-neutral-500 text-center mb-6">
@@ -91,92 +144,266 @@ export default function TenantProfile() {
     );
   }
 
+  const memberSince = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    : 'Verified Member';
+
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <View className="px-5 pt-8 pb-6">
-          <View className="bg-white rounded-3xl p-6 border border-neutral-200/80 items-center relative" style={SHADOWS.card}>
-            <TouchableOpacity
-              onPress={() => {
-                setName(user?.name || '');
-                setEmail(user?.email || '');
-                setWhatsappNumber(user?.whatsappNumber || user?.phone || '');
-                setEditModal(true);
-              }}
-              className="absolute top-4 right-4 bg-neutral-100 p-2 rounded-full"
-            >
-              <Edit3 size={16} color="#52525b" />
-            </TouchableOpacity>
+      <View className="px-4 pt-2.5 pb-2.5 bg-white border-b border-neutral-100 flex-row items-center justify-between">
+        <View className="flex-row items-center gap-2">
+          <BrandLogo variant="icon" width={32} height={32} />
+          <Text className="text-[17px] font-black text-neutral-900">My Profile</Text>
+        </View>
+        <TouchableOpacity onPress={openEditModal} className="w-8 h-8 bg-neutral-100 rounded-full items-center justify-center">
+          <Edit3 size={15} color={COLORS.neutral[700]} />
+        </TouchableOpacity>
+      </View>
 
-            <View className="w-20 h-20 rounded-full bg-violet-100 items-center justify-center mb-3 border-2 border-violet-200">
-              <Text className="text-2xl font-black text-violet-700">
+      <ScrollView className="flex-1 px-3.5 pt-3" showsVerticalScrollIndicator={false}>
+        {/* Hero Card */}
+        <View className="bg-white rounded-2xl p-3.5 mb-3 border border-neutral-200/80" style={SHADOWS.card}>
+          <View className="flex-row items-center mb-2.5">
+            <View className="w-14 h-14 rounded-full border-2 border-primary-600 bg-primary-50 items-center justify-center mr-3">
+              <Text className="text-lg font-black text-primary-700">
                 {(user?.name || 'U').charAt(0).toUpperCase()}
               </Text>
             </View>
-            <Text className="text-2xl font-black text-neutral-900 mb-1">{user?.name || 'Tenant'}</Text>
-            <Text className="text-neutral-500 font-medium">{user?.phone || 'No phone'}</Text>
-
-            <View className="flex-row items-center gap-2 mt-3 bg-green-50 px-3 py-1 rounded-full border border-green-100">
-              <Shield size={14} color="#16a34a" />
-              <Text className="text-green-700 font-bold text-xs uppercase tracking-wider">{user?.role || 'TENANT'}</Text>
-            </View>
-          </View>
-        </View>
-
-        <View className="px-5 mb-6">
-          <Text className="text-lg font-black text-neutral-900 mb-3 ml-1">Account Info</Text>
-          <View className="bg-white rounded-2xl p-4 border border-neutral-200/80" style={SHADOWS.card}>
-            <View className="flex-row items-center gap-3 py-2">
-              <Phone size={18} color="#737373" />
-              <Text className="text-neutral-900 font-medium flex-1">{user?.phone || 'Not set'}</Text>
-            </View>
-            <View className="h-px bg-neutral-100 my-2" />
-            <View className="flex-row items-center gap-3 py-2">
-              <Mail size={18} color="#737373" />
-              <Text className="text-neutral-900 font-medium flex-1">{user?.email || 'No email set'}</Text>
-            </View>
-          </View>
-        </View>
-
-        <View className="px-5 mb-6">
-          <Text className="text-lg font-black text-neutral-900 mb-3 ml-1">My Activity</Text>
-          <View className="bg-white rounded-2xl px-4 py-1 border border-neutral-200/80" style={SHADOWS.card}>
-            {renderMenuItem(<CalendarClock size={20} color="#7c3aed" />, 'My Stays & Visits', '#7c3aed', () => router.push('/(tenant)/bookings'))}
-            {renderMenuItem(<Heart size={20} color="#ef4444" />, 'Saved PGs', '#ef4444', () => router.push('/(tenant)/(tabs)/saved'))}
-            {renderMenuItem(<Gift size={20} color="#16a34a" />, 'Refer & Earn / Partner', '#16a34a', () => router.push('/(tenant)/refer'))}
-          </View>
-        </View>
-
-        <View className="px-5 mb-10">
-          <Text className="text-lg font-black text-neutral-900 mb-3 ml-1">Security & Session</Text>
-          <View className="bg-white rounded-2xl px-4 py-1 border border-neutral-200/80" style={SHADOWS.card}>
-            {renderMenuItem(<Lock size={20} color="#3b82f6" />, 'Change Password', '#3b82f6', () => router.push('/(auth)/change-password'))}
-            <TouchableOpacity className="flex-row items-center justify-between py-4" onPress={handleLogout}>
-              <View className="flex-row items-center gap-3">
-                <View className="w-10 h-10 rounded-full bg-red-50 items-center justify-center">
-                  <LogOut size={20} color="#dc2626" />
+            <View className="flex-1">
+              <Text className="text-base font-black text-neutral-900" numberOfLines={1}>
+                {user?.name || 'Tenant'}
+              </Text>
+              <Text className="text-xs text-neutral-500 font-medium">
+                {user?.phone ? `+91 ${String(user.phone).slice(-10)}` : 'No phone'}
+              </Text>
+              <View className="flex-row items-center gap-1.5 mt-1.5">
+                <View className="bg-primary-50 border border-primary-200 px-2 py-0.5 rounded-full">
+                  <Text className="text-[9px] font-black text-primary-700 uppercase">
+                    {user?.role || 'TENANT'}
+                  </Text>
                 </View>
-                <Text className="font-bold text-red-600 text-base">Logout</Text>
+                <View className="bg-green-50 border border-green-200 px-2 py-0.5 rounded-full">
+                  <Text className="text-[9px] font-black text-green-700 uppercase">VERIFIED</Text>
+                </View>
               </View>
-            </TouchableOpacity>
+            </View>
           </View>
+          <View className="flex-row items-center justify-between pt-2 border-t border-neutral-100">
+            <TouchableOpacity onPress={openEditModal}>
+              <Text className="text-[11px] font-bold text-primary-700">Edit Personal Details</Text>
+            </TouchableOpacity>
+            <Text className="text-[11px] text-neutral-400">{memberSince}</Text>
+          </View>
+        </View>
+
+        {/* Personal Info */}
+        <View className="bg-white rounded-2xl p-3.5 mb-3 border border-neutral-200/80" style={SHADOWS.card}>
+          <Text className="text-xs font-black uppercase tracking-wider text-neutral-500 mb-2">
+            Account Information
+          </Text>
+          <View className="flex-row items-center py-2 border-b border-neutral-100">
+            <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+              <BadgeCheck size={15} color={COLORS.primary[600]} />
+            </View>
+            <View className="flex-1">
+              <Text className="text-[10px] text-neutral-400 font-semibold">Full Name</Text>
+              <Text className="text-[13px] font-bold text-neutral-900">{user?.name || 'Not set'}</Text>
+            </View>
+          </View>
+          <View className="flex-row items-center py-2 border-b border-neutral-100">
+            <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+              <Phone size={15} color={COLORS.primary[600]} />
+            </View>
+            <View className="flex-1">
+              <Text className="text-[10px] text-neutral-400 font-semibold">Phone / WhatsApp</Text>
+              <Text className="text-[13px] font-bold text-neutral-900">
+                {user?.phone || 'Not set'} {user?.whatsappNumber ? `(WA: ${user.whatsappNumber})` : ''}
+              </Text>
+            </View>
+          </View>
+          <View className="flex-row items-center pt-2">
+            <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+              <Mail size={15} color={COLORS.primary[600]} />
+            </View>
+            <View className="flex-1">
+              <Text className="text-[10px] text-neutral-400 font-semibold">Email</Text>
+              <Text className={`text-[13px] font-bold ${user?.email ? 'text-neutral-900' : 'text-neutral-400'}`}>
+                {user?.email || 'Add email via Edit Profile'}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Preferences */}
+        <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden mb-3" style={SHADOWS.card}>
+          <View className="px-3.5 py-2.5 flex-row items-center justify-between">
+            <View className="flex-1 pr-3">
+              <Text className="text-[13px] font-bold text-neutral-900">WhatsApp Rent &amp; Receipt Alerts</Text>
+              <Text className="text-[11px] text-neutral-500">Receive rent reminders &amp; confirmations on WhatsApp</Text>
+            </View>
+            <Switch
+              value={whatsappOptIn}
+              onValueChange={toggleWhatsappOptIn}
+              trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[600] }}
+            />
+          </View>
+        </View>
+
+        {/* Activity & Stays */}
+        <Text className="text-xs font-black uppercase tracking-wider text-neutral-500 mb-2 px-1">
+          My Activity &amp; Stays
+        </Text>
+        <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden mb-3" style={SHADOWS.card}>
+          {[
+            { label: 'My Stays & Visits', icon: <CalendarClock size={15} color={COLORS.primary[600]} />, route: '/(tenant)/bookings', bg: 'bg-primary-50' },
+            { label: 'Rent & Receipts', icon: <IndianRupee size={15} color="#16a34a" />, route: '/(tenant)/(tabs)/rent', bg: 'bg-green-50' },
+            { label: 'Complaints & Issues', icon: <MessageSquareWarning size={15} color="#ea580c" />, route: '/(tenant)/(tabs)/complaints', bg: 'bg-orange-50' },
+            { label: 'Saved PGs', icon: <Heart size={15} color="#ef4444" />, route: '/(tenant)/(tabs)/saved', bg: 'bg-red-50' },
+            { label: 'Notifications', icon: <Bell size={15} color={COLORS.primary[700]} />, route: '/(tenant)/notifications', bg: 'bg-primary-50' },
+            { label: 'Refer & Earn / Partner', icon: <Gift size={15} color="#059669" />, route: '/(tenant)/refer', bg: 'bg-emerald-50' },
+          ].map((item, idx, arr) => (
+            <TouchableOpacity
+              key={item.route}
+              onPress={() => router.push(item.route as any)}
+              className={`px-3.5 py-2.5 flex-row items-center justify-between ${idx < arr.length - 1 ? 'border-b border-neutral-100' : ''}`}
+            >
+              <View className="flex-row items-center">
+                <View className={`w-8 h-8 rounded-lg items-center justify-center mr-2.5 ${item.bg}`}>
+                  {item.icon}
+                </View>
+                <Text className="text-[13px] font-bold text-neutral-900">{item.label}</Text>
+              </View>
+              <ChevronRight size={16} color={COLORS.neutral[400]} />
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Security, Support & Legal */}
+        <Text className="text-xs font-black uppercase tracking-wider text-neutral-500 mb-2 px-1">
+          Security, Support &amp; About
+        </Text>
+        <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden mb-3" style={SHADOWS.card}>
+          <TouchableOpacity
+            onPress={() => router.push('/(auth)/change-password')}
+            className="px-3.5 py-2.5 flex-row items-center justify-between border-b border-neutral-100"
+          >
+            <View className="flex-row items-center">
+              <View className="w-8 h-8 rounded-lg bg-blue-50 items-center justify-center mr-2.5">
+                <Lock size={15} color="#2563eb" />
+              </View>
+              <Text className="text-[13px] font-bold text-neutral-900">Change Password</Text>
+            </View>
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => Linking.openURL('mailto:support@pgsathi.in')}
+            className="px-3.5 py-2.5 flex-row items-center justify-between border-b border-neutral-100"
+          >
+            <View className="flex-row items-center">
+              <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+                <Mail size={15} color={COLORS.primary[600]} />
+              </View>
+              <Text className="text-[13px] font-bold text-neutral-900">Email Support</Text>
+            </View>
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => Linking.openURL(`${WEB_URL}/privacy`)}
+            className="px-3.5 py-2.5 flex-row items-center justify-between border-b border-neutral-100"
+          >
+            <View className="flex-row items-center">
+              <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+                <ShieldCheck size={15} color={COLORS.primary[600]} />
+              </View>
+              <Text className="text-[13px] font-bold text-neutral-900">Privacy Policy</Text>
+            </View>
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => Linking.openURL(`${WEB_URL}/terms`)}
+            className="px-3.5 py-2.5 flex-row items-center justify-between border-b border-neutral-100"
+          >
+            <View className="flex-row items-center">
+              <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+                <FileText size={15} color={COLORS.primary[600]} />
+              </View>
+              <Text className="text-[13px] font-bold text-neutral-900">Terms of Service</Text>
+            </View>
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
+          </TouchableOpacity>
+          <View className="px-3.5 py-2.5 flex-row items-center">
+            <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+              <Info size={15} color={COLORS.primary[600]} />
+            </View>
+            <View>
+              <Text className="text-[13px] font-bold text-neutral-900">App Version</Text>
+              <Text className="text-[11px] text-neutral-500">PG Sathi Mobile 2.0.0</Text>
+            </View>
+          </View>
+        </View>
+
+        <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden mb-8" style={SHADOWS.card}>
+          <TouchableOpacity
+            onPress={handleDeleteAccount}
+            className="px-3.5 py-2.5 border-b border-neutral-100 flex-row items-center justify-between"
+          >
+            <View className="flex-row items-center">
+              <View className="w-8 h-8 rounded-lg bg-red-50 items-center justify-center mr-2.5">
+                <Trash2 size={15} color={COLORS.error} />
+              </View>
+              <Text className="text-[13px] font-bold text-red-600">Delete Account</Text>
+            </View>
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={handleLogout}
+            className="px-3.5 py-2.5 flex-row items-center justify-between"
+          >
+            <View className="flex-row items-center">
+              <View className="w-8 h-8 rounded-lg bg-red-50 items-center justify-center mr-2.5">
+                <LogOut size={15} color={COLORS.error} />
+              </View>
+              <Text className="text-[13px] font-bold text-red-600">Sign Out</Text>
+            </View>
+            <ChevronRight size={16} color={COLORS.error} />
+          </TouchableOpacity>
         </View>
       </ScrollView>
 
       <Modal visible={editModal} animationType="slide" transparent>
         <View className="flex-1 bg-black/50 justify-end">
-          <View className="bg-white rounded-t-3xl p-6">
+          <View className="bg-white rounded-t-3xl p-6 pb-8">
             <View className="flex-row justify-between items-center mb-4">
               <Text className="text-lg font-black text-neutral-900">Edit Profile</Text>
-              <TouchableOpacity onPress={() => setEditModal(false)}><X size={22} color="#171717" /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setEditModal(false)} className="w-8 h-8 bg-neutral-100 rounded-full items-center justify-center">
+                <X size={18} color="#171717" />
+              </TouchableOpacity>
             </View>
-            <Text className="text-xs font-bold text-neutral-600 mb-1">Full Name</Text>
-            <TextInput value={name} onChangeText={setName} className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3" />
+            <Text className="text-xs font-bold text-neutral-600 mb-1">Full Name *</Text>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 h-11 mb-3 text-neutral-900 font-semibold"
+            />
             <Text className="text-xs font-bold text-neutral-600 mb-1">Email</Text>
-            <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3" />
-            <Text className="text-xs font-bold text-neutral-600 mb-1">WhatsApp Number</Text>
-            <TextInput value={whatsappNumber} onChangeText={setWhatsappNumber} maxLength={10} keyboardType="numeric" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-5" />
-            <TouchableOpacity onPress={handleSaveProfile} disabled={saving} className="bg-violet-600 py-3.5 rounded-xl items-center">
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              placeholder="Optional email address"
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 h-11 mb-3 text-neutral-900"
+            />
+            <Text className="text-xs font-bold text-neutral-600 mb-1">WhatsApp Number (10 digits)</Text>
+            <TextInput
+              value={whatsappNumber}
+              onChangeText={(v) => setWhatsappNumber(v.replace(/\D/g, '').slice(0, 10))}
+              maxLength={10}
+              keyboardType="numeric"
+              placeholder="10-digit WhatsApp number"
+              className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 h-11 mb-5 text-neutral-900 font-semibold"
+            />
+            <TouchableOpacity onPress={handleSaveProfile} disabled={saving} className="bg-primary-600 py-3.5 rounded-xl items-center">
               <Text className="text-white font-bold">{saving ? 'Saving...' : 'Save Changes'}</Text>
             </TouchableOpacity>
           </View>

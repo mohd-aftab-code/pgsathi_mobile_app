@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -53,9 +53,15 @@ export default function OwnerProfile() {
   const [email, setEmail] = useState(user?.email || '');
   const [whatsappNumber, setWhatsappNumber] = useState(user?.whatsappNumber || user?.phone || '');
   const [saving, setSaving] = useState(false);
-  const [messEnabled, setMessEnabled] = useState(Boolean((user as any)?.messMenuEnabled));
-  const [expensesEnabled, setExpensesEnabled] = useState(Boolean((user as any)?.expensesEnabled ?? true));
-  const [whatsappOptIn, setWhatsappOptIn] = useState(Boolean((user as any)?.whatsappOptIn ?? true));
+  const [messEnabled, setMessEnabled] = useState(Boolean(user?.messMenuEnabled));
+  const [expensesEnabled, setExpensesEnabled] = useState(Boolean(user?.expensesEnabled ?? true));
+  const [whatsappOptIn, setWhatsappOptIn] = useState(Boolean(user?.whatsappOptIn ?? true));
+
+  useEffect(() => {
+    setMessEnabled(Boolean(user?.messMenuEnabled));
+    setExpensesEnabled(Boolean(user?.expensesEnabled ?? true));
+    setWhatsappOptIn(Boolean(user?.whatsappOptIn ?? true));
+  }, [user?.messMenuEnabled, user?.expensesEnabled, user?.whatsappOptIn]);
 
   const togglePref = async (key: 'messMenuEnabled' | 'expensesEnabled', nextVal: boolean) => {
     if (key === 'messMenuEnabled') setMessEnabled(nextVal);
@@ -108,12 +114,23 @@ export default function OwnerProfile() {
   };
 
   const handleSave = async () => {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanWa = whatsappNumber.replace(/\D/g, '').slice(-10);
+
+    if (cleanName.length < 2) {
+      return Alert.alert('Invalid Name', 'Please enter at least 2 characters for your name.');
+    }
+    if (whatsappNumber.trim().length > 0 && cleanWa.length !== 10) {
+      return Alert.alert('Invalid WhatsApp Number', 'Please enter a valid 10-digit WhatsApp number or leave blank.');
+    }
+
     setSaving(true);
     try {
       const res = await updateAccountProfile({
-        name: name.trim() || undefined,
-        email: email.trim() || undefined,
-        whatsappNumber: whatsappNumber.trim(),
+        name: cleanName,
+        email: cleanEmail || undefined,
+        whatsappNumber: cleanWa,
       });
       if (res.success && res.data) await updateUser(res.data);
       setEditModal(false);
@@ -128,13 +145,13 @@ export default function OwnerProfile() {
   const openEditModal = () => {
     setName(user?.name || '');
     setEmail(user?.email || '');
-    setWhatsappNumber(user?.whatsappNumber || user?.phone || '');
+    setWhatsappNumber(String(user?.whatsappNumber || user?.phone || '').replace(/\D/g, '').slice(-10));
     setEditModal(true);
   };
 
-  const memberSince = (user as any)?.createdAt
-    ? new Date((user as any).createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-    : 'Verified Partner';
+  const memberSince = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    : 'Verified Owner';
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
@@ -476,37 +493,37 @@ export default function OwnerProfile() {
           </TouchableOpacity>
         </View>
 
-        <Text className="text-sm font-black text-neutral-900 mb-2.5 px-1">Need help?</Text>
-        <View className="bg-white rounded-3xl border border-neutral-200/80 overflow-hidden mb-5" style={SHADOWS.card}>
+        <Text className="text-xs font-black uppercase tracking-wider text-neutral-500 mb-2 px-1">Need Help?</Text>
+        <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden mb-5" style={SHADOWS.card}>
           <TouchableOpacity
             onPress={() => Linking.openURL('mailto:support@pgsathi.in')}
-            className="p-4 flex-row items-center justify-between border-b border-neutral-100"
+            className="px-3.5 py-2.5 flex-row items-center justify-between border-b border-neutral-100"
           >
             <View className="flex-row items-center">
-              <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center mr-3">
-                <Mail size={18} color={COLORS.primary[600]} />
+              <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+                <Mail size={15} color={COLORS.primary[600]} />
               </View>
               <View>
-                <Text className="text-sm font-bold text-neutral-900">Email support</Text>
-                <Text className="text-xs text-neutral-500">support@pgsathi.in</Text>
+                <Text className="text-[13px] font-bold text-neutral-900">Email Support</Text>
+                <Text className="text-[11px] text-neutral-500">support@pgsathi.in</Text>
               </View>
             </View>
-            <ChevronRight size={17} color={COLORS.neutral[400]} />
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => Linking.openURL(`${WEB_URL}/contact`)}
-            className="p-4 flex-row items-center justify-between"
+            className="px-3.5 py-2.5 flex-row items-center justify-between"
           >
             <View className="flex-row items-center">
-              <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center mr-3">
-                <Phone size={18} color={COLORS.primary[600]} />
+              <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+                <Phone size={15} color={COLORS.primary[600]} />
               </View>
               <View>
-                <Text className="text-sm font-bold text-neutral-900">Help & Contact Center</Text>
-                <Text className="text-xs text-neutral-500">pgsathi.in/contact</Text>
+                <Text className="text-[13px] font-bold text-neutral-900">Help &amp; Contact Center</Text>
+                <Text className="text-[11px] text-neutral-500">pgsathi.in/contact</Text>
               </View>
             </View>
-            <ChevronRight size={17} color={COLORS.neutral[400]} />
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
           </TouchableOpacity>
         </View>
 

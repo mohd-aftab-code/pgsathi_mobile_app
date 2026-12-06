@@ -12,6 +12,10 @@ export interface User {
   avatar?: string | null;
   whatsappNumber?: string | null;
   whatsappOptIn?: boolean;
+  messMenuEnabled?: boolean;
+  expensesEnabled?: boolean;
+  isVerified?: boolean;
+  createdAt?: string;
   mustChangePassword?: boolean;
   isManager?: boolean;
   ownerId?: number;
