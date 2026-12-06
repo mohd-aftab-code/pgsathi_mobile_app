@@ -157,7 +157,10 @@ export default function Subscription() {
               </Text>
             </View>
             <TouchableOpacity
-              onPress={() => Linking.openURL(`${WEB_URL}/dashboard/owner/subscription`)}
+              onPress={() => {
+                const slug = activePlan?.slug ? `?plan=${encodeURIComponent(activePlan.slug)}` : '';
+                Linking.openURL(`${WEB_URL}/dashboard/owner/subscription/checkout${slug}`);
+              }}
               className="bg-primary-600 py-3.5 rounded-2xl items-center"
             >
               <Text className="text-white font-black text-sm">

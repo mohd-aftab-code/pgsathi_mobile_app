@@ -253,7 +253,7 @@ export default function TenantDashboard() {
                 </View>
               )}
               <TouchableOpacity
-                onPress={() => router.push('/(tenant)/rent')}
+                onPress={() => router.push('/(tenant)/(tabs)/rent')}
                 className="bg-white px-3.5 py-1.5 rounded-lg"
               >
                 <Text className="text-primary-700 text-xs font-bold">View Bills</Text>
@@ -266,7 +266,7 @@ export default function TenantDashboard() {
           <Text className="text-lg font-black text-neutral-900 mb-3">Quick Actions</Text>
           <View className="flex-row gap-3">
             <TouchableOpacity
-              onPress={() => router.push('/(tenant)/rent')}
+              onPress={() => router.push('/(tenant)/(tabs)/rent')}
               className="flex-1 bg-white p-4 rounded-2xl items-center border border-neutral-200/80"
               style={SHADOWS.card}
             >
@@ -483,7 +483,7 @@ export default function TenantDashboard() {
               <ArrowRight size={14} color="#fff" />
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => router.push('/(tenant)/saved')}
+              onPress={() => router.push('/(tenant)/(tabs)/saved')}
               activeOpacity={0.85}
               className="flex-1 bg-white py-3 rounded-2xl flex-row items-center justify-center gap-1.5 border border-primary-200"
               style={SHADOWS.card}

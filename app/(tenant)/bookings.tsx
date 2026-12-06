@@ -100,7 +100,7 @@ export default function TenantBookings() {
 
                 <TouchableOpacity
                   className="bg-neutral-900 py-3 rounded-xl items-center"
-                  onPress={() => router.push('/(tenant)/rent')}
+                  onPress={() => router.push('/(tenant)/(tabs)/rent')}
                 >
                   <Text className="text-white font-bold text-sm">View Receipts & Bills</Text>
                 </TouchableOpacity>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Alert, RefreshControl, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -10,12 +10,14 @@ import {
   fetchManagerLeads,
   updateComplaintStatus,
 } from '../../../src/services/ownerService';
+import { buildWhatsAppUrl, extractErrorMessage } from '../../../src/services/api';
 import { ScreenHeader, EmptyState } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
 
 export default function ManagerTasks() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const { data: complaints, isLoading: l1, isRefetching: r1f, refetch: r1 } = useQuery({
     queryKey: ['manager-complaints'],
@@ -51,7 +53,7 @@ export default function ManagerTasks() {
       phone: t.phone,
       due: t.due,
       kind: 'RENT_DUE',
-      title: `Collect ₹${t.due} rent from ${t.name}`,
+      title: `Collect ₹${t.due.toLocaleString('en-IN')} rent from ${t.name}`,
       subtitle: `${t.listing?.title || 'PG'} • Pending for ${reminders?.month}`,
     })),
     ...(leads || [])
@@ -66,18 +68,23 @@ export default function ManagerTasks() {
       })),
   ];
 
-  const handleResolveComplaint = async (rawId: number) => {
+  const handleResolveComplaint = async (idKey: string, rawId: number) => {
+    setBusyId(idKey);
     try {
       await updateComplaintStatus(rawId, { status: 'RESOLVED' });
       queryClient.invalidateQueries({ queryKey: ['manager-complaints'] });
-      Alert.alert('Done', 'Complaint resolved.');
-    } catch {}
+      Alert.alert('Done', 'Complaint marked as resolved.');
+    } catch (err: any) {
+      Alert.alert('Error', extractErrorMessage(err, 'Failed to resolve complaint'));
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const handleWhatsAppRemind = (t: any) => {
-    const cleanPhone = String(t.phone || '').replace(/\D/g, '').slice(-10);
     const msg = `Hi ${t.name}, gentle reminder that your PG rent of ₹${t.due} for ${reminders?.month} is due. Kindly clear it at your earliest. - PGSathi`;
-    Linking.openURL(`https://wa.me/91${cleanPhone.slice(-10)}?text=${encodeURIComponent(msg)}`);
+    const waUrl = buildWhatsAppUrl(t.phone, msg);
+    if (waUrl) Linking.openURL(waUrl);
   };
 
   const refetchAll = () => {
@@ -90,7 +97,7 @@ export default function ManagerTasks() {
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
       <ScreenHeader
         title="Action Items"
-        subtitle={`Open complaints, pending rents & unread leads (${tasks.length})`}
+        subtitle={`${tasks.length} pending across assigned PGs`}
         showBack={false}
       />
 
@@ -103,7 +110,7 @@ export default function ManagerTasks() {
           data={tasks}
           keyExtractor={(item) => item.id}
           refreshControl={<RefreshControl refreshing={r1f || r2f || r3f} onRefresh={refetchAll} />}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+          contentContainerStyle={{ padding: 14, paddingBottom: 32 }}
           ListEmptyComponent={
             <EmptyState
               icon={<ClipboardList size={28} color={COLORS.primary[600]} />}
@@ -113,45 +120,48 @@ export default function ManagerTasks() {
           }
           renderItem={({ item }) => (
             <View
-              className="bg-white p-4 rounded-2xl mb-3 border border-neutral-200/80 flex-row items-center justify-between"
+              className="bg-white p-3.5 rounded-2xl mb-2.5 border border-neutral-200/80 flex-row items-center justify-between"
               style={SHADOWS.card}
             >
-              <View className="flex-row items-center flex-1 pr-3">
-                <View className="w-11 h-11 rounded-xl bg-violet-50 items-center justify-center mr-3">
+              <View className="flex-row items-center flex-1 pr-2.5">
+                <View className="w-9 h-9 rounded-xl bg-violet-50 items-center justify-center mr-2.5">
                   {item.kind === 'COMPLAINT' ? (
-                    <AlertTriangle size={20} color="#dc2626" />
+                    <AlertTriangle size={17} color="#dc2626" />
                   ) : item.kind === 'RENT_DUE' ? (
-                    <IndianRupee size={20} color="#16a34a" />
+                    <IndianRupee size={17} color="#16a34a" />
                   ) : (
-                    <Mail size={20} color="#db2777" />
+                    <Mail size={17} color="#db2777" />
                   )}
                 </View>
                 <View className="flex-1">
-                  <Text className="text-sm font-bold text-neutral-900 mb-0.5">{item.title}</Text>
-                  <Text className="text-xs text-neutral-500">{item.subtitle}</Text>
+                  <Text className="text-[13px] font-bold text-neutral-900" numberOfLines={1}>{item.title}</Text>
+                  <Text className="text-[11px] text-neutral-500 mt-0.5" numberOfLines={1}>{item.subtitle}</Text>
                 </View>
               </View>
               {item.kind === 'COMPLAINT' ? (
                 <TouchableOpacity
-                  onPress={() => handleResolveComplaint(item.rawId)}
-                  className="bg-violet-600 px-3 py-1.5 rounded-lg"
+                  disabled={busyId === item.id}
+                  onPress={() => handleResolveComplaint(item.id, item.rawId)}
+                  className="bg-primary-600 px-3 py-1.5 rounded-full"
                 >
-                  <Text className="text-white text-xs font-bold">Resolve</Text>
+                  <Text className="text-white text-[11px] font-bold">
+                    {busyId === item.id ? '...' : 'Resolve'}
+                  </Text>
                 </TouchableOpacity>
               ) : item.kind === 'RENT_DUE' ? (
                 <TouchableOpacity
                   onPress={() => handleWhatsAppRemind(item)}
-                  className="bg-green-50 border border-green-200 px-2.5 py-1.5 rounded-lg flex-row items-center gap-1"
+                  className="bg-green-50 border border-green-200 px-2.5 py-1.5 rounded-full flex-row items-center gap-1"
                 >
                   <MessageCircle size={12} color="#15803d" />
-                  <Text className="text-green-700 text-xs font-bold">Remind</Text>
+                  <Text className="text-green-700 text-[11px] font-bold">Remind</Text>
                 </TouchableOpacity>
               ) : item.listingId ? (
                 <TouchableOpacity
                   onPress={() => router.push(`/(manager)/manage/${item.listingId}/enquiries` as any)}
-                  className="bg-pink-50 border border-pink-200 px-2.5 py-1.5 rounded-lg flex-row items-center gap-1"
+                  className="bg-pink-50 border border-pink-200 px-2.5 py-1.5 rounded-full flex-row items-center gap-1"
                 >
-                  <Text className="text-pink-700 text-xs font-bold">Open</Text>
+                  <Text className="text-pink-700 text-[11px] font-bold">Open</Text>
                   <ChevronRight size={12} color="#be185d" />
                 </TouchableOpacity>
               ) : null}

@@ -13,9 +13,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { User, Phone, Plus, X } from 'lucide-react-native';
+import { User, Phone, Plus, X, MessageCircle } from 'lucide-react-native';
 import { fetchPartnerOwners, createPartnerOwner } from '../../src/services/partnerService';
-import { extractErrorMessage } from '../../src/services/api';
+import { buildWhatsAppUrl, extractErrorMessage } from '../../src/services/api';
 import { ScreenHeader, EmptyState } from '../../src/components';
 import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
@@ -110,24 +110,42 @@ export default function PartnerOwnersScreen() {
           }
           renderItem={({ item }) => (
             <View
-              className="bg-white rounded-2xl p-4 mb-3 border border-neutral-200/80 flex-row items-center"
+              className="bg-white rounded-2xl p-3.5 mb-2.5 border border-neutral-200/80 flex-row items-center"
               style={SHADOWS.card}
             >
-              <View className="w-12 h-12 bg-blue-50 rounded-full items-center justify-center mr-3.5 border border-blue-100">
-                <User size={20} color="#3b82f6" />
+              <View className="w-10 h-10 bg-blue-50 rounded-full items-center justify-center mr-3 border border-blue-100">
+                <User size={18} color="#3b82f6" />
               </View>
-              <View className="flex-1">
-                <Text className="font-bold text-neutral-900 text-base">{item.name}</Text>
-                <TouchableOpacity onPress={() => item.phone && Linking.openURL(`tel:${item.phone}`)} className="flex-row items-center mt-1">
-                  <Phone size={12} color="#2563eb" />
-                  <Text className="text-xs text-blue-600 font-medium ml-1">{item.phone || item.email}</Text>
-                </TouchableOpacity>
-                <Text className="text-[10px] text-neutral-400 mt-1">
+              <View className="flex-1 pr-2">
+                <Text className="font-bold text-neutral-900 text-sm" numberOfLines={1}>{item.name}</Text>
+                <View className="flex-row items-center gap-3 mt-1">
+                  {item.phone ? (
+                    <>
+                      <TouchableOpacity onPress={() => Linking.openURL(`tel:${item.phone}`)} className="flex-row items-center gap-1">
+                        <Phone size={11} color="#2563eb" />
+                        <Text className="text-[11px] text-blue-600 font-semibold">{item.phone}</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          const waUrl = buildWhatsAppUrl(item.phone, `Namaste ${item.name}, checking in from PGSathi Partner team!`);
+                          if (waUrl) Linking.openURL(waUrl);
+                        }}
+                        className="flex-row items-center gap-1"
+                      >
+                        <MessageCircle size={11} color="#15803d" />
+                        <Text className="text-[11px] text-green-700 font-semibold">WA</Text>
+                      </TouchableOpacity>
+                    </>
+                  ) : (
+                    <Text className="text-[11px] text-neutral-500">{item.email}</Text>
+                  )}
+                </View>
+                <Text className="text-[10px] text-neutral-400 mt-0.5">
                   Joined {new Date(item.createdAt).toLocaleDateString('en-IN')}
                 </Text>
               </View>
               <View className="items-end">
-                <View className={`px-2 py-1 rounded-md mb-1.5 ${item.plan ? 'bg-green-50' : 'bg-neutral-100'}`}>
+                <View className={`px-2 py-0.5 rounded-md mb-1 ${item.plan ? 'bg-green-50' : 'bg-neutral-100'}`}>
                   <Text className={`text-[10px] font-bold ${item.plan ? 'text-green-700' : 'text-neutral-600'}`}>
                     {item.plan ? item.plan.name : 'FREE'}
                   </Text>

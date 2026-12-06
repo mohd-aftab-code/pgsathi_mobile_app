@@ -145,6 +145,13 @@ export default function ManagePGDashboard() {
           color: 'bg-red-50',
         },
         {
+          title: 'Enquiries',
+          description: 'Prospective leads & visits',
+          icon: <MessageSquare size={20} color="#db2777" />,
+          route: isManager ? `/(manager)/manage/${id}/enquiries` : `/(owner)/(tabs)/leads`,
+          color: 'bg-pink-50',
+        },
+        {
           title: 'Notices',
           description: 'Broadcast announcements',
           icon: <Megaphone size={20} color={COLORS.primary[600]} />,

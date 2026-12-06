@@ -142,7 +142,7 @@ export default function TenantProfile() {
           <Text className="text-lg font-black text-neutral-900 mb-3 ml-1">My Activity</Text>
           <View className="bg-white rounded-2xl px-4 py-1 border border-neutral-200/80" style={SHADOWS.card}>
             {renderMenuItem(<CalendarClock size={20} color="#7c3aed" />, 'My Stays & Visits', '#7c3aed', () => router.push('/(tenant)/bookings'))}
-            {renderMenuItem(<Heart size={20} color="#ef4444" />, 'Saved PGs', '#ef4444', () => router.push('/(tenant)/saved'))}
+            {renderMenuItem(<Heart size={20} color="#ef4444" />, 'Saved PGs', '#ef4444', () => router.push('/(tenant)/(tabs)/saved'))}
             {renderMenuItem(<Gift size={20} color="#16a34a" />, 'Refer & Earn / Partner', '#16a34a', () => router.push('/(tenant)/refer'))}
           </View>
         </View>

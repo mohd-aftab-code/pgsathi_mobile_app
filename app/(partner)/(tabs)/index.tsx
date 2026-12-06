@@ -72,19 +72,19 @@ export default function PartnerDashboard() {
           colors={[...GRADIENTS.primary]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 46, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 }}
+          style={{ paddingHorizontal: 18, paddingTop: 18, paddingBottom: 34, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}
         >
           <View className="flex-row items-center justify-between">
             <View className="flex-1 pr-3">
-              <Text className="text-primary-100 text-xs font-bold uppercase tracking-widest mb-1">
+              <Text className="text-primary-100 text-[10px] font-bold uppercase tracking-widest mb-0.5">
                 {tier?.label || 'Partner'} Portal
               </Text>
-              <Text className="text-white text-2xl font-black tracking-tight" numberOfLines={1}>
+              <Text className="text-white text-xl font-black tracking-tight" numberOfLines={1}>
                 {partner?.name || user?.name || 'Partner'}
               </Text>
             </View>
             {partner?.partnerCode && (
-              <View className="bg-white/20 px-3 py-1.5 rounded-xl border border-white/25">
+              <View className="bg-white/20 px-2.5 py-1 rounded-xl border border-white/25">
                 <Text className="text-white font-black text-xs">{partner.partnerCode}</Text>
               </View>
             )}
@@ -166,21 +166,23 @@ export default function PartnerDashboard() {
               </TouchableOpacity>
             </View>
 
-            <View className="px-5 mt-6 mb-8">
-              <Text className="text-lg font-black text-neutral-900 mb-3">Partner Workspace</Text>
+            <View className="px-3.5 mt-4 mb-6">
+              <Text className="text-sm font-black text-neutral-900 mb-2.5">Partner Workspace</Text>
               <View className="flex-row flex-wrap justify-between">
                 {menuItems.map((item, index) => (
                   <TouchableOpacity
                     key={index}
-                    className="w-[48%] bg-white rounded-2xl p-4 mb-3.5 border border-neutral-200/80"
+                    className="w-[48.8%] bg-white rounded-2xl p-3 mb-2 border border-neutral-200/80 flex-row items-center"
                     style={SHADOWS.card}
                     onPress={() => router.push(item.route as any)}
                   >
-                    <View className={`w-11 h-11 rounded-2xl ${item.color} items-center justify-center mb-3`}>
+                    <View className={`w-9 h-9 rounded-xl ${item.color} items-center justify-center mr-2.5`}>
                       {item.icon}
                     </View>
-                    <Text className="font-bold text-neutral-900 mb-0.5 text-sm">{item.title}</Text>
-                    <Text className="text-xs text-neutral-500">{item.description}</Text>
+                    <View className="flex-1">
+                      <Text className="font-bold text-neutral-900 text-xs" numberOfLines={1}>{item.title}</Text>
+                      <Text className="text-[10px] text-neutral-500 mt-0.5" numberOfLines={1}>{item.description}</Text>
+                    </View>
                   </TouchableOpacity>
                 ))}
               </View>
