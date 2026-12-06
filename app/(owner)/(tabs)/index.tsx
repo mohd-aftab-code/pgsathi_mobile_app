@@ -186,12 +186,12 @@ export default function OwnerDashboard() {
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
-      {/* Top Bar preserving PG Sathi Logo + Owner PG Switcher + Compact Utilities */}
-      <View className="bg-white border-b border-neutral-100 px-4 pt-2.5 pb-2.5">
+      {/* Single-Row Sleek Top Navbar */}
+      <View className="bg-white border-b border-neutral-100 px-3.5 py-2.5">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center flex-1 pr-2">
             <View className="mr-2">
-              <BrandLogo variant="icon" width={30} height={30} />
+              <BrandLogo variant="icon" width={28} height={28} />
             </View>
             <View className="flex-1">
               <PropertySwitcher variant="headerTitle" />
@@ -199,6 +199,14 @@ export default function OwnerDashboard() {
           </View>
 
           <View className="flex-row items-center gap-1.5">
+            <TouchableOpacity
+              onPress={() => handleNavigate('/(owner)/add-pg')}
+              className="px-2.5 h-8 rounded-full bg-primary-50 border border-primary-200 flex-row items-center gap-1"
+            >
+              <Plus size={12} color={COLORS.primary[700]} />
+              <Text className="text-[11px] font-extrabold text-primary-700">Add PG</Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               onPress={() => handleNavigate('/(owner)/notifications')}
               className="w-8 h-8 rounded-full bg-neutral-100 items-center justify-center relative"
@@ -219,47 +227,6 @@ export default function OwnerDashboard() {
             </TouchableOpacity>
           </View>
         </View>
-
-        {/* Compact Horizontal Property Switcher Chips */}
-        {listings.length > 0 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-2">
-            {listings.length > 1 && (
-              <TouchableOpacity
-                onPress={() => setSelectedListingId(undefined)}
-                className={`px-2.5 py-1 rounded-full mr-1.5 border ${
-                  !selectedListingId ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
-                }`}
-              >
-                <Text className={`text-[11px] font-bold ${!selectedListingId ? 'text-white' : 'text-neutral-600'}`}>
-                  All ({listings.length})
-                </Text>
-              </TouchableOpacity>
-            )}
-            {listings.map((l: any) => (
-              <TouchableOpacity
-                key={l.id}
-                onPress={() => setSelectedListingId(l.id)}
-                className={`px-2.5 py-1 rounded-full mr-1.5 border ${
-                  selectedListingId === l.id ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
-                }`}
-              >
-                <Text
-                  className={`text-[11px] font-bold ${selectedListingId === l.id ? 'text-white' : 'text-neutral-600'}`}
-                  numberOfLines={1}
-                >
-                  {l.title}
-                </Text>
-              </TouchableOpacity>
-            ))}
-            <TouchableOpacity
-              onPress={() => handleNavigate('/(owner)/add-pg')}
-              className="px-2.5 py-1 rounded-full border border-dashed border-primary-300 bg-primary-50/60 flex-row items-center gap-0.5"
-            >
-              <Plus size={11} color={COLORS.primary[700]} />
-              <Text className="text-[11px] font-bold text-primary-700">Add PG</Text>
-            </TouchableOpacity>
-          </ScrollView>
-        )}
       </View>
 
       <ScrollView

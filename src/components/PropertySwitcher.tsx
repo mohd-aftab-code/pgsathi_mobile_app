@@ -137,60 +137,65 @@ export function PropertySwitcher({
           <ChevronDown size={12} color={COLORS.primary[700]} />
         </TouchableOpacity>
       ) : (
-        <View className="bg-white border-b border-neutral-100 px-3.5 py-2 flex-row items-center">
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => setOpen(true)}
-            className="flex-row items-center bg-primary-50 border border-primary-200 rounded-full px-2.5 py-1 mr-2"
-          >
-            {activeListing ? (
-              <Building2 size={12} color={COLORS.primary[700]} />
-            ) : (
-              <Layers size={12} color={COLORS.primary[700]} />
-            )}
-            <Text className="text-[11px] font-extrabold text-primary-800 ml-1 max-w-[120px]" numberOfLines={1}>
-              {displayLabel}
-            </Text>
-            <ChevronDown size={12} color={COLORS.primary[700]} style={{ marginLeft: 3 }} />
-          </TouchableOpacity>
-
+        <View className="bg-white border-b border-neutral-100 px-3.5 py-2 flex-row items-center justify-between gap-2">
           {showChips && listings.length > 1 ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-1">
-              {allowAll && (
-                <TouchableOpacity
-                  onPress={() => handleChoose(null)}
-                  className={`px-2.5 py-1 rounded-full mr-1.5 border ${
-                    activeId === undefined ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
-                  }`}
-                >
-                  <Text className={`text-[11px] font-bold ${activeId === undefined ? 'text-white' : 'text-neutral-600'}`}>
-                    All
-                  </Text>
-                </TouchableOpacity>
-              )}
-              {listings.map((l: any) => {
-                const isSel = activeId === l.id;
-                return (
+            <>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-1">
+                {allowAll && (
                   <TouchableOpacity
-                    key={l.id}
-                    onPress={() => handleChoose(l)}
+                    onPress={() => handleChoose(null)}
                     className={`px-2.5 py-1 rounded-full mr-1.5 border ${
-                      isSel ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                      activeId === undefined ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
                     }`}
                   >
-                    <Text className={`text-[11px] font-bold ${isSel ? 'text-white' : 'text-neutral-600'}`} numberOfLines={1}>
-                      {l.title}
+                    <Text className={`text-[11px] font-bold ${activeId === undefined ? 'text-white' : 'text-neutral-600'}`}>
+                      All ({listings.length})
                     </Text>
                   </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          ) : (
-            <View className="flex-1 items-end">
-              <TouchableOpacity onPress={() => setOpen(true)}>
-                <Text className="text-[11px] font-bold text-primary-600">Switch</Text>
+                )}
+                {listings.map((l: any) => {
+                  const isSel = activeId === l.id;
+                  return (
+                    <TouchableOpacity
+                      key={l.id}
+                      onPress={() => handleChoose(l)}
+                      className={`px-2.5 py-1 rounded-full mr-1.5 border ${
+                        isSel ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                      }`}
+                    >
+                      <Text className={`text-[11px] font-bold ${isSel ? 'text-white' : 'text-neutral-600'}`} numberOfLines={1}>
+                        {l.title}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => setOpen(true)}
+                className="w-7 h-7 rounded-full bg-primary-50 border border-primary-200 items-center justify-center shrink-0"
+              >
+                <ChevronDown size={13} color={COLORS.primary[700]} />
               </TouchableOpacity>
-            </View>
+            </>
+          ) : (
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => setOpen(true)}
+              className="flex-1 flex-row items-center justify-between bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-1.5"
+            >
+              <View className="flex-row items-center gap-1.5 flex-1 pr-2">
+                {activeListing ? (
+                  <Building2 size={13} color={COLORS.primary[700]} />
+                ) : (
+                  <Layers size={13} color={COLORS.primary[700]} />
+                )}
+                <Text className="text-[11px] font-bold text-neutral-900" numberOfLines={1}>
+                  {displayLabel}
+                </Text>
+              </View>
+              <ChevronDown size={13} color={COLORS.neutral[500]} />
+            </TouchableOpacity>
           )}
         </View>
       )}
