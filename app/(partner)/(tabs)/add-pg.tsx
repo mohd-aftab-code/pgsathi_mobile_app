@@ -14,7 +14,9 @@ import { Building2, User, CheckCircle2 } from 'lucide-react-native';
 import { createPartnerPg } from '../../../src/services/partnerService';
 import { lookupPincode } from '../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../src/services/api';
-import { ScreenHeader } from '../../../src/components';
+import { ScreenHeader, SearchablePickerField } from '../../../src/components';
+import { STATE_NAMES, districtsOf } from '../../../src/data/indiaLocations';
+import { LISTING_ROOM_TYPES } from '../../../src/data/listingConstants';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
 
 export default function PartnerAddPGScreen() {
@@ -32,6 +34,7 @@ export default function PartnerAddPGScreen() {
   const [address, setAddress] = useState('');
   const [landmark, setLandmark] = useState('');
   const [genderAllowed, setGenderAllowed] = useState<'BOYS' | 'GIRLS' | 'COED'>('BOYS');
+  const [roomTypes, setRoomTypes] = useState<string[]>(['SINGLE_ROOM', 'DOUBLE_SHARING']);
   const [rent, setRent] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -41,12 +44,19 @@ export default function PartnerAddPGScreen() {
     if (clean.length === 6) {
       try {
         const res = await lookupPincode(clean);
-        if (res.success && res.data) {
-          setCityName(res.data.city || res.data.district || '');
-          setStateName(res.data.state || '');
+        if (res?.success) {
+          if (res.cityName) setCityName(res.cityName);
+          if (res.stateName) setStateName(res.stateName);
         }
       } catch {}
     }
+  };
+
+  const toggleRoomType = (id: string) => {
+    setRoomTypes((prev) => {
+      if (prev.includes(id)) return prev.length > 1 ? prev.filter((x) => x !== id) : prev;
+      return [...prev, id];
+    });
   };
 
   const handleSubmit = async () => {
@@ -71,7 +81,7 @@ export default function PartnerAddPGScreen() {
         landmark: landmark.trim() || undefined,
         genderAllowed,
         rent: parseInt(rent, 10) || 0,
-        roomTypes: ['SINGLE_ROOM', 'DOUBLE_SHARING'],
+        roomTypes,
       });
       queryClient.invalidateQueries({ queryKey: ['partner-pgs'] });
       queryClient.invalidateQueries({ queryKey: ['partner-owners'] });
@@ -193,13 +203,46 @@ export default function PartnerAddPGScreen() {
             </View>
           </View>
 
-          <Text className="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1">City</Text>
-          <TextInput
-            value={cityName}
-            onChangeText={setCityName}
-            placeholder="City (auto-fills from PIN)"
-            className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3 font-medium"
-          />
+          <View className="flex-row gap-3 mb-3">
+            <View className="flex-1">
+              <Text className="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1">City</Text>
+              <TextInput
+                value={cityName}
+                onChangeText={setCityName}
+                placeholder="City (auto-fills from PIN)"
+                className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 font-medium"
+              />
+            </View>
+            <View className="flex-1">
+              <SearchablePickerField
+                label="State"
+                value={stateName}
+                options={STATE_NAMES}
+                placeholder="State"
+                onSelect={(v) => setStateName(v)}
+              />
+            </View>
+          </View>
+
+          <Text className="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1.5">Room Types Offered</Text>
+          <View className="flex-row flex-wrap gap-1.5 mb-3">
+            {LISTING_ROOM_TYPES.map((rt) => {
+              const active = roomTypes.includes(rt.id);
+              return (
+                <TouchableOpacity
+                  key={rt.id}
+                  onPress={() => toggleRoomType(rt.id)}
+                  className={`px-3 py-1.5 rounded-full border ${
+                    active ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                  }`}
+                >
+                  <Text className={`text-[11px] font-bold ${active ? 'text-white' : 'text-neutral-700'}`}>
+                    {rt.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
           <Text className="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1">Full Address</Text>
           <TextInput

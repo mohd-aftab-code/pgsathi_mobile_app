@@ -56,7 +56,25 @@ export const updateListing = async (id: string | number, payload: any) => {
 };
 
 export const lookupPincode = async (pincode: string) => {
-  const response = await api.get(`/geo/pincode?pincode=${pincode}`);
+  const clean = pincode.replace(/\D/g, '').slice(0, 6);
+  const response = await api.get(`/geo/pincode?pin=${clean}`);
+  const d = response.data || {};
+  return {
+    ...d,
+    cityName: d.cityName || d.city || '',
+    stateName: d.stateName || d.state || '',
+    areas: Array.isArray(d.areas) ? d.areas : [],
+  };
+};
+
+export const geocodeListingAddress = async (payload: {
+  address?: string;
+  area?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+}) => {
+  const response = await api.post('/geo/geocode', payload);
   return response.data;
 };
 
@@ -144,8 +162,24 @@ export const deleteManageRoom = async (roomId: number | string) => {
   return response.data;
 };
 
+export const updateManageRoom = async (
+  roomId: number | string,
+  payload: {
+    name?: string;
+    type?: string;
+    floor?: string | null;
+    price?: number;
+    action?: 'ADD_BED' | 'DELETE_BED';
+    bedName?: string;
+    bedId?: number;
+  }
+) => {
+  const response = await api.patch(`/manage/rooms/${roomId}`, payload);
+  return response.data;
+};
+
 export const toggleBedOccupied = async (bedId: number, isOccupied: boolean) => {
-  const response = await api.patch('/beds', { bedId, isOccupied });
+  const response = await api.patch('/inventory/beds', { bedId, isOccupied });
   return response.data;
 };
 
