@@ -39,7 +39,7 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { updateAccountProfile } from '../../../src/services/listingService';
-import { fetchOwnerListings, updateAccountPreferences } from '../../../src/services/ownerService';
+import { fetchOwnerListings, fetchOwnerSubscription, updateAccountPreferences } from '../../../src/services/ownerService';
 import { extractErrorMessage, WEB_URL } from '../../../src/services/api';
 import { BrandLogo, PropertySwitcher } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
@@ -91,6 +91,18 @@ export default function OwnerProfile() {
     queryKey: ['owner-listings'],
     queryFn: fetchOwnerListings,
   });
+
+  const { data: subData } = useQuery({
+    queryKey: ['owner-subscription'],
+    queryFn: fetchOwnerSubscription,
+  });
+
+  const activeSub = subData?.currentSubscription;
+  const planBadgeText = subData?.isOnTrial
+    ? `Trial · ${subData?.trialDaysLeft ?? 0}d left`
+    : activeSub?.plan?.name
+    ? activeSub.plan.name
+    : 'Free Tier';
 
   const { selectedListingId } = useOwnerStore();
   const activeListing = (listings || []).find((l: any) => l.id === selectedListingId) || listings?.[0];
@@ -187,13 +199,23 @@ export default function OwnerProfile() {
               <Text className="text-[11px] text-neutral-600 font-semibold mt-0.5">
                 {user?.phone ? `+91 ${String(user.phone).slice(-10)}` : 'Phone verified'}
               </Text>
-              <View className="flex-row items-center gap-1.5 mt-1.5">
+              <View className="flex-row items-center gap-1.5 mt-1.5 flex-wrap">
                 <View className="bg-primary-50 border border-primary-200 px-2 py-0.5 rounded-full">
                   <Text className="text-[9px] font-black text-primary-700 uppercase">PG OWNER</Text>
                 </View>
                 <View className="bg-green-50 border border-green-200 px-2 py-0.5 rounded-full">
                   <Text className="text-[9px] font-black text-green-700 uppercase">VERIFIED</Text>
                 </View>
+                <TouchableOpacity
+                  onPress={() => router.push('/(owner)/subscription')}
+                  className={`px-2 py-0.5 rounded-full border ${
+                    subData?.isOnTrial ? 'bg-orange-50 border-orange-200' : 'bg-amber-50 border-amber-200'
+                  }`}
+                >
+                  <Text className={`text-[9px] font-black uppercase ${subData?.isOnTrial ? 'text-orange-700' : 'text-amber-800'}`}>
+                    {planBadgeText}
+                  </Text>
+                </TouchableOpacity>
               </View>
             </View>
           </View>
@@ -398,26 +420,33 @@ export default function OwnerProfile() {
         <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden mb-3.5" style={SHADOWS.card}>
           {[
             { label: 'Performance Analytics', icon: <TrendingUp size={15} color={COLORS.primary[600]} />, route: '/(owner)/analytics', bg: 'bg-primary-50' },
-            { label: 'Subscription & Plans', icon: <Zap size={15} color={COLORS.warning} />, route: '/(owner)/subscription', bg: 'bg-amber-50' },
+            { label: 'Subscription & Plans', icon: <Zap size={15} color={COLORS.warning} />, route: '/(owner)/subscription', bg: 'bg-amber-50', badge: planBadgeText },
             { label: 'Police & KYC Verification', icon: <ShieldCheck size={15} color="#2563eb" />, route: '/(owner)/verification', bg: 'bg-blue-50' },
             { label: 'Tenant Reviews', icon: <Star size={15} color={COLORS.success} />, route: '/(owner)/reviews', bg: 'bg-green-50' },
             { label: 'Complaints & Issues', icon: <AlertCircle size={15} color={COLORS.accent} />, route: '/(owner)/complaints', bg: 'bg-orange-50' },
             { label: 'Notifications', icon: <Bell size={15} color={COLORS.primary[700]} />, route: '/(owner)/notifications', bg: 'bg-primary-50' },
             { label: 'Refer & Earn', icon: <Gift size={15} color={COLORS.secondary} />, route: '/(owner)/refer', bg: 'bg-orange-50' },
             { label: 'Change Password', icon: <Lock size={15} color={COLORS.neutral[700]} />, route: '/(auth)/change-password', bg: 'bg-neutral-100' },
-          ].map((item, idx, arr) => (
+          ].map((item: any, idx, arr) => (
             <TouchableOpacity
               key={item.route}
               className={`px-3.5 py-2.5 flex-row items-center justify-between ${idx < arr.length - 1 ? 'border-b border-neutral-100' : ''}`}
               onPress={() => router.push(item.route as any)}
             >
-              <View className="flex-row items-center">
+              <View className="flex-row items-center flex-1 pr-2">
                 <View className={`w-8 h-8 rounded-lg items-center justify-center mr-2.5 ${item.bg}`}>
                   {item.icon}
                 </View>
                 <Text className="text-[13px] font-bold text-neutral-900">{item.label}</Text>
               </View>
-              <ChevronRight size={16} color={COLORS.neutral[400]} />
+              <View className="flex-row items-center gap-1.5">
+                {item.badge ? (
+                  <View className="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full">
+                    <Text className="text-[10px] font-extrabold text-orange-700">{item.badge}</Text>
+                  </View>
+                ) : null}
+                <ChevronRight size={16} color={COLORS.neutral[400]} />
+              </View>
             </TouchableOpacity>
           ))}
         </View>

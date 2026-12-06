@@ -45,6 +45,28 @@ export const fetchOwnerSubscription = async () => {
   return response.data.data;
 };
 
+export const createSubscriptionOrder = async (payload: {
+  planId: string;
+  billingCycle: 'MONTHLY' | 'QUARTERLY' | 'HALF_YEARLY' | 'YEARLY';
+}) => {
+  const response = await api.post('/payment/cashfree/create-order', payload);
+  return response.data;
+};
+
+export const verifySubscriptionOrder = async (payload: {
+  orderId: string;
+  planId?: string;
+  billingCycle?: string;
+}) => {
+  const response = await api.post('/payment/cashfree/verify', payload);
+  return response.data;
+};
+
+export const activateFreePlan = async (payload: { planId: string; billingCycle?: string }) => {
+  const response = await api.post('/subscription', payload);
+  return response.data;
+};
+
 export const createListing = async (payload: any) => {
   const response = await api.post('/listings', payload);
   return response.data;

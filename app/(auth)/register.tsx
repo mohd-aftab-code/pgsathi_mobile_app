@@ -83,7 +83,7 @@ export default function RegisterScreen() {
               <Text className="text-2xl font-black text-neutral-900 tracking-tight mb-1">Create Account</Text>
               <Text className="text-sm text-neutral-500">
                 {role === 'OWNER'
-                  ? 'List & manage your PG with a 14-day free trial.'
+                  ? 'List & manage your PG with a 15-day free trial.'
                   : role === 'PARTNER'
                   ? 'Earn recurring commission by onboarding PG owners.'
                   : 'Join PGSathi to find your perfect stay.'}

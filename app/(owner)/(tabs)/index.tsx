@@ -40,10 +40,11 @@ import {
   BellRing,
   Check,
   MapPin,
+  Clock,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { fetchOwnerAnalytics } from '../../../src/services/ownerService';
+import { fetchOwnerAnalytics, fetchOwnerSubscription } from '../../../src/services/ownerService';
 import { fetchNotifications } from '../../../src/services/listingService';
 import { WEB_URL, buildWhatsAppUrl } from '../../../src/services/api';
 import { BrandLogo, PropertySwitcher, Skeleton, StatusBadge } from '../../../src/components';
@@ -67,6 +68,16 @@ export default function OwnerDashboard() {
     queryFn: () => fetchOwnerAnalytics(selectedListingId),
     enabled: isAuthenticated,
   });
+
+  const { data: subData, refetch: refetchSub } = useQuery({
+    queryKey: ['owner-subscription'],
+    queryFn: fetchOwnerSubscription,
+    enabled: isAuthenticated,
+  });
+
+  const activeSub = subData?.currentSubscription;
+  const isOnTrial = Boolean(subData?.isOnTrial || activeSub?.status === 'TRIAL');
+  const trialDaysLeft = subData?.trialDaysLeft ?? subData?.trial?.daysLeft ?? 0;
 
   const { data: notifData } = useQuery({
     queryKey: ['notifications-badge'],
@@ -233,8 +244,56 @@ export default function OwnerDashboard() {
         className="flex-1 px-3.5 pt-3"
         contentContainerStyle={{ paddingBottom: 112 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); refetchSub(); }} />}
       >
+        {/* Free Trial / Subscription Status Strip */}
+        {subData && (isOnTrial || !activeSub || (activeSub?.plan?.price ?? 0) === 0) ? (
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={() => handleNavigate('/(owner)/subscription')}
+            className={`rounded-2xl p-3 mb-2.5 border flex-row items-center justify-between ${
+              isOnTrial ? 'bg-orange-50 border-orange-200' : 'bg-amber-50 border-amber-200'
+            }`}
+            style={SHADOWS.card}
+          >
+            <View className="flex-row items-center flex-1 pr-2">
+              <View className={`w-8 h-8 rounded-xl items-center justify-center mr-2.5 ${isOnTrial ? 'bg-orange-100' : 'bg-amber-100'}`}>
+                <Clock size={15} color="#c2410c" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-black text-orange-950">
+                  {isOnTrial
+                    ? `15-Day Free Trial • ${trialDaysLeft} ${trialDaysLeft === 1 ? 'Day' : 'Days'} Left`
+                    : 'No Active Paid Plan'}
+                </Text>
+                <Text className="text-[10.5px] text-orange-800 mt-0.5" numberOfLines={1}>
+                  {isOnTrial
+                    ? 'Full PG Manager unlocked at ₹0 • Upgrade anytime'
+                    : 'View plans to unlock multiple PGs & full CRM'}
+                </Text>
+              </View>
+            </View>
+            <View className="bg-orange-600 px-2.5 py-1.5 rounded-full flex-row items-center gap-0.5">
+              <Text className="text-[10.5px] font-extrabold text-white">Plans</Text>
+              <ChevronRight size={12} color="#fff" />
+            </View>
+          </TouchableOpacity>
+        ) : activeSub?.plan?.name ? (
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={() => handleNavigate('/(owner)/subscription')}
+            className="bg-emerald-50 border border-emerald-200 rounded-2xl px-3 py-2 mb-2.5 flex-row items-center justify-between"
+          >
+            <View className="flex-row items-center gap-2 flex-1 pr-2">
+              <ShieldCheck size={14} color="#15803d" />
+              <Text className="text-[11px] font-bold text-emerald-900" numberOfLines={1}>
+                {activeSub.plan.name} Plan Active · {activeSub.billingCycle}
+              </Text>
+            </View>
+            <Text className="text-[11px] font-extrabold text-emerald-700">Manage →</Text>
+          </TouchableOpacity>
+        ) : null}
+
         {/* Profile Completion Nudge */}
         {isProfileIncomplete && (
           <View className="bg-white rounded-2xl p-3 mb-2.5 border border-neutral-200/80 flex-row items-center" style={SHADOWS.card}>
