@@ -141,7 +141,7 @@ export default function OwnerProfile() {
       {/* Compact Top Bar with PG Sathi Logo & Edit Trigger */}
       <View className="px-4 pt-2.5 pb-2.5 bg-white border-b border-neutral-100 flex-row items-center justify-between">
         <View className="flex-row items-center gap-2">
-          <BrandLogo variant="icon" width={28} height={28} />
+          <BrandLogo variant="icon" width={34} height={34} />
           <Text className="text-[17px] font-black text-neutral-900">My Profile</Text>
         </View>
         <TouchableOpacity onPress={openEditModal} className="w-8 h-8 bg-neutral-100 rounded-full items-center justify-center">
