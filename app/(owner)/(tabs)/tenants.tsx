@@ -182,29 +182,29 @@ export default function TenantsScreen() {
       <TouchableOpacity
         activeOpacity={0.92}
         onPress={() => router.push(`/(owner)/tenant/${item.id}` as any)}
-        className="bg-white rounded-3xl border border-neutral-200/80 p-4 mb-4"
+        className="bg-white rounded-2xl border border-neutral-200/80 p-3.5 mb-2.5"
         style={SHADOWS.card}
       >
         {/* Top Row: Avatar + Name/Phone + Status Pill */}
-        <View className="flex-row items-center justify-between mb-3.5">
-          <View className="flex-row items-center gap-3 flex-1 pr-2">
-            <View className="w-12 h-12 rounded-full bg-primary-50 border border-primary-200 items-center justify-center">
-              <Text className="font-black text-primary-700 text-lg">
+        <View className="flex-row items-center justify-between mb-2.5">
+          <View className="flex-row items-center gap-2.5 flex-1 pr-2">
+            <View className="w-10 h-10 rounded-full bg-primary-50 border border-primary-200 items-center justify-center">
+              <Text className="font-black text-primary-700 text-sm">
                 {(item.name || 'R').charAt(0).toUpperCase()}
               </Text>
             </View>
             <View className="flex-1">
-              <Text className="font-black text-neutral-900 text-base" numberOfLines={1}>
+              <Text className="font-black text-neutral-900 text-[15px]" numberOfLines={1}>
                 {item.name}
               </Text>
-              <Text className="text-xs text-neutral-500 font-medium mt-0.5" numberOfLines={1}>
+              <Text className="text-[11px] text-neutral-500 font-medium" numberOfLines={1}>
                 +91 {String(item.phone || '').slice(-10)} {item.listing?.title ? `• ${item.listing.title}` : ''}
               </Text>
             </View>
           </View>
 
           <View
-            className={`px-3 py-1 rounded-full border ${
+            className={`px-2.5 py-0.5 rounded-full border ${
               isVacated
                 ? 'bg-neutral-100 border-neutral-200'
                 : paid
@@ -213,83 +213,83 @@ export default function TenantsScreen() {
             }`}
           >
             <Text
-              className={`text-[11px] font-bold ${
+              className={`text-[10px] font-bold ${
                 isVacated ? 'text-neutral-600' : paid ? 'text-green-700' : 'text-orange-700'
               }`}
             >
-              ● {isVacated ? 'Vacated' : paid ? 'Active · Paid' : 'Rent Due'}
+              ● {isVacated ? 'Vacated' : paid ? 'Active' : 'Due'}
             </Text>
           </View>
         </View>
 
-        {/* 2x2 Info Grid matching Reference Residents Card */}
-        <View className="flex-row gap-2.5 mb-2.5">
-          <View className="flex-1 bg-neutral-50 rounded-2xl p-3 flex-row items-center gap-2.5 border border-neutral-100">
-            <DoorOpen size={16} color={COLORS.neutral[500]} />
+        {/* Compact 2x2 Info Grid matching Reference Residents Card */}
+        <View className="flex-row gap-2 mb-2">
+          <View className="flex-1 bg-neutral-50 rounded-xl px-2.5 py-2 flex-row items-center gap-2 border border-neutral-100">
+            <DoorOpen size={14} color={COLORS.neutral[500]} />
             <View className="flex-1">
               <Text className="text-[10px] font-semibold text-neutral-400">Room</Text>
-              <Text className="text-xs font-extrabold text-neutral-900 mt-0.5" numberOfLines={1}>
+              <Text className="text-xs font-extrabold text-neutral-900" numberOfLines={1}>
                 {roomLabel}
               </Text>
             </View>
           </View>
-          <View className="flex-1 bg-neutral-50 rounded-2xl p-3 flex-row items-center gap-2.5 border border-neutral-100">
-            <BedDouble size={16} color={COLORS.neutral[500]} />
+          <View className="flex-1 bg-neutral-50 rounded-xl px-2.5 py-2 flex-row items-center gap-2 border border-neutral-100">
+            <BedDouble size={14} color={COLORS.neutral[500]} />
             <View className="flex-1">
               <Text className="text-[10px] font-semibold text-neutral-400">Bed</Text>
-              <Text className="text-xs font-extrabold text-neutral-900 mt-0.5" numberOfLines={1}>
+              <Text className="text-xs font-extrabold text-neutral-900" numberOfLines={1}>
                 {bedLabel}
               </Text>
             </View>
           </View>
         </View>
 
-        <View className="flex-row gap-2.5 mb-3.5">
-          <View className="flex-1 bg-neutral-50 rounded-2xl p-3 flex-row items-center gap-2.5 border border-neutral-100">
-            <IndianRupee size={16} color={COLORS.primary[600]} />
+        <View className="flex-row gap-2 mb-2.5">
+          <View className="flex-1 bg-neutral-50 rounded-xl px-2.5 py-2 flex-row items-center gap-2 border border-neutral-100">
+            <IndianRupee size={14} color={COLORS.primary[600]} />
             <View className="flex-1">
               <Text className="text-[10px] font-semibold text-neutral-400">Monthly Rent</Text>
-              <Text className="text-xs font-extrabold text-neutral-900 mt-0.5">
+              <Text className="text-xs font-extrabold text-neutral-900">
                 ₹{(item.monthlyRent || 0).toLocaleString('en-IN')}/mo
               </Text>
             </View>
           </View>
-          <View className="flex-1 bg-neutral-50 rounded-2xl p-3 flex-row items-center gap-2.5 border border-neutral-100">
-            <Calendar size={16} color={COLORS.neutral[500]} />
+          <View className="flex-1 bg-neutral-50 rounded-xl px-2.5 py-2 flex-row items-center gap-2 border border-neutral-100">
+            <Calendar size={14} color={COLORS.neutral[500]} />
             <View className="flex-1">
               <Text className="text-[10px] font-semibold text-neutral-400">Move-in Date</Text>
-              <Text className="text-xs font-extrabold text-neutral-900 mt-0.5" numberOfLines={1}>
+              <Text className="text-xs font-extrabold text-neutral-900" numberOfLines={1}>
                 {joinedStr}
               </Text>
             </View>
           </View>
         </View>
 
-        {/* Bottom Action Pill Row matching Reference Screenshot 24 */}
+        {/* Compact Bottom Action Pills */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View className="flex-row items-center gap-2">
+          <View className="flex-row items-center gap-1.5">
             <TouchableOpacity
               onPress={() => router.push(`/(owner)/tenant/${item.id}` as any)}
-              className="bg-primary-50 border border-primary-100 px-3.5 py-2 rounded-full flex-row items-center gap-1.5"
+              className="bg-primary-50 border border-primary-100 px-3 py-1.5 rounded-full flex-row items-center gap-1"
             >
-              <Edit3 size={13} color={COLORS.primary[700]} />
-              <Text className="text-xs font-bold text-primary-700">Details & KYC</Text>
+              <Edit3 size={12} color={COLORS.primary[700]} />
+              <Text className="text-[11px] font-bold text-primary-700">Edit</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={() => handleCall(item.phone)}
-              className="bg-green-50 border border-green-100 px-3.5 py-2 rounded-full flex-row items-center gap-1.5"
+              className="bg-green-50 border border-green-100 px-3 py-1.5 rounded-full flex-row items-center gap-1"
             >
-              <Phone size={13} color="#15803d" />
-              <Text className="text-xs font-bold text-green-700">Call</Text>
+              <Phone size={12} color="#15803d" />
+              <Text className="text-[11px] font-bold text-green-700">Call</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={() => handleWhatsApp(item.phone, item.name)}
-              className="bg-green-50 border border-green-100 px-3.5 py-2 rounded-full flex-row items-center gap-1.5"
+              className="bg-green-50 border border-green-100 px-3 py-1.5 rounded-full flex-row items-center gap-1"
             >
-              <MessageCircle size={13} color="#15803d" />
-              <Text className="text-xs font-bold text-green-700">WhatsApp</Text>
+              <MessageCircle size={12} color="#15803d" />
+              <Text className="text-[11px] font-bold text-green-700">WhatsApp</Text>
             </TouchableOpacity>
 
             {!isVacated && (
@@ -341,25 +341,25 @@ export default function TenantsScreen() {
 
       <PropertySwitcher variant="bar" />
 
-      {/* Rounded Search Input */}
-      <View className="bg-white px-4 pt-3 pb-2 border-b border-neutral-100">
-        <View className="flex-row items-center bg-neutral-100 rounded-2xl px-3.5 h-11 mb-2.5">
-          <Search size={16} color={COLORS.neutral[400]} />
+      {/* Compact Search Input */}
+      <View className="bg-white px-3.5 pt-2 pb-1.5 border-b border-neutral-100">
+        <View className="flex-row items-center bg-neutral-100 rounded-xl px-3 h-9 mb-2">
+          <Search size={15} color={COLORS.neutral[400]} />
           <TextInput
             value={search}
             onChangeText={setSearch}
             placeholder="Search by name, phone or bed..."
             placeholderTextColor={COLORS.neutral[400]}
-            className="flex-1 ml-2.5 text-sm text-neutral-900"
+            className="flex-1 ml-2 text-xs text-neutral-900"
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
-              <X size={16} color={COLORS.neutral[400]} />
+              <X size={15} color={COLORS.neutral[400]} />
             </TouchableOpacity>
           ) : null}
         </View>
 
-        {/* Underline Filter Tabs matching Screenshot 24-29 */}
+        {/* Underline Filter Tabs */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {TABS.map((t) => {
             const active = activeTab === t.key;
@@ -367,7 +367,7 @@ export default function TenantsScreen() {
               <TouchableOpacity
                 key={t.key}
                 onPress={() => setActiveTab(t.key)}
-                className={`mr-5 pb-2.5 border-b-2 ${active ? 'border-primary-600' : 'border-transparent'}`}
+                className={`mr-4 pb-2 border-b-2 ${active ? 'border-primary-600' : 'border-transparent'}`}
               >
                 <Text className={`text-xs font-bold ${active ? 'text-primary-700' : 'text-neutral-500'}`}>
                   {t.label}

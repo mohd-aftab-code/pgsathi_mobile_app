@@ -110,19 +110,19 @@ export default function ComplaintsScreen() {
 
     return (
       <View
-        className={`bg-white rounded-3xl border p-4 mb-3.5 ${
+        className={`bg-white rounded-2xl border p-3.5 mb-2.5 ${
           isOpen && isUrgent ? 'border-red-300' : 'border-neutral-200/80'
         }`}
         style={SHADOWS.card}
       >
-        <View className="flex-row items-start justify-between mb-3">
-          <View className="flex-1 pr-3">
-            <Text className="font-black text-neutral-900 text-base" numberOfLines={1}>
+        <View className="flex-row items-start justify-between mb-2">
+          <View className="flex-1 pr-2">
+            <Text className="font-black text-neutral-900 text-sm" numberOfLines={1}>
               {item.title}
             </Text>
-            <View className="flex-row items-center gap-1 mt-1">
-              <Building2 size={12} color={COLORS.primary[600]} />
-              <Text className="text-xs text-neutral-500" numberOfLines={1}>
+            <View className="flex-row items-center gap-1 mt-0.5">
+              <Building2 size={11} color={COLORS.primary[600]} />
+              <Text className="text-[11px] text-neutral-500" numberOfLines={1}>
                 {item.listing?.title || 'PG Property'}
               </Text>
             </View>
@@ -131,14 +131,14 @@ export default function ComplaintsScreen() {
         </View>
 
         {item.description ? (
-          <View className="bg-neutral-50 p-3 rounded-2xl border border-neutral-100 mb-3.5">
-            <Text className="text-xs text-neutral-600 italic" numberOfLines={3}>
+          <View className="bg-neutral-50 p-2.5 rounded-xl border border-neutral-100 mb-2.5">
+            <Text className="text-[11px] text-neutral-600 italic" numberOfLines={2}>
               "{item.description}"
             </Text>
           </View>
         ) : null}
 
-        <View className="flex-row items-center justify-between pt-3 border-t border-neutral-100">
+        <View className="flex-row items-center justify-between pt-2.5 border-t border-neutral-100">
           <View>
             <Text className="text-xs font-bold text-neutral-900">{item.tenant?.name || 'Tenant'}</Text>
             <Text className="text-[10px] text-neutral-500 mt-0.5">

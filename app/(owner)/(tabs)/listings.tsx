@@ -45,7 +45,7 @@ export default function OwnerListings() {
 
     return (
       <TouchableOpacity
-        className={`bg-white rounded-3xl mb-4 overflow-hidden border ${
+        className={`bg-white rounded-2xl mb-3 overflow-hidden border ${
           isSelected ? 'border-primary-600' : 'border-neutral-200/80'
         }`}
         style={SHADOWS.card}
@@ -55,94 +55,94 @@ export default function OwnerListings() {
         }}
         activeOpacity={0.9}
       >
-        {/* Property Visual Banner matching Screenshot 2-3 */}
-        <View className="h-44 bg-neutral-100 relative">
+        {/* Compact Property Visual Banner */}
+        <View className="h-32 bg-neutral-100 relative">
           <Image source={{ uri: imageUrl }} className="w-full h-full" resizeMode="cover" />
-          <View className="absolute top-3 left-3 flex-row items-center gap-1.5">
+          <View className="absolute top-2.5 left-2.5 flex-row items-center gap-1.5">
             {isSelected && (
-              <View className="bg-primary-600 px-2.5 py-1 rounded-full flex-row items-center gap-1">
-                <Check size={11} color="#fff" />
+              <View className="bg-primary-600 px-2 py-0.5 rounded-full flex-row items-center gap-1">
+                <Check size={10} color="#fff" />
                 <Text className="text-[10px] font-black text-white uppercase">Active</Text>
               </View>
             )}
           </View>
-          <View className="absolute top-3 right-3">
+          <View className="absolute top-2.5 right-2.5">
             <StatusBadge label={item.status || 'PENDING'} />
           </View>
-          <View className="absolute bottom-3 left-3 bg-white/95 px-3 py-1 rounded-full flex-row items-center gap-1.5">
-            <BedDouble size={13} color={COLORS.primary[700]} />
-            <Text className="text-xs font-black text-neutral-900">
+          <View className="absolute bottom-2.5 left-2.5 bg-white/95 px-2.5 py-0.5 rounded-full flex-row items-center gap-1">
+            <BedDouble size={12} color={COLORS.primary[700]} />
+            <Text className="text-[11px] font-black text-neutral-900">
               ₹{(item.priceMin || 0).toLocaleString('en-IN')}+ /mo
             </Text>
           </View>
         </View>
 
-        <View className="p-4">
-          <Text className="font-black text-neutral-900 text-lg" numberOfLines={1}>
+        <View className="p-3.5">
+          <Text className="font-black text-neutral-900 text-base" numberOfLines={1}>
             {item.title}
           </Text>
-          <View className="flex-row items-center gap-1 mt-1 mb-3">
-            <MapPin size={13} color={COLORS.neutral[500]} />
-            <Text className="text-xs text-neutral-500 flex-1" numberOfLines={1}>
+          <View className="flex-row items-center gap-1 mt-0.5 mb-2">
+            <MapPin size={12} color={COLORS.neutral[500]} />
+            <Text className="text-[11px] text-neutral-500 flex-1" numberOfLines={1}>
               {location || item.address}
             </Text>
           </View>
 
-          <View className="flex-row flex-wrap gap-2 mb-3.5">
-            <View className="bg-primary-50 px-2.5 py-1 rounded-full border border-primary-100">
-              <Text className="text-[11px] font-bold text-primary-700">
+          <View className="flex-row flex-wrap gap-1.5 mb-2.5">
+            <View className="bg-primary-50 px-2 py-0.5 rounded-full border border-primary-100">
+              <Text className="text-[10px] font-bold text-primary-700">
                 {item.genderAllowed === 'BOYS' ? 'Boys PG' : item.genderAllowed === 'GIRLS' ? 'Girls PG' : 'Co-ed PG'}
               </Text>
             </View>
             {(item.roomTypes || []).slice(0, 2).map((rt: string) => (
-              <View key={rt} className="bg-neutral-100 px-2.5 py-1 rounded-full">
-                <Text className="text-[11px] font-semibold text-neutral-700 capitalize">
+              <View key={rt} className="bg-neutral-100 px-2 py-0.5 rounded-full">
+                <Text className="text-[10px] font-semibold text-neutral-700 capitalize">
                   {rt.replace('_', ' ').toLowerCase()}
                 </Text>
               </View>
             ))}
           </View>
 
-          <View className="flex-row items-center justify-between pt-3 border-t border-neutral-100">
-            <View className="flex-row items-center gap-4">
+          <View className="flex-row items-center justify-between pt-2.5 border-t border-neutral-100">
+            <View className="flex-row items-center gap-3">
               <View className="flex-row items-center gap-1">
-                <MessageSquare size={15} color={COLORS.success} />
-                <Text className="font-black text-xs text-neutral-800">{item._count?.leads || 0} leads</Text>
+                <MessageSquare size={13} color={COLORS.success} />
+                <Text className="font-black text-[11px] text-neutral-800">{item._count?.leads || 0}</Text>
               </View>
               <View className="flex-row items-center gap-1">
-                <Eye size={15} color={COLORS.primary[600]} />
-                <Text className="font-black text-xs text-neutral-800">{item.totalViews || 0} views</Text>
+                <Eye size={13} color={COLORS.primary[600]} />
+                <Text className="font-black text-[11px] text-neutral-800">{item.totalViews || 0}</Text>
               </View>
             </View>
 
             <View className="flex-row items-center gap-1.5">
               <TouchableOpacity
-                className={`px-2.5 py-2 rounded-xl flex-row items-center gap-1 border ${
+                className={`px-2.5 py-1.5 rounded-xl flex-row items-center gap-1 border ${
                   isSelected ? 'bg-primary-50 border-primary-300' : 'bg-neutral-50 border-neutral-200'
                 }`}
                 onPress={() => setSelectedListingId(isSelected ? undefined : item.id)}
               >
-                <Check size={12} color={isSelected ? COLORS.primary[700] : COLORS.neutral[600]} />
-                <Text className={`font-bold text-xs ${isSelected ? 'text-primary-700' : 'text-neutral-700'}`}>
-                  {isSelected ? 'Selected' : 'Set Active'}
+                <Check size={11} color={isSelected ? COLORS.primary[700] : COLORS.neutral[600]} />
+                <Text className={`font-bold text-[11px] ${isSelected ? 'text-primary-700' : 'text-neutral-700'}`}>
+                  {isSelected ? 'Active' : 'Switch'}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className="bg-neutral-100 border border-neutral-200 px-2.5 py-2 rounded-xl flex-row items-center gap-1"
+                className="bg-neutral-100 border border-neutral-200 px-2.5 py-1.5 rounded-xl flex-row items-center gap-1"
                 onPress={() => router.push(`/(owner)/edit-pg?listingId=${item.id}`)}
               >
-                <Edit3 size={13} color={COLORS.neutral[700]} />
-                <Text className="text-neutral-800 font-bold text-xs">Edit</Text>
+                <Edit3 size={11} color={COLORS.neutral[700]} />
+                <Text className="text-neutral-800 font-bold text-[11px]">Edit</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className="bg-primary-600 px-3 py-2 rounded-xl flex-row items-center gap-1"
+                className="bg-primary-600 px-3 py-1.5 rounded-xl flex-row items-center gap-1"
                 onPress={() => {
                   setSelectedListingId(item.id);
                   router.push(`/(owner)/manage/${item.id}`);
                 }}
               >
-                <Settings size={13} color="#fff" />
-                <Text className="text-white font-bold text-xs">Manage</Text>
+                <Settings size={11} color="#fff" />
+                <Text className="text-white font-bold text-[11px]">Manage</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -169,15 +169,15 @@ export default function OwnerListings() {
         }
       />
 
-      <View className="bg-white px-4 py-2.5 border-b border-neutral-100">
-        <View className="flex-row items-center bg-neutral-100 rounded-2xl px-3.5 h-11">
-          <Search size={16} color={COLORS.neutral[400]} />
+      <View className="bg-white px-3.5 py-2 border-b border-neutral-100">
+        <View className="flex-row items-center bg-neutral-100 rounded-xl px-3 h-9">
+          <Search size={15} color={COLORS.neutral[400]} />
           <TextInput
             value={search}
             onChangeText={setSearch}
             placeholder="Search your PGs or areas..."
             placeholderTextColor={COLORS.neutral[400]}
-            className="flex-1 ml-2 text-sm text-neutral-900"
+            className="flex-1 ml-2 text-xs text-neutral-900"
           />
         </View>
       </View>

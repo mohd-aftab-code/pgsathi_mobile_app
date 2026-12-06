@@ -184,78 +184,63 @@ export default function OwnerDashboard() {
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
-      {/* Top Bar preserving PG Sathi Logo + Owner PG Switcher + Utilities */}
-      <View className="bg-white border-b border-neutral-200/80 px-5 pt-3 pb-3">
+      {/* Top Bar preserving PG Sathi Logo + Owner PG Switcher + Compact Utilities */}
+      <View className="bg-white border-b border-neutral-100 px-4 pt-2.5 pb-2.5">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center flex-1 pr-2">
-            <View className="mr-2.5">
-              <BrandLogo variant="icon" width={36} height={36} />
+            <View className="mr-2">
+              <BrandLogo variant="icon" width={30} height={30} />
             </View>
             <View className="flex-1">
-            <PropertySwitcher variant="headerTitle" />
-          </View>
-
+              <PropertySwitcher variant="headerTitle" />
+            </View>
           </View>
 
           <View className="flex-row items-center gap-1.5">
             <TouchableOpacity
-              onPress={() => handleNavigate('/(owner)/refer')}
-              className="w-9 h-9 rounded-full bg-primary-50 items-center justify-center border border-primary-100"
-            >
-              <Gift size={17} color={COLORS.primary[600]} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
               onPress={() => handleNavigate('/(owner)/notifications')}
-              className="w-9 h-9 rounded-full bg-neutral-100 items-center justify-center relative"
+              className="w-8 h-8 rounded-full bg-neutral-100 items-center justify-center relative"
             >
-              <Bell size={17} color={COLORS.neutral[700]} />
+              <Bell size={16} color={COLORS.neutral[700]} />
               {unreadNotifs > 0 && (
-                <View className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 rounded-full items-center justify-center">
-                  <Text className="text-[9px] text-white font-bold">{unreadNotifs}</Text>
+                <View className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-red-500 rounded-full items-center justify-center">
+                  <Text className="text-[8px] text-white font-bold">{unreadNotifs}</Text>
                 </View>
               )}
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => refetch()}
-              className="w-9 h-9 rounded-full bg-neutral-100 items-center justify-center"
-            >
-              <RefreshCw size={16} color={COLORS.neutral[700]} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
               onPress={() => setMenuOpen(true)}
-              className="w-9 h-9 rounded-full bg-neutral-100 items-center justify-center"
+              className="w-8 h-8 rounded-full bg-neutral-100 items-center justify-center"
             >
-              <MoreVertical size={17} color={COLORS.neutral[800]} />
+              <MoreVertical size={16} color={COLORS.neutral[800]} />
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Property Switcher Pills */}
+        {/* Compact Horizontal Property Switcher Chips */}
         {listings.length > 1 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-2">
             <TouchableOpacity
               onPress={() => setSelectedListingId(undefined)}
-              className={`px-3.5 py-1.5 rounded-full mr-2 border ${
+              className={`px-2.5 py-1 rounded-full mr-1.5 border ${
                 !selectedListingId ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
               }`}
             >
-              <Text className={`text-xs font-bold ${!selectedListingId ? 'text-white' : 'text-neutral-600'}`}>
-                All PGs ({listings.length})
+              <Text className={`text-[11px] font-bold ${!selectedListingId ? 'text-white' : 'text-neutral-600'}`}>
+                All ({listings.length})
               </Text>
             </TouchableOpacity>
             {listings.map((l: any) => (
               <TouchableOpacity
                 key={l.id}
                 onPress={() => setSelectedListingId(l.id)}
-                className={`px-3.5 py-1.5 rounded-full mr-2 border ${
+                className={`px-2.5 py-1 rounded-full mr-1.5 border ${
                   selectedListingId === l.id ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
                 }`}
               >
                 <Text
-                  className={`text-xs font-bold ${selectedListingId === l.id ? 'text-white' : 'text-neutral-600'}`}
+                  className={`text-[11px] font-bold ${selectedListingId === l.id ? 'text-white' : 'text-neutral-600'}`}
                   numberOfLines={1}
                 >
                   {l.title}
@@ -267,63 +252,63 @@ export default function OwnerDashboard() {
       </View>
 
       <ScrollView
-        className="flex-1 px-4 pt-4"
-        contentContainerStyle={{ paddingBottom: 100 }}
+        className="flex-1 px-3.5 pt-3"
+        contentContainerStyle={{ paddingBottom: 88 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
       >
         {/* Profile Completion Nudge */}
         {isProfileIncomplete && (
-          <View className="bg-white rounded-3xl p-4 mb-4 border border-neutral-200/80 flex-row items-center" style={SHADOWS.card}>
-            <View className="w-11 h-11 rounded-2xl bg-primary-50 items-center justify-center mr-3.5 border border-primary-100">
-              <ShieldCheck size={22} color={COLORS.primary[600]} />
+          <View className="bg-white rounded-2xl p-3 mb-2.5 border border-neutral-200/80 flex-row items-center" style={SHADOWS.card}>
+            <View className="w-9 h-9 rounded-xl bg-primary-50 items-center justify-center mr-3 border border-primary-100">
+              <ShieldCheck size={18} color={COLORS.primary[600]} />
             </View>
             <View className="flex-1 pr-2">
-              <Text className="text-sm font-black text-neutral-900">Complete your profile</Text>
-              <Text className="text-xs text-neutral-500 mt-0.5">Add your name & email so residents recognise your PG.</Text>
-              <View className="flex-row items-center justify-end gap-3 mt-2.5">
-                <TouchableOpacity onPress={() => setSkipProfileNudge(true)}>
-                  <Text className="text-xs font-bold text-neutral-500">Skip</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => handleNavigate('/(owner)/(tabs)/profile')}
-                  className="bg-primary-600 px-4 py-1.5 rounded-xl"
-                >
-                  <Text className="text-xs font-bold text-white">Complete</Text>
-                </TouchableOpacity>
-              </View>
+              <Text className="text-[13px] font-black text-neutral-900">Complete your profile</Text>
+              <Text className="text-[11px] text-neutral-500 mt-0.5" numberOfLines={1}>Add name &amp; email so residents recognise your PG.</Text>
+            </View>
+            <View className="flex-row items-center gap-2">
+              <TouchableOpacity onPress={() => setSkipProfileNudge(true)}>
+                <Text className="text-[11px] font-bold text-neutral-400">Skip</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => handleNavigate('/(owner)/(tabs)/profile')}
+                className="bg-primary-600 px-3 py-1.5 rounded-xl"
+              >
+                <Text className="text-[11px] font-bold text-white">Setup</Text>
+              </TouchableOpacity>
             </View>
           </View>
         )}
 
-        {/* Bed Overview Hero Card matching Reference Screenshot 30 */}
+        {/* Bed Overview Hero Card matching Reference Screenshot */}
         {isLoading ? (
-          <View className="bg-white rounded-3xl p-5 mb-4 border border-neutral-200/80" style={SHADOWS.card}>
-            <Skeleton width="50%" height={18} style={{ marginBottom: 12 }} />
-            <Skeleton width="100%" height={14} borderRadius={8} style={{ marginBottom: 16 }} />
-            <Skeleton width="100%" height={48} borderRadius={12} />
+          <View className="bg-white rounded-2xl p-3.5 mb-2.5 border border-neutral-200/80" style={SHADOWS.card}>
+            <Skeleton width="50%" height={16} style={{ marginBottom: 10 }} />
+            <Skeleton width="100%" height={10} borderRadius={8} style={{ marginBottom: 12 }} />
+            <Skeleton width="100%" height={40} borderRadius={10} />
           </View>
         ) : (
           <TouchableOpacity
             activeOpacity={0.92}
             onPress={() => handleNavigate(manageBaseId ? `/(owner)/manage/${manageBaseId}/rooms` : '/(owner)/add-pg')}
-            className="bg-white rounded-3xl p-5 mb-4 border border-neutral-200/80"
+            className="bg-white rounded-2xl p-3.5 mb-2.5 border border-neutral-200/80"
             style={SHADOWS.card}
           >
-            <View className="flex-row items-center justify-between mb-1.5">
+            <View className="flex-row items-center justify-between mb-1">
               <Text className="text-xs font-bold text-neutral-500">Bed Overview</Text>
-              <View className="bg-green-50 border border-green-200 px-2.5 py-0.5 rounded-full">
-                <Text className="text-[11px] font-bold text-green-700">{occupancyPct}% filled</Text>
+              <View className="bg-green-50 border border-green-200 px-2 py-0.5 rounded-full">
+                <Text className="text-[10px] font-bold text-green-700">{occupancyPct}% filled</Text>
               </View>
             </View>
 
-            <View className="flex-row items-baseline gap-2 mb-3.5">
-              <Text className="text-3xl font-black text-neutral-900">{totalBeds}</Text>
+            <View className="flex-row items-baseline gap-1.5 mb-2.5">
+              <Text className="text-2xl font-black text-neutral-900">{totalBeds}</Text>
               <Text className="text-xs font-semibold text-neutral-500">total beds</Text>
             </View>
 
             {/* Proportional Occupancy Track */}
-            <View className="h-2.5 bg-green-500 rounded-full overflow-hidden flex-row mb-4">
+            <View className="h-2 bg-green-500 rounded-full overflow-hidden flex-row mb-3">
               {occupiedWidth > 0 && (
                 <View className="h-full bg-primary-600" style={{ width: `${occupiedWidth}%` }} />
               )}
@@ -334,69 +319,69 @@ export default function OwnerDashboard() {
 
             <View className="flex-row items-center">
               <View className="flex-1 items-center">
-                <Text className="text-xl font-black text-primary-700">{occupiedBeds}</Text>
-                <View className="flex-row items-center gap-1 mt-0.5">
-                  <View className="w-2 h-2 rounded-sm bg-primary-600" />
-                  <Text className="text-[11px] font-semibold text-neutral-500">Occupied</Text>
+                <Text className="text-lg font-black text-primary-700">{occupiedBeds}</Text>
+                <View className="flex-row items-center gap-1">
+                  <View className="w-1.5 h-1.5 rounded-sm bg-primary-600" />
+                  <Text className="text-[10px] font-semibold text-neutral-500">Occupied</Text>
                 </View>
               </View>
 
-              <View className="w-px h-8 bg-neutral-200" />
+              <View className="w-px h-6 bg-neutral-200" />
 
               <View className="flex-1 items-center">
-                <Text className="text-xl font-black text-amber-600">{pendingRentCount}</Text>
-                <View className="flex-row items-center gap-1 mt-0.5">
-                  <View className="w-2 h-2 rounded-sm bg-amber-500" />
-                  <Text className="text-[11px] font-semibold text-neutral-500">Rent Due</Text>
+                <Text className="text-lg font-black text-amber-600">{pendingRentCount}</Text>
+                <View className="flex-row items-center gap-1">
+                  <View className="w-1.5 h-1.5 rounded-sm bg-amber-500" />
+                  <Text className="text-[10px] font-semibold text-neutral-500">Rent Due</Text>
                 </View>
               </View>
 
-              <View className="w-px h-8 bg-neutral-200" />
+              <View className="w-px h-6 bg-neutral-200" />
 
               <View className="flex-1 items-center">
-                <Text className="text-xl font-black text-green-600">{vacantBeds}</Text>
-                <View className="flex-row items-center gap-1 mt-0.5">
-                  <View className="w-2 h-2 rounded-sm bg-green-600" />
-                  <Text className="text-[11px] font-semibold text-neutral-500">Available</Text>
+                <Text className="text-lg font-black text-green-600">{vacantBeds}</Text>
+                <View className="flex-row items-center gap-1">
+                  <View className="w-1.5 h-1.5 rounded-sm bg-green-600" />
+                  <Text className="text-[10px] font-semibold text-neutral-500">Available</Text>
                 </View>
               </View>
             </View>
           </TouchableOpacity>
         )}
 
-        {/* Revenue Snapshot Strip matching Reference Financial Hero */}
+        {/* Compact Revenue Snapshot Strip */}
         {cc && (
           <TouchableOpacity
             activeOpacity={0.9}
             onPress={() => handleNavigate(manageBaseId ? `/(owner)/manage/${manageBaseId}/reports` : '/(owner)/analytics')}
-            className="mb-4 rounded-3xl overflow-hidden"
+            className="mb-2.5 rounded-2xl overflow-hidden"
             style={SHADOWS.elevated}
           >
             <LinearGradient
               colors={[...GRADIENTS.primary]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={{ padding: 18 }}
+              style={{ paddingHorizontal: 14, paddingVertical: 12 }}
             >
-              <View className="flex-row items-center justify-between mb-1">
-                <Text className="text-[10px] font-bold uppercase tracking-widest text-primary-100">
-                  {cc.forMonth || 'THIS MONTH'} · RENT COLLECTED ({cc.collectionPct ?? 0}%)
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[10px] font-bold uppercase tracking-wider text-primary-100">
+                  {cc.forMonth || 'THIS MONTH'} · COLLECTED ({cc.collectionPct ?? 0}%)
                 </Text>
-                <ChevronRight size={16} color="#fff" />
+                <ChevronRight size={14} color="#fff" />
               </View>
-              <Text className="text-3xl font-black text-white">
+              <Text className="text-2xl font-black text-white mt-0.5">
                 ₹{(cc.collectedRent || 0).toLocaleString('en-IN')}
               </Text>
-              <View className="flex-row items-center gap-4 mt-3 pt-3 border-t border-white/15">
+              <View className="flex-row items-center justify-between mt-2.5 pt-2 border-t border-white/15">
                 <View>
-                  <Text className="text-[10px] text-primary-100">Expected Rent</Text>
+                  <Text className="text-[10px] text-primary-100">Expected</Text>
                   <Text className="text-xs font-extrabold text-white">₹{(cc.expectedRent || 0).toLocaleString('en-IN')}</Text>
                 </View>
                 <View>
                   <Text className="text-[10px] text-primary-100">Expenses</Text>
                   <Text className="text-xs font-extrabold text-white">₹{(cc.monthExpense || 0).toLocaleString('en-IN')}</Text>
                 </View>
-                <View>
+                <View className="items-end">
                   <Text className="text-[10px] text-primary-100">Net Cashflow</Text>
                   <Text className="text-xs font-extrabold text-green-300">₹{(cc.netProfit || 0).toLocaleString('en-IN')}</Text>
                 </View>
@@ -405,79 +390,79 @@ export default function OwnerDashboard() {
           </TouchableOpacity>
         )}
 
-        {/* Fill Beds Faster Card */}
+        {/* Compact Fill Beds Faster Card */}
         {listings.length > 0 ? (
-          <View className="bg-white rounded-3xl p-5 mb-5 border border-neutral-200/80 flex-row items-center justify-between" style={SHADOWS.card}>
-            <View className="flex-1 pr-4">
-              <Text className="text-base font-black text-neutral-900">Fill beds faster</Text>
-              <Text className="text-xs text-neutral-500 mt-1 leading-4">
-                Share your PG Sathi page link with prospects to get direct bed bookings.
+          <View className="bg-white rounded-2xl p-3.5 mb-3 border border-neutral-200/80 flex-row items-center justify-between" style={SHADOWS.card}>
+            <View className="flex-1 pr-3">
+              <Text className="text-sm font-black text-neutral-900">Fill beds faster</Text>
+              <Text className="text-[11px] text-neutral-500 mt-0.5 leading-4" numberOfLines={2}>
+                Share QR or PG link so prospects book directly.
               </Text>
-              <View className="flex-row items-center gap-2.5 mt-3.5">
+              <View className="flex-row items-center gap-2 mt-2.5">
                 <TouchableOpacity
                   onPress={() => setQrModalOpen(true)}
-                  className="bg-primary-600 px-3.5 py-2 rounded-full flex-row items-center gap-1.5"
+                  className="bg-primary-600 px-3 py-1.5 rounded-full flex-row items-center gap-1"
                 >
-                  <QrCode size={13} color="#fff" />
-                  <Text className="text-white text-xs font-bold">Show QR</Text>
+                  <QrCode size={12} color="#fff" />
+                  <Text className="text-white text-[11px] font-bold">Show QR</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={handleSharePg}
-                  className="bg-primary-50 border border-primary-100 px-3 py-2 rounded-full flex-row items-center gap-1"
+                  className="bg-primary-50 border border-primary-100 px-3 py-1.5 rounded-full flex-row items-center gap-1"
                 >
-                  <Share2 size={12} color={COLORS.primary[700]} />
-                  <Text className="text-primary-700 text-xs font-bold">Share</Text>
+                  <Share2 size={11} color={COLORS.primary[700]} />
+                  <Text className="text-primary-700 text-[11px] font-bold">Share</Text>
                 </TouchableOpacity>
               </View>
             </View>
             <TouchableOpacity
               onPress={() => setQrModalOpen(true)}
-              className="w-16 h-16 rounded-2xl bg-primary-50 border border-primary-100 items-center justify-center"
+              className="w-14 h-14 rounded-xl bg-primary-50 border border-primary-100 items-center justify-center"
             >
-              <QrCode size={32} color={COLORS.primary[600]} />
+              <QrCode size={26} color={COLORS.primary[600]} />
             </TouchableOpacity>
           </View>
         ) : (
           <TouchableOpacity
             onPress={() => handleNavigate('/(owner)/add-pg')}
-            className="bg-white rounded-3xl p-5 mb-5 border border-primary-200 flex-row items-center justify-between"
+            className="bg-white rounded-2xl p-3.5 mb-3 border border-primary-200 flex-row items-center justify-between"
             style={SHADOWS.card}
           >
             <View className="flex-1 pr-3">
-              <Text className="text-base font-black text-neutral-900">List Your First PG</Text>
-              <Text className="text-xs text-neutral-500 mt-1">Set up rooms, beds, rent billing & start receiving leads.</Text>
+              <Text className="text-sm font-black text-neutral-900">List Your First PG</Text>
+              <Text className="text-[11px] text-neutral-500 mt-0.5">Set up rooms, beds, rent billing &amp; start receiving leads.</Text>
             </View>
-            <View className="bg-primary-600 px-4 py-2.5 rounded-xl flex-row items-center gap-1">
-              <Plus size={15} color="#fff" />
+            <View className="bg-primary-600 px-3.5 py-2 rounded-xl flex-row items-center gap-1">
+              <Plus size={14} color="#fff" />
               <Text className="text-white font-bold text-xs">Add PG</Text>
             </View>
           </TouchableOpacity>
         )}
 
-        {/* Quick Actions 2-Column Grid */}
-        <View className="flex-row justify-between items-center mb-3 px-1">
-          <Text className="text-base font-black text-neutral-900">Quick Actions</Text>
+        {/* Compact Quick Actions 2-Column Grid */}
+        <View className="flex-row justify-between items-center mb-2 px-1">
+          <Text className="text-sm font-black text-neutral-900">Quick Actions</Text>
           {manageBaseId && (
             <TouchableOpacity onPress={() => handleNavigate(`/(owner)/manage/${manageBaseId}`)}>
-              <Text className="text-xs font-bold text-primary-600">All 17 Tools →</Text>
+              <Text className="text-[11px] font-bold text-primary-600">All Tools →</Text>
             </TouchableOpacity>
           )}
         </View>
-        <View className="flex-row flex-wrap justify-between mb-3">
+        <View className="flex-row flex-wrap justify-between mb-2">
           {quickActionTiles.map((tile) => (
             <TouchableOpacity
               key={tile.title}
               activeOpacity={0.85}
               onPress={() => handleNavigate(tile.route)}
-              className="w-[48%] bg-white rounded-2xl p-3.5 mb-3 border border-neutral-200/80 flex-row items-center"
+              className="w-[48.8%] bg-white rounded-2xl p-2.5 mb-2 border border-neutral-200/80 flex-row items-center"
               style={SHADOWS.card}
             >
-              <View className={`w-10 h-10 rounded-xl ${tile.bg} items-center justify-center mr-3`}>
+              <View className={`w-9 h-9 rounded-xl ${tile.bg} items-center justify-center mr-2.5`}>
                 {tile.icon}
               </View>
               <View className="flex-1">
                 <Text className="text-xs font-black text-neutral-900" numberOfLines={1}>{tile.title}</Text>
-                <Text className="text-[11px] font-medium text-neutral-500 mt-0.5" numberOfLines={1}>{tile.subtitle}</Text>
+                <Text className="text-[10px] font-medium text-neutral-500" numberOfLines={1}>{tile.subtitle}</Text>
               </View>
             </TouchableOpacity>
           ))}
@@ -588,10 +573,10 @@ export default function OwnerDashboard() {
           handleNavigate(manageBaseId ? `/(owner)/manage/${manageBaseId}/add-tenant` : '/(owner)/add-pg')
         }
         style={SHADOWS.elevated}
-        className="absolute bottom-5 right-5 bg-emerald-600 px-5 py-3.5 rounded-2xl flex-row items-center gap-2"
+        className="absolute bottom-3.5 right-4 bg-emerald-600 px-4 py-2.5 rounded-2xl flex-row items-center gap-1.5"
       >
-        <UserPlus size={18} color="#fff" />
-        <Text className="text-white font-black text-sm">
+        <UserPlus size={16} color="#fff" />
+        <Text className="text-white font-black text-xs">
           {manageBaseId ? 'New Resident' : 'Add First PG'}
         </Text>
       </TouchableOpacity>
@@ -658,29 +643,48 @@ export default function OwnerDashboard() {
         >
           <View className="bg-white rounded-2xl w-52 border border-neutral-200 overflow-hidden" style={SHADOWS.elevated}>
             <TouchableOpacity
-              onPress={() => handleNavigate('/(owner)/add-pg')}
-              className="flex-row items-center px-4 py-3.5 border-b border-neutral-100 gap-3"
+              onPress={() => {
+                setMenuOpen(false);
+                refetch();
+              }}
+              className="flex-row items-center px-4 py-3 border-b border-neutral-100 gap-3"
             >
-              <Building2 size={17} color={COLORS.primary[700]} />
-              <Text className="text-sm font-bold text-neutral-900">Add Branch / PG</Text>
+              <RefreshCw size={16} color={COLORS.neutral[700]} />
+              <Text className="text-xs font-bold text-neutral-900">Refresh Data</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => handleNavigate('/(owner)/refer')}
+              className="flex-row items-center px-4 py-3 border-b border-neutral-100 gap-3"
+            >
+              <Gift size={16} color={COLORS.primary[600]} />
+              <Text className="text-xs font-bold text-neutral-900">Refer &amp; Earn</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => handleNavigate('/(owner)/add-pg')}
+              className="flex-row items-center px-4 py-3 border-b border-neutral-100 gap-3"
+            >
+              <Building2 size={16} color={COLORS.primary[700]} />
+              <Text className="text-xs font-bold text-neutral-900">Add Branch / PG</Text>
             </TouchableOpacity>
 
             {manageBaseId && (
               <TouchableOpacity
                 onPress={() => handleNavigate(`/(owner)/edit-pg?listingId=${manageBaseId}`)}
-                className="flex-row items-center px-4 py-3.5 border-b border-neutral-100 gap-3"
+                className="flex-row items-center px-4 py-3 border-b border-neutral-100 gap-3"
               >
-                <Settings size={17} color={COLORS.neutral[700]} />
-                <Text className="text-sm font-bold text-neutral-900">Edit PG Profile</Text>
+                <Settings size={16} color={COLORS.neutral[700]} />
+                <Text className="text-xs font-bold text-neutral-900">Edit PG Profile</Text>
               </TouchableOpacity>
             )}
 
             <TouchableOpacity
               onPress={handleLogout}
-              className="flex-row items-center px-4 py-3.5 gap-3"
+              className="flex-row items-center px-4 py-3 gap-3"
             >
-              <LogOut size={17} color={COLORS.error} />
-              <Text className="text-sm font-bold text-red-600">Sign Out</Text>
+              <LogOut size={16} color={COLORS.error} />
+              <Text className="text-xs font-bold text-red-600">Sign Out</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

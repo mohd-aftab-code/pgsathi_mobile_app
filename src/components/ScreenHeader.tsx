@@ -22,23 +22,23 @@ export function ScreenHeader({
   const router = useRouter();
 
   return (
-    <View className="px-5 pt-4 pb-3.5 flex-row items-center justify-between bg-white border-b border-neutral-200">
-      <View className="flex-row items-center flex-1 pr-3">
+    <View className="px-4 pt-2.5 pb-2.5 flex-row items-center justify-between bg-white border-b border-neutral-100">
+      <View className="flex-row items-center flex-1 pr-2">
         {showBack && (
           <TouchableOpacity
             onPress={onBack ?? (() => router.back())}
-            className="w-9 h-9 rounded-full bg-neutral-100 items-center justify-center mr-3"
+            className="w-8 h-8 rounded-full bg-neutral-100 items-center justify-center mr-2.5"
             activeOpacity={0.7}
           >
-            <ArrowLeft size={20} color={COLORS.neutral[900]} />
+            <ArrowLeft size={18} color={COLORS.neutral[900]} />
           </TouchableOpacity>
         )}
         <View className="flex-1">
-          <Text className="text-xl font-black text-neutral-900 tracking-tight" numberOfLines={1}>
+          <Text className="text-[17px] font-black text-neutral-900 tracking-tight" numberOfLines={1}>
             {title}
           </Text>
           {subtitle ? (
-            <Text className="text-xs font-medium text-neutral-500 mt-0.5" numberOfLines={1}>
+            <Text className="text-[11px] font-medium text-neutral-500" numberOfLines={1}>
               {subtitle}
             </Text>
           ) : null}

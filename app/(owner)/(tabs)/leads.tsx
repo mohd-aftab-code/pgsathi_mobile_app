@@ -83,26 +83,26 @@ export default function OwnerLeads() {
 
     return (
       <View
-        className={`bg-white rounded-3xl border p-4 mb-3.5 ${
+        className={`bg-white rounded-2xl border p-3.5 mb-2.5 ${
           isUnread ? 'border-primary-300' : 'border-neutral-200/80'
         }`}
         style={SHADOWS.card}
       >
-        <View className="flex-row items-start justify-between gap-2 mb-3">
-          <View className="flex-row items-center gap-3 flex-1">
-            <View className="w-11 h-11 rounded-full bg-primary-50 border border-primary-200 items-center justify-center">
-              <Text className="font-black text-primary-700 text-base">
+        <View className="flex-row items-start justify-between gap-2 mb-2">
+          <View className="flex-row items-center gap-2.5 flex-1">
+            <View className="w-9 h-9 rounded-full bg-primary-50 border border-primary-200 items-center justify-center">
+              <Text className="font-black text-primary-700 text-sm">
                 {(item.name || 'U').charAt(0).toUpperCase()}
               </Text>
             </View>
             <View className="flex-1">
-              <View className="flex-row items-center gap-2">
-                <Text className="font-black text-neutral-900 text-base" numberOfLines={1}>
+              <View className="flex-row items-center gap-1.5">
+                <Text className="font-black text-neutral-900 text-sm" numberOfLines={1}>
                   {item.name}
                 </Text>
-                {isUnread && <View className="w-2 h-2 rounded-full bg-primary-600" />}
+                {isUnread && <View className="w-1.5 h-1.5 rounded-full bg-primary-600" />}
               </View>
-              <Text className="text-xs text-neutral-500 mt-0.5 font-medium">
+              <Text className="text-[11px] text-neutral-500 font-medium">
                 {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
               </Text>
             </View>
@@ -111,15 +111,15 @@ export default function OwnerLeads() {
           <StatusBadge label={item.status || 'NEW'} />
         </View>
 
-        <View className="bg-neutral-50 rounded-2xl p-3 border border-neutral-100 mb-3">
-          <View className="flex-row items-center gap-1.5 mb-1">
-            <Building2 size={13} color={COLORS.primary[600]} />
-            <Text className="text-neutral-900 font-bold text-xs flex-1" numberOfLines={1}>
+        <View className="bg-neutral-50 rounded-xl p-2.5 border border-neutral-100 mb-2.5">
+          <View className="flex-row items-center gap-1.5">
+            <Building2 size={12} color={COLORS.primary[600]} />
+            <Text className="text-neutral-900 font-bold text-[11px] flex-1" numberOfLines={1}>
               {item.listing?.title || 'PG Inquiry'}
             </Text>
           </View>
           {item.message ? (
-            <Text className="text-xs text-neutral-600 italic mt-1" numberOfLines={2}>
+            <Text className="text-[11px] text-neutral-600 italic mt-1" numberOfLines={2}>
               "{item.message}"
             </Text>
           ) : null}
@@ -129,35 +129,35 @@ export default function OwnerLeads() {
           {isMasked ? (
             <TouchableOpacity
               onPress={() => handleUnlock(item.id)}
-              className="bg-primary-600 px-3.5 py-2 rounded-full flex-row items-center gap-1.5"
+              className="bg-primary-600 px-3 py-1.5 rounded-full flex-row items-center gap-1"
             >
-              <LockOpen size={14} color="#fff" />
-              <Text className="text-white font-bold text-xs">Unlock Contact</Text>
+              <LockOpen size={12} color="#fff" />
+              <Text className="text-white font-bold text-[11px]">Unlock Contact</Text>
             </TouchableOpacity>
           ) : (
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row items-center gap-1.5">
               <TouchableOpacity
                 onPress={() => handleCall(item.phone)}
-                className="bg-green-50 border border-green-100 px-3.5 py-2 rounded-full flex-row items-center gap-1.5"
+                className="bg-green-50 border border-green-100 px-3 py-1.5 rounded-full flex-row items-center gap-1"
               >
-                <Phone size={13} color="#15803d" />
-                <Text className="text-xs font-bold text-green-700">Call</Text>
+                <Phone size={12} color="#15803d" />
+                <Text className="text-[11px] font-bold text-green-700">Call</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => handleWhatsApp(item.phone, item.name, item.listing?.title || 'our PG')}
-                className="bg-green-50 border border-green-100 px-3.5 py-2 rounded-full flex-row items-center gap-1.5"
+                className="bg-green-50 border border-green-100 px-3 py-1.5 rounded-full flex-row items-center gap-1"
               >
-                <MessageCircle size={13} color="#15803d" />
-                <Text className="text-xs font-bold text-green-700">WhatsApp</Text>
+                <MessageCircle size={12} color="#15803d" />
+                <Text className="text-[11px] font-bold text-green-700">WhatsApp</Text>
               </TouchableOpacity>
             </View>
           )}
 
           <TouchableOpacity
             onPress={() => setSelectedLead(item)}
-            className="bg-primary-50 border border-primary-200 px-3.5 py-2 rounded-full"
+            className="bg-primary-50 border border-primary-200 px-3 py-1.5 rounded-full"
           >
-            <Text className="text-primary-700 font-bold text-xs">Move Stage</Text>
+            <Text className="text-primary-700 font-bold text-[11px]">Move Stage</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -175,7 +175,7 @@ export default function OwnerLeads() {
       <PropertySwitcher variant="bar" />
 
       {/* Stage Filter Underline Tabs */}
-      <View className="bg-white border-b border-neutral-200 px-4 pt-2">
+      <View className="bg-white border-b border-neutral-100 px-3.5 pt-1.5">
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {['ALL', ...LEAD_STAGES].map((st) => {
             const active = stageFilter === st;
@@ -183,7 +183,7 @@ export default function OwnerLeads() {
               <TouchableOpacity
                 key={st}
                 onPress={() => setStageFilter(st)}
-                className={`mr-5 pb-2.5 border-b-2 ${active ? 'border-primary-600' : 'border-transparent'}`}
+                className={`mr-4 pb-2 border-b-2 ${active ? 'border-primary-600' : 'border-transparent'}`}
               >
                 <Text className={`text-xs font-bold ${active ? 'text-primary-700' : 'text-neutral-500'}`}>
                   {st === 'ALL' ? 'All' : st.replace('_', ' ')}

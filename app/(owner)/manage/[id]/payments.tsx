@@ -115,33 +115,33 @@ export default function Payments() {
 
   const renderPayment = ({ item }: { item: any }) => (
     <View
-      className="bg-white p-4 rounded-2xl mb-3 border border-neutral-200/80 flex-row items-center justify-between"
+      className="bg-white p-3 rounded-2xl mb-2.5 border border-neutral-200/80 flex-row items-center justify-between"
       style={SHADOWS.card}
     >
       <View className="flex-row items-center flex-1 pr-2">
-        <View className="w-11 h-11 rounded-xl bg-primary-50 border border-primary-100 items-center justify-center mr-3">
+        <View className="w-9 h-9 rounded-xl bg-primary-50 border border-primary-100 items-center justify-center mr-2.5">
           {item.mode === 'CASH' ? (
-            <Banknote size={20} color={COLORS.primary[600]} />
+            <Banknote size={17} color={COLORS.primary[600]} />
           ) : (
-            <Landmark size={20} color={COLORS.primary[600]} />
+            <Landmark size={17} color={COLORS.primary[600]} />
           )}
         </View>
         <View className="flex-1">
-          <Text className="text-base font-bold text-neutral-900" numberOfLines={1}>
+          <Text className="text-sm font-bold text-neutral-900" numberOfLines={1}>
             {item.tenant?.name || 'Tenant'}
           </Text>
-          <Text className="text-xs text-neutral-500">
+          <Text className="text-[11px] text-neutral-500">
             {item.type} • {item.mode} {item.receiptNo ? `• ${item.receiptNo}` : ''}
           </Text>
-          <Text className="text-xs text-neutral-400 mt-0.5">
+          <Text className="text-[10px] text-neutral-400 mt-0.5">
             {new Date(item.paidOn).toLocaleDateString('en-IN')}
           </Text>
         </View>
       </View>
       <View className="items-end">
-        <Text className="text-base font-black text-green-600">+₹{(item.amount || 0).toLocaleString('en-IN')}</Text>
+        <Text className="text-sm font-black text-green-600">+₹{(item.amount || 0).toLocaleString('en-IN')}</Text>
         <TouchableOpacity onPress={() => handleVoid(item.id)} className="mt-1 p-1">
-          <Trash2 size={14} color="#dc2626" />
+          <Trash2 size={13} color="#dc2626" />
         </TouchableOpacity>
       </View>
     </View>

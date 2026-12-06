@@ -170,36 +170,36 @@ export default function RentBills() {
     const isPaid = paid >= total;
 
     return (
-      <View className="bg-white rounded-3xl mb-4 border border-neutral-200/80 overflow-hidden" style={SHADOWS.card}>
-        {/* Ticket Top Section matching Screenshot 43-44 */}
-        <View className="p-4 flex-row items-start justify-between">
-          <View className="flex-row items-center flex-1 pr-3">
-            <View className="w-11 h-11 rounded-xl bg-primary-50 border border-primary-100 items-center justify-center mr-3">
-              <Text className="text-base font-black text-primary-700">
+      <View className="bg-white rounded-2xl mb-3 border border-neutral-200/80 overflow-hidden" style={SHADOWS.card}>
+        {/* Compact Ticket Top Section */}
+        <View className="p-3.5 flex-row items-start justify-between">
+          <View className="flex-row items-center flex-1 pr-2">
+            <View className="w-9 h-9 rounded-xl bg-primary-50 border border-primary-100 items-center justify-center mr-2.5">
+              <Text className="text-sm font-black text-primary-700">
                 {(item.tenant?.name || 'R').charAt(0).toUpperCase()}
               </Text>
             </View>
             <View className="flex-1">
-              <Text className="text-base font-black text-neutral-900" numberOfLines={1}>
+              <Text className="text-sm font-black text-neutral-900" numberOfLines={1}>
                 {item.tenant?.name || 'Tenant'}
               </Text>
-              <Text className="text-xs text-neutral-500 mt-0.5" numberOfLines={1}>
+              <Text className="text-[11px] text-neutral-500" numberOfLines={1}>
                 {item.tenant?.phone ? `+91 ${String(item.tenant.phone).slice(-10)}` : ''}
               </Text>
-              <Text className="text-[11px] font-semibold text-neutral-400 mt-0.5" numberOfLines={1}>
+              <Text className="text-[10px] font-semibold text-neutral-400 mt-0.5" numberOfLines={1}>
                 {item.billNo} • Due {new Date(item.dueDate).toLocaleDateString('en-IN')}
               </Text>
             </View>
           </View>
 
           <View className="items-end">
-            <Text className="text-xl font-black text-neutral-900">₹{total.toLocaleString('en-IN')}</Text>
+            <Text className="text-lg font-black text-neutral-900">₹{total.toLocaleString('en-IN')}</Text>
             <View
-              className={`mt-1 px-2.5 py-0.5 rounded-full border ${
+              className={`mt-1 px-2 py-0.5 rounded-full border ${
                 isPaid ? 'bg-green-50 border-green-200' : 'bg-orange-50 border-orange-200'
               }`}
             >
-              <Text className={`text-[11px] font-bold ${isPaid ? 'text-green-700' : 'text-orange-700'}`}>
+              <Text className={`text-[10px] font-bold ${isPaid ? 'text-green-700' : 'text-orange-700'}`}>
                 {isPaid ? 'Paid' : 'Pending'}
               </Text>
             </View>
@@ -207,14 +207,14 @@ export default function RentBills() {
         </View>
 
         {/* Perforated Dashed Ticket Divider */}
-        <View className="flex-row items-center relative my-1">
-          <View className="w-3 h-6 rounded-r-full bg-canvas border-r border-t border-b border-neutral-200/80" />
+        <View className="flex-row items-center relative">
+          <View className="w-2.5 h-5 rounded-r-full bg-canvas border-r border-t border-b border-neutral-200/80" />
           <View className="flex-1 border-b border-dashed border-neutral-200 mx-1" />
-          <View className="w-3 h-6 rounded-l-full bg-canvas border-l border-t border-b border-neutral-200/80" />
+          <View className="w-2.5 h-5 rounded-l-full bg-canvas border-l border-t border-b border-neutral-200/80" />
         </View>
 
         {/* Ticket Bottom Metadata & 1-Tap Action Buttons */}
-        <View className="px-4 pt-2 pb-4 flex-row items-center justify-between">
+        <View className="px-3.5 pt-2 pb-3 flex-row items-center justify-between">
           <View className="flex-1 pr-2 gap-1">
             <View className="flex-row items-center gap-1.5">
               <Calendar size={12} color={COLORS.neutral[500]} />
@@ -314,48 +314,48 @@ export default function RentBills() {
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderBill}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}
-          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          contentContainerStyle={{ padding: 14, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
-            <View className="mb-4">
-              {/* Violet Gradient Invoices Banner matching Screenshot 43 */}
-              <View className="rounded-3xl overflow-hidden mb-3.5" style={SHADOWS.elevated}>
+            <View className="mb-3">
+              {/* Compact Violet Gradient Invoices Banner */}
+              <View className="rounded-2xl overflow-hidden mb-2.5" style={SHADOWS.elevated}>
                 <LinearGradient
                   colors={[...GRADIENTS.primary]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
-                  style={{ padding: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+                  style={{ paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
                 >
                   <View>
-                    <Text className="text-[10px] font-bold uppercase tracking-widest text-primary-100 mb-1">
+                    <Text className="text-[10px] font-bold uppercase tracking-wider text-primary-100">
                       TOTAL RENT RECEIVED
                     </Text>
-                    <Text className="text-3xl font-black text-white">
+                    <Text className="text-2xl font-black text-white mt-0.5">
                       ₹{stats.totalReceived.toLocaleString('en-IN')}
                     </Text>
                     {stats.totalPending > 0 && (
-                      <Text className="text-xs font-semibold text-primary-100 mt-1">
+                      <Text className="text-[11px] font-semibold text-primary-100 mt-0.5">
                         Pending dues: ₹{stats.totalPending.toLocaleString('en-IN')}
                       </Text>
                     )}
                   </View>
-                  <View className="bg-white/15 border border-white/20 px-4 py-2.5 rounded-2xl items-center">
-                    <Text className="text-lg font-black text-white">{(bills || []).length}</Text>
-                    <Text className="text-[10px] font-semibold text-primary-100">receipts</Text>
+                  <View className="bg-white/15 border border-white/20 px-3 py-2 rounded-xl items-center">
+                    <Text className="text-base font-black text-white">{(bills || []).length}</Text>
+                    <Text className="text-[9px] font-semibold text-primary-100">receipts</Text>
                   </View>
                 </LinearGradient>
               </View>
 
-              {/* Search + Filter Modal Button matching Screenshot 42-43 */}
-              <View className="flex-row items-center gap-2 mb-3">
-                <View className="flex-1 flex-row items-center bg-white border border-neutral-200 rounded-2xl px-3.5 h-11">
-                  <Search size={16} color={COLORS.neutral[400]} />
+              {/* Compact Search + Filter Modal Button */}
+              <View className="flex-row items-center gap-2 mb-2.5">
+                <View className="flex-1 flex-row items-center bg-white border border-neutral-200 rounded-xl px-3 h-10">
+                  <Search size={15} color={COLORS.neutral[400]} />
                   <TextInput
                     value={search}
                     onChangeText={setSearch}
                     placeholder="Search resident name, phone or bill..."
                     placeholderTextColor={COLORS.neutral[400]}
-                    className="flex-1 ml-2 text-sm text-neutral-900"
+                    className="flex-1 ml-2 text-xs text-neutral-900"
                   />
                   {search ? (
                     <TouchableOpacity onPress={() => setSearch('')}>

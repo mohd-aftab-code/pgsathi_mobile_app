@@ -44,23 +44,23 @@ export const GRADIENTS = {
 export const SHADOWS: Record<'card' | 'elevated' | 'tabBar', ViewStyle> = {
   card: {
     shadowColor: '#0f172a',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 5,
+    elevation: 1,
   },
   elevated: {
     shadowColor: '#6d28d9',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 16,
-    elevation: 5,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 4,
   },
   tabBar: {
     shadowColor: '#0f172a',
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 8,
+    shadowRadius: 6,
+    elevation: 6,
   },
 };

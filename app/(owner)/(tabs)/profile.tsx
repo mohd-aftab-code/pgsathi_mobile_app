@@ -138,51 +138,51 @@ export default function OwnerProfile() {
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
-      {/* Top Bar with PG Sathi Logo & Edit Trigger */}
-      <View className="px-5 pt-4 pb-3.5 bg-white border-b border-neutral-200 flex-row items-center justify-between">
-        <View className="flex-row items-center gap-2.5">
-          <BrandLogo variant="icon" width={30} height={30} />
-          <Text className="text-xl font-black text-neutral-900">My Profile</Text>
+      {/* Compact Top Bar with PG Sathi Logo & Edit Trigger */}
+      <View className="px-4 pt-2.5 pb-2.5 bg-white border-b border-neutral-100 flex-row items-center justify-between">
+        <View className="flex-row items-center gap-2">
+          <BrandLogo variant="icon" width={28} height={28} />
+          <Text className="text-[17px] font-black text-neutral-900">My Profile</Text>
         </View>
-        <TouchableOpacity onPress={openEditModal} className="w-10 h-10 bg-neutral-100 rounded-full items-center justify-center">
-          <Edit3 size={17} color={COLORS.neutral[700]} />
+        <TouchableOpacity onPress={openEditModal} className="w-8 h-8 bg-neutral-100 rounded-full items-center justify-center">
+          <Edit3 size={15} color={COLORS.neutral[700]} />
         </TouchableOpacity>
       </View>
 
-      <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
-        {/* Hero Owner Card matching Screenshot 4 */}
-        <View className="bg-white rounded-3xl p-5 mb-4 border border-neutral-200/80" style={SHADOWS.card}>
-          <View className="flex-row items-center mb-3.5">
-            <View className="w-20 h-20 rounded-full border-4 border-primary-600 bg-primary-50 items-center justify-center mr-4">
-              <Text className="text-2xl font-black text-primary-700">
+      <ScrollView className="flex-1 px-3.5 pt-3" showsVerticalScrollIndicator={false}>
+        {/* Compact Hero Owner Card matching Reference Screenshot 4 */}
+        <View className="bg-white rounded-2xl p-3.5 mb-3 border border-neutral-200/80" style={SHADOWS.card}>
+          <View className="flex-row items-center mb-2.5">
+            <View className="w-16 h-16 rounded-full border-[3px] border-primary-600 bg-primary-50 items-center justify-center mr-3.5">
+              <Text className="text-xl font-black text-primary-700">
                 {(user?.name || 'O').charAt(0).toUpperCase()}
               </Text>
             </View>
             <View className="flex-1">
-              <Text className="text-xl font-black text-neutral-900" numberOfLines={1}>
+              <Text className="text-lg font-black text-neutral-900" numberOfLines={1}>
                 {user?.name || 'PG Owner'}
               </Text>
               {activeListing && (
-                <Text className="text-xs text-neutral-500 font-medium mt-0.5" numberOfLines={1}>
+                <Text className="text-[11px] text-neutral-500 font-medium" numberOfLines={1}>
                   {activeListing.title}
                 </Text>
               )}
-              <Text className="text-xs text-neutral-600 font-semibold mt-0.5">
+              <Text className="text-[11px] text-neutral-600 font-semibold mt-0.5">
                 {user?.phone ? `+91 ${String(user.phone).slice(-10)}` : 'Phone verified'}
               </Text>
-              <View className="flex-row items-center gap-2 mt-2">
-                <View className="bg-primary-50 border border-primary-200 px-2.5 py-0.5 rounded-full">
-                  <Text className="text-[10px] font-black text-primary-700 uppercase">PG OWNER</Text>
+              <View className="flex-row items-center gap-1.5 mt-1.5">
+                <View className="bg-primary-50 border border-primary-200 px-2 py-0.5 rounded-full">
+                  <Text className="text-[9px] font-black text-primary-700 uppercase">PG OWNER</Text>
                 </View>
-                <View className="bg-green-50 border border-green-200 px-2.5 py-0.5 rounded-full">
-                  <Text className="text-[10px] font-black text-green-700 uppercase">VERIFIED</Text>
+                <View className="bg-green-50 border border-green-200 px-2 py-0.5 rounded-full">
+                  <Text className="text-[9px] font-black text-green-700 uppercase">VERIFIED</Text>
                 </View>
               </View>
             </View>
           </View>
-          <View className="flex-row items-center justify-between pt-3 border-t border-neutral-100">
-            <Text className="text-xs font-semibold text-primary-700">Profile {completionPct}% complete</Text>
-            <Text className="text-xs text-neutral-400">{memberSince}</Text>
+          <View className="flex-row items-center justify-between pt-2.5 border-t border-neutral-100">
+            <Text className="text-[11px] font-semibold text-primary-700">Profile {completionPct}% complete</Text>
+            <Text className="text-[11px] text-neutral-400">{memberSince}</Text>
           </View>
         </View>
 
@@ -190,141 +190,161 @@ export default function OwnerProfile() {
         {completionPct < 100 && (
           <TouchableOpacity
             onPress={openEditModal}
-            className="bg-white rounded-3xl p-4 mb-4 border border-neutral-200/80 flex-row items-center justify-between"
+            className="bg-white rounded-2xl p-3 mb-3 border border-neutral-200/80 flex-row items-center justify-between"
             style={SHADOWS.card}
           >
-            <View className="flex-row items-center flex-1 pr-3">
-              <View className="w-11 h-11 rounded-2xl bg-primary-50 items-center justify-center mr-3">
-                <Edit3 size={18} color={COLORS.primary[600]} />
+            <View className="flex-row items-center flex-1 pr-2">
+              <View className="w-9 h-9 rounded-xl bg-primary-50 items-center justify-center mr-3">
+                <Edit3 size={16} color={COLORS.primary[600]} />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-black text-neutral-900">Complete your profile</Text>
-                <Text className="text-xs text-neutral-500 mt-0.5">Add your full details so residents can recognise your PG</Text>
+                <Text className="text-[13px] font-black text-neutral-900">Complete your profile</Text>
+                <Text className="text-[11px] text-neutral-500" numberOfLines={1}>Add details so residents recognise your PG</Text>
               </View>
             </View>
-            <View className="w-9 h-9 rounded-full bg-primary-600 items-center justify-center">
-              <ArrowRight size={16} color="#fff" />
+            <View className="w-8 h-8 rounded-full bg-primary-600 items-center justify-center">
+              <ArrowRight size={14} color="#fff" />
             </View>
           </TouchableOpacity>
         )}
 
-        {/* Personal Information Card matching Screenshot 4-5 */}
-        <View className="bg-white rounded-3xl p-4 mb-5 border border-neutral-200/80" style={SHADOWS.card}>
-          <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-sm font-black text-neutral-900">Personal Information</Text>
+        {/* Personal Information Card */}
+        <View className="bg-white rounded-2xl p-3.5 mb-3.5 border border-neutral-200/80" style={SHADOWS.card}>
+          <View className="flex-row items-center justify-between mb-2">
+            <Text className="text-xs font-black uppercase tracking-wider text-neutral-500">Personal Information</Text>
             <TouchableOpacity onPress={openEditModal}>
-              <Edit3 size={15} color={COLORS.neutral[500]} />
+              <Edit3 size={14} color={COLORS.neutral[500]} />
             </TouchableOpacity>
           </View>
 
-          <View className="flex-row items-center py-2.5 border-b border-neutral-100">
-            <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center mr-3">
-              <BadgeCheck size={18} color={COLORS.primary[600]} />
+          <View className="flex-row items-center py-2 border-b border-neutral-100">
+            <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+              <BadgeCheck size={15} color={COLORS.primary[600]} />
             </View>
             <View className="flex-1">
-              <Text className="text-[11px] text-neutral-400 font-semibold">Full Name</Text>
-              <Text className={`text-sm font-bold ${user?.name ? 'text-neutral-900' : 'text-neutral-400'}`}>
+              <Text className="text-[10px] text-neutral-400 font-semibold">Full Name</Text>
+              <Text className={`text-[13px] font-bold ${user?.name ? 'text-neutral-900' : 'text-neutral-400'}`}>
                 {user?.name || 'Not set'}
               </Text>
             </View>
           </View>
 
-          <View className="flex-row items-center py-2.5 border-b border-neutral-100">
-            <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center mr-3">
-              <Phone size={18} color={COLORS.primary[600]} />
+          <View className="flex-row items-center py-2 border-b border-neutral-100">
+            <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+              <Phone size={15} color={COLORS.primary[600]} />
             </View>
             <View className="flex-1">
-              <Text className="text-[11px] text-neutral-400 font-semibold">Phone Number</Text>
-              <Text className="text-sm font-bold text-neutral-900">{user?.phone || 'Not linked'}</Text>
+              <Text className="text-[10px] text-neutral-400 font-semibold">Phone Number</Text>
+              <Text className="text-[13px] font-bold text-neutral-900">{user?.phone || 'Not linked'}</Text>
             </View>
           </View>
 
-          <View className="flex-row items-center py-2.5 border-b border-neutral-100">
-            <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center mr-3">
-              <Mail size={18} color={COLORS.primary[600]} />
+          <View className="flex-row items-center py-2 border-b border-neutral-100">
+            <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+              <Mail size={15} color={COLORS.primary[600]} />
             </View>
             <View className="flex-1">
-              <Text className="text-[11px] text-neutral-400 font-semibold">Email</Text>
-              <Text className={`text-sm font-bold ${user?.email ? 'text-neutral-900' : 'text-neutral-400'}`}>
+              <Text className="text-[10px] text-neutral-400 font-semibold">Email</Text>
+              <Text className={`text-[13px] font-bold ${user?.email ? 'text-neutral-900' : 'text-neutral-400'}`}>
                 {user?.email || 'Not set'}
               </Text>
             </View>
           </View>
 
-          <View className="flex-row items-center pt-2.5">
-            <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center mr-3">
-              <Calendar size={18} color={COLORS.primary[600]} />
+          <View className="flex-row items-center pt-2">
+            <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+              <Calendar size={15} color={COLORS.primary[600]} />
             </View>
             <View className="flex-1">
-              <Text className="text-[11px] text-neutral-400 font-semibold">Member Since</Text>
-              <Text className="text-sm font-bold text-neutral-900">{memberSince}</Text>
+              <Text className="text-[10px] text-neutral-400 font-semibold">Member Since</Text>
+              <Text className="text-[13px] font-bold text-neutral-900">{memberSince}</Text>
             </View>
           </View>
         </View>
 
         {/* My PG */}
-        <View className="flex-row items-center justify-between mb-2.5 px-1">
-          <Text className="text-sm font-black text-neutral-900">My PG</Text>
+        <View className="flex-row items-center justify-between mb-2 px-1">
+          <Text className="text-xs font-black uppercase tracking-wider text-neutral-500">My PG</Text>
           {(listings || []).length > 1 && <PropertySwitcher variant="pill" allowAll={false} />}
         </View>
-        <View className="bg-white rounded-3xl border border-neutral-200/80 overflow-hidden mb-5" style={SHADOWS.card}>
+        <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden mb-3.5" style={SHADOWS.card}>
+          {activeListing && (
+            <TouchableOpacity
+              onPress={() => router.push(`/(owner)/manage/${activeListing.id}` as any)}
+              className="px-3.5 py-3 flex-row items-center justify-between border-b border-neutral-100"
+            >
+              <View className="flex-row items-center flex-1 pr-2">
+                <View className="w-8 h-8 rounded-lg bg-primary-600 items-center justify-center mr-2.5">
+                  <Building2 size={15} color="#fff" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-[13px] font-bold text-neutral-900">Open Workspace Hub</Text>
+                  <Text className="text-[11px] text-neutral-500" numberOfLines={1}>
+                    {activeListing.title} · rooms, invoices &amp; payments
+                  </Text>
+                </View>
+              </View>
+              <ChevronRight size={16} color={COLORS.neutral[400]} />
+            </TouchableOpacity>
+          )}
+
           <TouchableOpacity
             onPress={() => router.push((activeListing ? `/(owner)/edit-pg?listingId=${activeListing.id}` : '/(owner)/add-pg') as any)}
-            className="p-4 flex-row items-center justify-between border-b border-neutral-100"
+            className="px-3.5 py-3 flex-row items-center justify-between border-b border-neutral-100"
           >
             <View className="flex-row items-center flex-1 pr-2">
-              <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center mr-3">
-                <Building2 size={18} color={COLORS.primary[600]} />
+              <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+                <Edit3 size={15} color={COLORS.primary[600]} />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-neutral-900">PG details</Text>
-                <Text className="text-xs text-neutral-500 mt-0.5" numberOfLines={1}>
+                <Text className="text-[13px] font-bold text-neutral-900">PG details</Text>
+                <Text className="text-[11px] text-neutral-500" numberOfLines={1}>
                   {activeListing ? `${activeListing.title} · photos, amenities & rent` : 'Set up your first PG listing'}
                 </Text>
               </View>
             </View>
-            <ChevronRight size={17} color={COLORS.neutral[400]} />
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={() => router.push('/(owner)/add-pg')}
-            className="p-4 flex-row items-center justify-between border-b border-neutral-100"
+            className="px-3.5 py-3 flex-row items-center justify-between border-b border-neutral-100"
           >
             <View className="flex-row items-center">
-              <View className="w-10 h-10 rounded-xl bg-green-50 items-center justify-center mr-3">
-                <Plus size={18} color={COLORS.success} />
+              <View className="w-8 h-8 rounded-lg bg-green-50 items-center justify-center mr-2.5">
+                <Plus size={15} color={COLORS.success} />
               </View>
-              <Text className="text-sm font-bold text-neutral-900">Add New PG / Branch</Text>
+              <Text className="text-[13px] font-bold text-neutral-900">Add New PG / Branch</Text>
             </View>
-            <ChevronRight size={17} color={COLORS.neutral[400]} />
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
           </TouchableOpacity>
 
           {activeListing && (
             <TouchableOpacity
               onPress={() => router.push(`/(owner)/manage/${activeListing.id}/staff` as any)}
-              className="p-4 flex-row items-center justify-between"
+              className="px-3.5 py-3 flex-row items-center justify-between"
             >
               <View className="flex-row items-center">
-                <View className="w-10 h-10 rounded-xl bg-blue-50 items-center justify-center mr-3">
-                  <ShieldCheck size={18} color="#2563eb" />
+                <View className="w-8 h-8 rounded-lg bg-blue-50 items-center justify-center mr-2.5">
+                  <ShieldCheck size={15} color="#2563eb" />
                 </View>
                 <View>
-                  <Text className="text-sm font-bold text-neutral-900">PG Managers & Staff</Text>
-                  <Text className="text-xs text-neutral-500 mt-0.5">{activeListing.title} · branch access &amp; salaries</Text>
+                  <Text className="text-[13px] font-bold text-neutral-900">PG Managers &amp; Staff</Text>
+                  <Text className="text-[11px] text-neutral-500">{activeListing.title} · branch access &amp; salaries</Text>
                 </View>
               </View>
-              <ChevronRight size={17} color={COLORS.neutral[400]} />
+              <ChevronRight size={16} color={COLORS.neutral[400]} />
             </TouchableOpacity>
           )}
         </View>
 
-        {/* CRM Modules & Automation matching Reference Screenshots 5-6 & Web Settings */}
-        <Text className="text-sm font-black text-neutral-900 mb-2.5 px-1">CRM Modules &amp; Alerts</Text>
-        <View className="bg-white rounded-3xl border border-neutral-200/80 overflow-hidden mb-5" style={SHADOWS.card}>
-          <View className="p-4 flex-row items-center justify-between border-b border-neutral-100">
+        {/* CRM Modules & Alerts */}
+        <Text className="text-xs font-black uppercase tracking-wider text-neutral-500 mb-2 px-1">CRM Modules &amp; Alerts</Text>
+        <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden mb-3.5" style={SHADOWS.card}>
+          <View className="px-3.5 py-2.5 flex-row items-center justify-between border-b border-neutral-100">
             <View className="flex-1 pr-3">
-              <Text className="text-sm font-bold text-neutral-900">WhatsApp Alerts &amp; Updates</Text>
-              <Text className="text-xs text-neutral-500 mt-0.5">Receive inquiry alerts and rent updates on WhatsApp</Text>
+              <Text className="text-[13px] font-bold text-neutral-900">WhatsApp Alerts &amp; Updates</Text>
+              <Text className="text-[11px] text-neutral-500">Inquiry alerts &amp; rent updates on WhatsApp</Text>
             </View>
             <Switch
               value={whatsappOptIn}
@@ -332,10 +352,10 @@ export default function OwnerProfile() {
               trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[600] }}
             />
           </View>
-          <View className="p-4 flex-row items-center justify-between border-b border-neutral-100">
+          <View className="px-3.5 py-2.5 flex-row items-center justify-between border-b border-neutral-100">
             <View className="flex-1 pr-3">
-              <Text className="text-sm font-bold text-neutral-900">Mess Menu Planner</Text>
-              <Text className="text-xs text-neutral-500 mt-0.5">Enable weekly food &amp; meal schedule module</Text>
+              <Text className="text-[13px] font-bold text-neutral-900">Mess Menu Planner</Text>
+              <Text className="text-[11px] text-neutral-500">Enable weekly meal schedule module</Text>
             </View>
             <Switch
               value={messEnabled}
@@ -343,10 +363,10 @@ export default function OwnerProfile() {
               trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[600] }}
             />
           </View>
-          <View className="p-4 flex-row items-center justify-between">
+          <View className="px-3.5 py-2.5 flex-row items-center justify-between">
             <View className="flex-1 pr-3">
-              <Text className="text-sm font-bold text-neutral-900">Expenses Ledger</Text>
-              <Text className="text-xs text-neutral-500 mt-0.5">Track electricity, grocery &amp; maintenance expenses</Text>
+              <Text className="text-[13px] font-bold text-neutral-900">Expenses Ledger</Text>
+              <Text className="text-[11px] text-neutral-500">Track electricity, grocery &amp; maintenance expenses</Text>
             </View>
             <Switch
               value={expensesEnabled}
@@ -357,102 +377,102 @@ export default function OwnerProfile() {
         </View>
 
         {/* Growth, Subscription & Security */}
-        <Text className="text-sm font-black text-neutral-900 mb-2.5 px-1">Growth & Plan</Text>
-        <View className="bg-white rounded-3xl border border-neutral-200/80 overflow-hidden mb-5" style={SHADOWS.card}>
+        <Text className="text-xs font-black uppercase tracking-wider text-neutral-500 mb-2 px-1">Growth &amp; Plan</Text>
+        <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden mb-3.5" style={SHADOWS.card}>
           {[
-            { label: 'Performance Analytics', icon: <TrendingUp size={18} color={COLORS.primary[600]} />, route: '/(owner)/analytics', bg: 'bg-primary-50' },
-            { label: 'Subscription & Plans', icon: <Zap size={18} color={COLORS.warning} />, route: '/(owner)/subscription', bg: 'bg-amber-50' },
-            { label: 'Police & KYC Verification', icon: <ShieldCheck size={18} color="#2563eb" />, route: '/(owner)/verification', bg: 'bg-blue-50' },
-            { label: 'Tenant Reviews', icon: <Star size={18} color={COLORS.success} />, route: '/(owner)/reviews', bg: 'bg-green-50' },
-            { label: 'Complaints & Issues', icon: <AlertCircle size={18} color={COLORS.accent} />, route: '/(owner)/complaints', bg: 'bg-orange-50' },
-            { label: 'Notifications', icon: <Bell size={18} color={COLORS.primary[700]} />, route: '/(owner)/notifications', bg: 'bg-primary-50' },
-            { label: 'Refer & Earn', icon: <Gift size={18} color={COLORS.secondary} />, route: '/(owner)/refer', bg: 'bg-orange-50' },
-            { label: 'Change Password', icon: <Lock size={18} color={COLORS.neutral[700]} />, route: '/(auth)/change-password', bg: 'bg-neutral-100' },
+            { label: 'Performance Analytics', icon: <TrendingUp size={15} color={COLORS.primary[600]} />, route: '/(owner)/analytics', bg: 'bg-primary-50' },
+            { label: 'Subscription & Plans', icon: <Zap size={15} color={COLORS.warning} />, route: '/(owner)/subscription', bg: 'bg-amber-50' },
+            { label: 'Police & KYC Verification', icon: <ShieldCheck size={15} color="#2563eb" />, route: '/(owner)/verification', bg: 'bg-blue-50' },
+            { label: 'Tenant Reviews', icon: <Star size={15} color={COLORS.success} />, route: '/(owner)/reviews', bg: 'bg-green-50' },
+            { label: 'Complaints & Issues', icon: <AlertCircle size={15} color={COLORS.accent} />, route: '/(owner)/complaints', bg: 'bg-orange-50' },
+            { label: 'Notifications', icon: <Bell size={15} color={COLORS.primary[700]} />, route: '/(owner)/notifications', bg: 'bg-primary-50' },
+            { label: 'Refer & Earn', icon: <Gift size={15} color={COLORS.secondary} />, route: '/(owner)/refer', bg: 'bg-orange-50' },
+            { label: 'Change Password', icon: <Lock size={15} color={COLORS.neutral[700]} />, route: '/(auth)/change-password', bg: 'bg-neutral-100' },
           ].map((item, idx, arr) => (
             <TouchableOpacity
               key={item.route}
-              className={`p-4 flex-row items-center justify-between ${idx < arr.length - 1 ? 'border-b border-neutral-100' : ''}`}
+              className={`px-3.5 py-2.5 flex-row items-center justify-between ${idx < arr.length - 1 ? 'border-b border-neutral-100' : ''}`}
               onPress={() => router.push(item.route as any)}
             >
               <View className="flex-row items-center">
-                <View className={`w-10 h-10 rounded-xl items-center justify-center mr-3 ${item.bg}`}>
+                <View className={`w-8 h-8 rounded-lg items-center justify-center mr-2.5 ${item.bg}`}>
                   {item.icon}
                 </View>
-                <Text className="text-sm font-bold text-neutral-900">{item.label}</Text>
+                <Text className="text-[13px] font-bold text-neutral-900">{item.label}</Text>
               </View>
-              <ChevronRight size={17} color={COLORS.neutral[400]} />
+              <ChevronRight size={16} color={COLORS.neutral[400]} />
             </TouchableOpacity>
           ))}
         </View>
 
-        {/* Danger Zone matching Screenshot 8 */}
-        <Text className="text-sm font-black text-neutral-900 mb-2.5 px-1">Danger zone</Text>
-        <TouchableOpacity
-          onPress={handleDeleteAccount}
-          className="bg-white p-4 rounded-3xl mb-3 border border-neutral-200/80 flex-row items-center justify-between"
-          style={SHADOWS.card}
-        >
-          <View className="flex-row items-center flex-1 pr-2">
-            <View className="w-10 h-10 rounded-xl bg-red-50 items-center justify-center mr-3">
-              <Trash2 size={18} color={COLORS.error} />
+        {/* Danger Zone */}
+        <Text className="text-xs font-black uppercase tracking-wider text-neutral-500 mb-2 px-1">Account</Text>
+        <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden mb-3.5" style={SHADOWS.card}>
+          <TouchableOpacity
+            onPress={handleDeleteAccount}
+            className="px-3.5 py-2.5 border-b border-neutral-100 flex-row items-center justify-between"
+          >
+            <View className="flex-row items-center flex-1 pr-2">
+              <View className="w-8 h-8 rounded-lg bg-red-50 items-center justify-center mr-2.5">
+                <Trash2 size={15} color={COLORS.error} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-[13px] font-bold text-red-600">Delete Account</Text>
+                <Text className="text-[11px] text-neutral-500">Permanently remove your account from PG Sathi</Text>
+              </View>
             </View>
-            <View className="flex-1">
-              <Text className="text-sm font-bold text-red-600">Delete Account</Text>
-              <Text className="text-xs text-neutral-500 mt-0.5">Permanently remove your account from PG Sathi</Text>
-            </View>
-          </View>
-          <ChevronRight size={17} color={COLORS.neutral[400]} />
-        </TouchableOpacity>
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={handleLogout}
-          className="bg-white p-4 rounded-3xl mb-5 border border-red-200 flex-row items-center justify-between"
-          style={SHADOWS.card}
-        >
-          <View className="flex-row items-center">
-            <View className="w-10 h-10 rounded-xl bg-red-50 items-center justify-center mr-3">
-              <LogOut size={18} color={COLORS.error} />
+          <TouchableOpacity
+            onPress={handleLogout}
+            className="px-3.5 py-2.5 flex-row items-center justify-between"
+          >
+            <View className="flex-row items-center">
+              <View className="w-8 h-8 rounded-lg bg-red-50 items-center justify-center mr-2.5">
+                <LogOut size={15} color={COLORS.error} />
+              </View>
+              <Text className="text-[13px] font-bold text-red-600">Sign Out</Text>
             </View>
-            <Text className="text-sm font-bold text-red-600">Sign Out</Text>
-          </View>
-          <ChevronRight size={17} color={COLORS.error} />
-        </TouchableOpacity>
+            <ChevronRight size={16} color={COLORS.error} />
+          </TouchableOpacity>
+        </View>
 
-        {/* About & Need Help matching Screenshot 9 */}
-        <Text className="text-sm font-black text-neutral-900 mb-2.5 px-1">About</Text>
-        <View className="bg-white rounded-3xl border border-neutral-200/80 overflow-hidden mb-5" style={SHADOWS.card}>
-          <View className="p-4 flex-row items-center border-b border-neutral-100">
-            <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center mr-3">
-              <Info size={18} color={COLORS.primary[600]} />
+        {/* About */}
+        <Text className="text-xs font-black uppercase tracking-wider text-neutral-500 mb-2 px-1">About</Text>
+        <View className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden mb-4" style={SHADOWS.card}>
+          <View className="px-3.5 py-2.5 flex-row items-center border-b border-neutral-100">
+            <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+              <Info size={15} color={COLORS.primary[600]} />
             </View>
             <View>
-              <Text className="text-sm font-bold text-neutral-900">App Version</Text>
-              <Text className="text-xs text-neutral-500">PG Sathi Mobile 2.0.0</Text>
+              <Text className="text-[13px] font-bold text-neutral-900">App Version</Text>
+              <Text className="text-[11px] text-neutral-500">PG Sathi Mobile 2.0.0</Text>
             </View>
           </View>
           <TouchableOpacity
             onPress={() => Linking.openURL(`${WEB_URL}/privacy`)}
-            className="p-4 flex-row items-center justify-between border-b border-neutral-100"
+            className="px-3.5 py-2.5 flex-row items-center justify-between border-b border-neutral-100"
           >
             <View className="flex-row items-center">
-              <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center mr-3">
-                <ShieldCheck size={18} color={COLORS.primary[600]} />
+              <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+                <ShieldCheck size={15} color={COLORS.primary[600]} />
               </View>
-              <Text className="text-sm font-bold text-neutral-900">Privacy Policy</Text>
+              <Text className="text-[13px] font-bold text-neutral-900">Privacy Policy</Text>
             </View>
-            <ChevronRight size={17} color={COLORS.neutral[400]} />
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => Linking.openURL(`${WEB_URL}/terms`)}
-            className="p-4 flex-row items-center justify-between"
+            className="px-3.5 py-2.5 flex-row items-center justify-between"
           >
             <View className="flex-row items-center">
-              <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center mr-3">
-                <FileText size={18} color={COLORS.primary[600]} />
+              <View className="w-8 h-8 rounded-lg bg-primary-50 items-center justify-center mr-2.5">
+                <FileText size={15} color={COLORS.primary[600]} />
               </View>
-              <Text className="text-sm font-bold text-neutral-900">Terms of Service</Text>
+              <Text className="text-[13px] font-bold text-neutral-900">Terms of Service</Text>
             </View>
-            <ChevronRight size={17} color={COLORS.neutral[400]} />
+            <ChevronRight size={16} color={COLORS.neutral[400]} />
           </TouchableOpacity>
         </View>
 

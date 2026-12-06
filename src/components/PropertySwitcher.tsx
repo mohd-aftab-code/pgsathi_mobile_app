@@ -113,14 +113,14 @@ export function PropertySwitcher({
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => setOpen(true)}
-          className="flex-row items-center gap-1.5"
+          className="flex-row items-center gap-1"
         >
-          <Text className="text-lg font-black text-neutral-900 tracking-tight" numberOfLines={1}>
+          <Text className="text-[17px] font-black text-neutral-900 tracking-tight" numberOfLines={1}>
             {displayLabel}
           </Text>
           {listings.length > 1 && (
-            <View className="w-6 h-6 rounded-full bg-primary-50 border border-primary-200 items-center justify-center">
-              <ChevronDown size={14} color={COLORS.primary[700]} />
+            <View className="w-5 h-5 rounded-full bg-primary-50 border border-primary-200 items-center justify-center">
+              <ChevronDown size={12} color={COLORS.primary[700]} />
             </View>
           )}
         </TouchableOpacity>
@@ -128,51 +128,43 @@ export function PropertySwitcher({
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={() => setOpen(true)}
-          className="bg-primary-50 border border-primary-200 px-3 py-1.5 rounded-full flex-row items-center gap-1.5"
+          className="bg-primary-50 border border-primary-200 px-2.5 py-1 rounded-full flex-row items-center gap-1"
         >
-          <Building2 size={13} color={COLORS.primary[700]} />
-          <Text className="text-xs font-bold text-primary-700 max-w-[120px]" numberOfLines={1}>
+          <Building2 size={12} color={COLORS.primary[700]} />
+          <Text className="text-[11px] font-bold text-primary-700 max-w-[115px]" numberOfLines={1}>
             {activeListing ? activeListing.title : `All (${listings.length})`}
           </Text>
-          <ChevronDown size={13} color={COLORS.primary[700]} />
+          <ChevronDown size={12} color={COLORS.primary[700]} />
         </TouchableOpacity>
       ) : (
-        <View className="bg-white border-b border-neutral-200 px-4 py-2.5">
-          <View className="flex-row items-center justify-between gap-2">
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => setOpen(true)}
-              className="flex-1 flex-row items-center justify-between bg-primary-50/70 border border-primary-200 rounded-2xl px-3.5 py-2"
-            >
-              <View className="flex-row items-center flex-1 pr-2">
-                <View className="w-7 h-7 rounded-xl bg-primary-600 items-center justify-center mr-2.5">
-                  {activeListing ? <Building2 size={14} color="#fff" /> : <Layers size={14} color="#fff" />}
-                </View>
-                <View className="flex-1">
-                  <Text className="text-[10px] font-bold uppercase text-primary-600">Active Property</Text>
-                  <Text className="text-xs font-black text-neutral-900" numberOfLines={1}>
-                    {displayLabel}
-                  </Text>
-                </View>
-              </View>
-              <View className="flex-row items-center gap-1 bg-white px-2.5 py-1 rounded-full border border-primary-200">
-                <Text className="text-[11px] font-bold text-primary-700">Switch</Text>
-                <ChevronDown size={13} color={COLORS.primary[700]} />
-              </View>
-            </TouchableOpacity>
-          </View>
+        <View className="bg-white border-b border-neutral-100 px-3.5 py-2 flex-row items-center">
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setOpen(true)}
+            className="flex-row items-center bg-primary-50 border border-primary-200 rounded-full px-2.5 py-1 mr-2"
+          >
+            {activeListing ? (
+              <Building2 size={12} color={COLORS.primary[700]} />
+            ) : (
+              <Layers size={12} color={COLORS.primary[700]} />
+            )}
+            <Text className="text-[11px] font-extrabold text-primary-800 ml-1 max-w-[120px]" numberOfLines={1}>
+              {displayLabel}
+            </Text>
+            <ChevronDown size={12} color={COLORS.primary[700]} style={{ marginLeft: 3 }} />
+          </TouchableOpacity>
 
-          {showChips && listings.length > 1 && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-2">
+          {showChips && listings.length > 1 ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-1">
               {allowAll && (
                 <TouchableOpacity
                   onPress={() => handleChoose(null)}
-                  className={`px-3 py-1 rounded-full mr-2 border ${
+                  className={`px-2.5 py-1 rounded-full mr-1.5 border ${
                     activeId === undefined ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
                   }`}
                 >
                   <Text className={`text-[11px] font-bold ${activeId === undefined ? 'text-white' : 'text-neutral-600'}`}>
-                    All ({listings.length})
+                    All
                   </Text>
                 </TouchableOpacity>
               )}
@@ -182,7 +174,7 @@ export function PropertySwitcher({
                   <TouchableOpacity
                     key={l.id}
                     onPress={() => handleChoose(l)}
-                    className={`px-3 py-1 rounded-full mr-2 border ${
+                    className={`px-2.5 py-1 rounded-full mr-1.5 border ${
                       isSel ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
                     }`}
                   >
@@ -193,6 +185,12 @@ export function PropertySwitcher({
                 );
               })}
             </ScrollView>
+          ) : (
+            <View className="flex-1 items-end">
+              <TouchableOpacity onPress={() => setOpen(true)}>
+                <Text className="text-[11px] font-bold text-primary-600">Switch</Text>
+              </TouchableOpacity>
+            </View>
           )}
         </View>
       )}
