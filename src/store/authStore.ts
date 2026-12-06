@@ -59,6 +59,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     queryClient.clear();
     await AsyncStorage.removeItem('token');
     await AsyncStorage.removeItem('user');
+    await AsyncStorage.removeItem('owner_selected_listing_id');
     set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
   },
 

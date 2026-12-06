@@ -15,16 +15,18 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchOwnerLeads, unlockOwnerLead, updateLeadPipeline } from '../../../src/services/ownerService';
 import { extractErrorMessage, buildWhatsAppUrl } from '../../../src/services/api';
 import { Phone, MessageCircle, Mail, Building2, LockOpen, X, Check } from 'lucide-react-native';
-import { Skeleton, ScreenHeader, StatusBadge, EmptyState } from '../../../src/components';
+import { PropertySwitcher, Skeleton, ScreenHeader, StatusBadge, EmptyState } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
 import { formatDistanceToNow } from 'date-fns';
 import { useAuthStore } from '../../../src/store/authStore';
+import { useOwnerStore } from '../../../src/store/ownerStore';
 
 const LEAD_STAGES = ['NEW', 'CONTACTED', 'VISIT_SCHEDULED', 'CONVERTED', 'LOST'];
 
 export default function OwnerLeads() {
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { selectedListingId } = useOwnerStore();
   const [stageFilter, setStageFilter] = useState<string>('ALL');
   const [selectedLead, setSelectedLead] = useState<any>(null);
   const [updating, setUpdating] = useState(false);
@@ -36,10 +38,12 @@ export default function OwnerLeads() {
   });
 
   const filteredLeads = useMemo(() => {
-    const list = leads || [];
-    if (stageFilter === 'ALL') return list;
-    return list.filter((l: any) => (l.status || 'NEW') === stageFilter);
-  }, [leads, stageFilter]);
+    const byListing = selectedListingId
+      ? (leads || []).filter((l: any) => Number(l.listingId || l.listing?.id) === selectedListingId)
+      : leads || [];
+    if (stageFilter === 'ALL') return byListing;
+    return byListing.filter((l: any) => (l.status || 'NEW') === stageFilter);
+  }, [leads, stageFilter, selectedListingId]);
 
   const handleCall = (phone: string) => Linking.openURL(`tel:${phone}`);
 
@@ -167,6 +171,8 @@ export default function OwnerLeads() {
         subtitle={`${filteredLeads.length} prospect${filteredLeads.length === 1 ? '' : 's'}`}
         showBack={false}
       />
+
+      <PropertySwitcher variant="bar" />
 
       {/* Stage Filter Underline Tabs */}
       <View className="bg-white border-b border-neutral-200 px-4 pt-2">

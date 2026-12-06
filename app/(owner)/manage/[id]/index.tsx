@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter, useSegments } from 'expo-router';
@@ -24,8 +24,9 @@ import {
   ChevronRight,
   Wallet,
 } from 'lucide-react-native';
-import { ScreenHeader, StatusBadge } from '../../../../src/components';
+import { PropertySwitcher, ScreenHeader, StatusBadge } from '../../../../src/components';
 import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
+import { useOwnerStore } from '../../../../src/store/ownerStore';
 
 export default function ManagePGDashboard() {
   const { id } = useLocalSearchParams();
@@ -34,6 +35,14 @@ export default function ManagePGDashboard() {
   const segments = useSegments();
   const isManager = segments[0] === '(manager)';
   const base = isManager ? '/(manager)' : '/(owner)';
+  const setSelectedListingId = useOwnerStore((s) => s.setSelectedListingId);
+
+  useEffect(() => {
+    const num = Number(listingId);
+    if (!isManager && num && !Number.isNaN(num)) {
+      setSelectedListingId(num);
+    }
+  }, [isManager, listingId, setSelectedListingId]);
 
   const { data: pg } = useQuery({
     queryKey: ['listing', listingId],
@@ -209,6 +218,21 @@ export default function ManagePGDashboard() {
           pg
             ? `${pg.city?.name || 'PG'} • ₹${(pg.priceMin || 0).toLocaleString('en-IN')}/mo`
             : `Property #${listingId}`
+        }
+        rightSlot={
+          !isManager ? (
+            <PropertySwitcher
+              variant="pill"
+              allowAll={false}
+              valueId={Number(listingId) || undefined}
+              onSelectProperty={(nextPg) => {
+                if (nextPg && String(nextPg.id) !== listingId) {
+                  setSelectedListingId(nextPg.id);
+                  router.replace(`/(owner)/manage/${nextPg.id}` as any);
+                }
+              }}
+            />
+          ) : undefined
         }
       />
 

@@ -1,21 +1,29 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Alert, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Star, Check, X } from 'lucide-react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchOwnerReviews, moderateOwnerReview } from '../../src/services/ownerService';
 import { extractErrorMessage } from '../../src/services/api';
-import { ScreenHeader, EmptyState, StatusBadge } from '../../src/components';
+import { EmptyState, PropertySwitcher, ScreenHeader, StatusBadge } from '../../src/components';
 import { COLORS, SHADOWS } from '../../src/theme/tokens';
+import { useOwnerStore } from '../../src/store/ownerStore';
 
 export default function Reviews() {
   const queryClient = useQueryClient();
+  const { selectedListingId } = useOwnerStore();
   const [busyId, setBusyId] = useState<number | null>(null);
 
   const { data: reviews, isLoading, error, refetch, isRefetching } = useQuery({
     queryKey: ['owner-reviews'],
     queryFn: fetchOwnerReviews,
   });
+
+  const filteredReviews = useMemo(() => {
+    const list = reviews || [];
+    if (!selectedListingId) return list;
+    return list.filter((r: any) => Number(r.listingId || r.listing?.id) === selectedListingId);
+  }, [reviews, selectedListingId]);
 
   const handleModerate = async (reviewId: number, action: 'APPROVE' | 'REJECT') => {
     setBusyId(reviewId);
@@ -72,6 +80,7 @@ export default function Reviews() {
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas">
       <ScreenHeader title="Tenant Reviews" subtitle="Approve or moderate resident feedback" />
+      <PropertySwitcher variant="bar" />
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
@@ -83,7 +92,7 @@ export default function Reviews() {
         </View>
       ) : (
         <FlatList
-          data={reviews || []}
+          data={filteredReviews}
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderReview}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} />}

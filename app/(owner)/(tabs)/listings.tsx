@@ -4,15 +4,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { fetchOwnerListings } from '../../../src/services/ownerService';
 import { resolveImageUrl } from '../../../src/services/api';
-import { MapPin, MessageSquare, Eye, Building2, Plus, Search, BedDouble, Edit3, Settings } from 'lucide-react-native';
+import { MapPin, MessageSquare, Eye, Building2, Plus, Search, BedDouble, Edit3, Settings, Check } from 'lucide-react-native';
 import { Skeleton, ScreenHeader, StatusBadge, EmptyState } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../../src/store/authStore';
+import { useOwnerStore } from '../../../src/store/ownerStore';
 
 export default function OwnerListings() {
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { selectedListingId, setSelectedListingId } = useOwnerStore();
   const [search, setSearch] = useState('');
 
   const { data: listings, isLoading, error, refetch, isRefetching } = useQuery({
@@ -39,16 +41,31 @@ export default function OwnerListings() {
     );
     const location = `${item.locality?.name || item.areaLocality || ''}, ${item.city?.name || ''}`.replace(/^, /, '');
 
+    const isSelected = selectedListingId === item.id;
+
     return (
       <TouchableOpacity
-        className="bg-white rounded-3xl mb-4 overflow-hidden border border-neutral-200/80"
+        className={`bg-white rounded-3xl mb-4 overflow-hidden border ${
+          isSelected ? 'border-primary-600' : 'border-neutral-200/80'
+        }`}
         style={SHADOWS.card}
-        onPress={() => router.push(`/(owner)/manage/${item.id}`)}
+        onPress={() => {
+          setSelectedListingId(item.id);
+          router.push(`/(owner)/manage/${item.id}`);
+        }}
         activeOpacity={0.9}
       >
         {/* Property Visual Banner matching Screenshot 2-3 */}
         <View className="h-44 bg-neutral-100 relative">
           <Image source={{ uri: imageUrl }} className="w-full h-full" resizeMode="cover" />
+          <View className="absolute top-3 left-3 flex-row items-center gap-1.5">
+            {isSelected && (
+              <View className="bg-primary-600 px-2.5 py-1 rounded-full flex-row items-center gap-1">
+                <Check size={11} color="#fff" />
+                <Text className="text-[10px] font-black text-white uppercase">Active</Text>
+              </View>
+            )}
+          </View>
           <View className="absolute top-3 right-3">
             <StatusBadge label={item.status || 'PENDING'} />
           </View>
@@ -98,17 +115,31 @@ export default function OwnerListings() {
               </View>
             </View>
 
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row items-center gap-1.5">
               <TouchableOpacity
-                className="bg-neutral-100 border border-neutral-200 px-3 py-2 rounded-xl flex-row items-center gap-1"
+                className={`px-2.5 py-2 rounded-xl flex-row items-center gap-1 border ${
+                  isSelected ? 'bg-primary-50 border-primary-300' : 'bg-neutral-50 border-neutral-200'
+                }`}
+                onPress={() => setSelectedListingId(isSelected ? undefined : item.id)}
+              >
+                <Check size={12} color={isSelected ? COLORS.primary[700] : COLORS.neutral[600]} />
+                <Text className={`font-bold text-xs ${isSelected ? 'text-primary-700' : 'text-neutral-700'}`}>
+                  {isSelected ? 'Selected' : 'Set Active'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="bg-neutral-100 border border-neutral-200 px-2.5 py-2 rounded-xl flex-row items-center gap-1"
                 onPress={() => router.push(`/(owner)/edit-pg?listingId=${item.id}`)}
               >
                 <Edit3 size={13} color={COLORS.neutral[700]} />
                 <Text className="text-neutral-800 font-bold text-xs">Edit</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className="bg-primary-600 px-4 py-2 rounded-xl flex-row items-center gap-1"
-                onPress={() => router.push(`/(owner)/manage/${item.id}`)}
+                className="bg-primary-600 px-3 py-2 rounded-xl flex-row items-center gap-1"
+                onPress={() => {
+                  setSelectedListingId(item.id);
+                  router.push(`/(owner)/manage/${item.id}`);
+                }}
               >
                 <Settings size={13} color="#fff" />
                 <Text className="text-white font-bold text-xs">Manage</Text>

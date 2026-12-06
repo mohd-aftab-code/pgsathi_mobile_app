@@ -6,8 +6,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, BedDouble, Trash2, ChevronRight } from 'lucide-react-native';
 import { fetchListingRooms, deleteManageRoom } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
-import { ScreenHeader, EmptyState } from '../../../../src/components';
+import { ScreenHeader, EmptyState, PropertySwitcher } from '../../../../src/components';
 import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
+import { useOwnerStore } from '../../../../src/store/ownerStore';
 
 const QUICK_SHARING_TYPES = [
   { label: '+ Single sharing', type: 'SINGLE_ROOM' },
@@ -21,7 +22,9 @@ export default function RoomsManagement() {
   const router = useRouter();
   const segments = useSegments();
   const queryClient = useQueryClient();
-  const base = segments[0] === '(manager)' ? '/(manager)' : '/(owner)';
+  const isManager = segments[0] === '(manager)';
+  const base = isManager ? '/(manager)' : '/(owner)';
+  const setSelectedListingId = useOwnerStore((s) => s.setSelectedListingId);
 
   const { data: rooms, isLoading, error, refetch, isRefetching } = useQuery({
     queryKey: ['listing-rooms', id],
@@ -111,6 +114,20 @@ export default function RoomsManagement() {
           </TouchableOpacity>
         }
       />
+
+      {!isManager && (
+        <PropertySwitcher
+          variant="bar"
+          allowAll={false}
+          valueId={Number(id) || undefined}
+          onSelectProperty={(pg) => {
+            if (pg && String(pg.id) !== String(id)) {
+              setSelectedListingId(pg.id);
+              router.replace(`/(owner)/manage/${pg.id}/rooms` as any);
+            }
+          }}
+        />
+      )}
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">

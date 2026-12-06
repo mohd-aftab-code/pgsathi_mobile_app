@@ -12,7 +12,7 @@ import {
   Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useSegments } from 'expo-router';
+import { useLocalSearchParams, useRouter, useSegments } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Megaphone, Trash2, X, Users, ShieldCheck, Bell, MessageCircle } from 'lucide-react-native';
 import {
@@ -21,15 +21,19 @@ import {
   deleteManageAnnouncement,
 } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
-import { ScreenHeader } from '../../../../src/components';
+import { ScreenHeader, PropertySwitcher } from '../../../../src/components';
 import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
+import { useOwnerStore } from '../../../../src/store/ownerStore';
 
 type NoticeTab = 'ALL' | 'RECENT' | 'EARLIER';
 
 export default function Announcements() {
   const { id } = useLocalSearchParams();
+  const router = useRouter();
   const segments = useSegments();
-  const roleTag = segments[0] === '(manager)' ? 'Manager' : 'Owner';
+  const isManager = segments[0] === '(manager)';
+  const roleTag = isManager ? 'Manager' : 'Owner';
+  const setSelectedListingId = useOwnerStore((s) => s.setSelectedListingId);
   const listingIdStr = id ? String(id) : undefined;
   const queryClient = useQueryClient();
 
@@ -109,6 +113,20 @@ export default function Announcements() {
           </View>
         }
       />
+
+      {!isManager && (
+        <PropertySwitcher
+          variant="bar"
+          allowAll={false}
+          valueId={Number(id) || undefined}
+          onSelectProperty={(pg) => {
+            if (pg && String(pg.id) !== String(id)) {
+              setSelectedListingId(pg.id);
+              router.replace(`/(owner)/manage/${pg.id}/announcements` as any);
+            }
+          }}
+        />
+      )}
 
       {/* Underline Tabs matching Screenshot 1 */}
       <View className="bg-white border-b border-neutral-200 flex-row px-5">

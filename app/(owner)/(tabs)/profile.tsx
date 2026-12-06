@@ -41,8 +41,9 @@ import {
 import { updateAccountProfile } from '../../../src/services/listingService';
 import { fetchOwnerListings, updateAccountPreferences } from '../../../src/services/ownerService';
 import { extractErrorMessage, WEB_URL } from '../../../src/services/api';
-import { BrandLogo } from '../../../src/components';
+import { BrandLogo, PropertySwitcher } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
+import { useOwnerStore } from '../../../src/store/ownerStore';
 
 export default function OwnerProfile() {
   const { user, logout, updateUser } = useAuthStore();
@@ -85,7 +86,8 @@ export default function OwnerProfile() {
     queryFn: fetchOwnerListings,
   });
 
-  const firstListing = listings?.[0];
+  const { selectedListingId } = useOwnerStore();
+  const activeListing = (listings || []).find((l: any) => l.id === selectedListingId) || listings?.[0];
   const fieldsCompleted = [user?.name, user?.phone, user?.email, user?.whatsappNumber].filter(Boolean).length;
   const completionPct = Math.round((fieldsCompleted / 4) * 100);
 
@@ -160,9 +162,9 @@ export default function OwnerProfile() {
               <Text className="text-xl font-black text-neutral-900" numberOfLines={1}>
                 {user?.name || 'PG Owner'}
               </Text>
-              {firstListing && (
+              {activeListing && (
                 <Text className="text-xs text-neutral-500 font-medium mt-0.5" numberOfLines={1}>
-                  {firstListing.title}
+                  {activeListing.title}
                 </Text>
               )}
               <Text className="text-xs text-neutral-600 font-semibold mt-0.5">
@@ -261,10 +263,13 @@ export default function OwnerProfile() {
         </View>
 
         {/* My PG */}
-        <Text className="text-sm font-black text-neutral-900 mb-2.5 px-1">My PG</Text>
+        <View className="flex-row items-center justify-between mb-2.5 px-1">
+          <Text className="text-sm font-black text-neutral-900">My PG</Text>
+          {(listings || []).length > 1 && <PropertySwitcher variant="pill" allowAll={false} />}
+        </View>
         <View className="bg-white rounded-3xl border border-neutral-200/80 overflow-hidden mb-5" style={SHADOWS.card}>
           <TouchableOpacity
-            onPress={() => router.push((firstListing ? `/(owner)/edit-pg?listingId=${firstListing.id}` : '/(owner)/add-pg') as any)}
+            onPress={() => router.push((activeListing ? `/(owner)/edit-pg?listingId=${activeListing.id}` : '/(owner)/add-pg') as any)}
             className="p-4 flex-row items-center justify-between border-b border-neutral-100"
           >
             <View className="flex-row items-center flex-1 pr-2">
@@ -274,7 +279,7 @@ export default function OwnerProfile() {
               <View className="flex-1">
                 <Text className="text-sm font-bold text-neutral-900">PG details</Text>
                 <Text className="text-xs text-neutral-500 mt-0.5" numberOfLines={1}>
-                  {firstListing ? `${firstListing.title} · photos, amenities & rent` : 'Set up your first PG listing'}
+                  {activeListing ? `${activeListing.title} · photos, amenities & rent` : 'Set up your first PG listing'}
                 </Text>
               </View>
             </View>
@@ -294,9 +299,9 @@ export default function OwnerProfile() {
             <ChevronRight size={17} color={COLORS.neutral[400]} />
           </TouchableOpacity>
 
-          {firstListing && (
+          {activeListing && (
             <TouchableOpacity
-              onPress={() => router.push(`/(owner)/manage/${firstListing.id}/staff` as any)}
+              onPress={() => router.push(`/(owner)/manage/${activeListing.id}/staff` as any)}
               className="p-4 flex-row items-center justify-between"
             >
               <View className="flex-row items-center">
@@ -305,7 +310,7 @@ export default function OwnerProfile() {
                 </View>
                 <View>
                   <Text className="text-sm font-bold text-neutral-900">PG Managers & Staff</Text>
-                  <Text className="text-xs text-neutral-500 mt-0.5">Grant branch access & manage salaries</Text>
+                  <Text className="text-xs text-neutral-500 mt-0.5">{activeListing.title} · branch access &amp; salaries</Text>
                 </View>
               </View>
               <ChevronRight size={17} color={COLORS.neutral[400]} />

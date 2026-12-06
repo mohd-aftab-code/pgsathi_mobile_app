@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, Alert, RefreshControl, Modal, TextInput, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
@@ -11,10 +11,11 @@ import {
 } from '../../src/services/ownerService';
 import { extractErrorMessage } from '../../src/services/api';
 import { Wrench, CheckCircle2, Building2, Plus, X } from 'lucide-react-native';
-import { Skeleton, ScreenHeader, EmptyState, StatusBadge } from '../../src/components';
+import { PropertySwitcher, Skeleton, ScreenHeader, EmptyState, StatusBadge } from '../../src/components';
 import { COLORS, SHADOWS } from '../../src/theme/tokens';
 import { formatDistanceToNow } from 'date-fns';
 import { useAuthStore } from '../../src/store/authStore';
+import { useOwnerStore } from '../../src/store/ownerStore';
 
 type TabFilter = 'ALL' | 'OPEN' | 'RESOLVED';
 
@@ -22,14 +23,29 @@ export default function ComplaintsScreen() {
   const { listingId } = useLocalSearchParams();
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { selectedListingId, setSelectedListingId } = useOwnerStore();
+
+  useEffect(() => {
+    const paramId = Number(Array.isArray(listingId) ? listingId[0] : listingId);
+    if (paramId && !Number.isNaN(paramId)) {
+      setSelectedListingId(paramId);
+    }
+  }, [listingId, setSelectedListingId]);
+
+  const effectiveListingId = selectedListingId ? String(selectedListingId) : undefined;
+
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [tab, setTab] = useState<TabFilter>('ALL');
   const [logModal, setLogModal] = useState(false);
   const [logTitle, setLogTitle] = useState('');
   const [logDesc, setLogDesc] = useState('');
   const [logCat, setLogCat] = useState('PLUMBING');
-  const [logListingId, setLogListingId] = useState<number | null>(listingId ? Number(listingId) : null);
+  const [logListingId, setLogListingId] = useState<number | null>(selectedListingId || null);
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    if (selectedListingId) setLogListingId(selectedListingId);
+  }, [selectedListingId]);
 
   const { data: listings } = useQuery({
     queryKey: ['owner-listings'],
@@ -38,8 +54,8 @@ export default function ComplaintsScreen() {
   });
 
   const { data: complaints, isLoading, error, refetch, isRefetching } = useQuery({
-    queryKey: ['manager-complaints', listingId],
-    queryFn: () => fetchManagerComplaints(listingId as string | undefined),
+    queryKey: ['manager-complaints', effectiveListingId],
+    queryFn: () => fetchManagerComplaints(effectiveListingId),
     enabled: isAuthenticated,
   });
 
@@ -165,6 +181,8 @@ export default function ComplaintsScreen() {
           </TouchableOpacity>
         }
       />
+
+      <PropertySwitcher variant="bar" />
 
       <View className="bg-white border-b border-neutral-200 flex-row px-5">
         {(['ALL', 'OPEN', 'RESOLVED'] as TabFilter[]).map((t) => {

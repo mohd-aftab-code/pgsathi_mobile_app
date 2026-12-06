@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchManagerTenants, updateManageTenant } from '../../../src/services/ownerService';
+import { fetchManagerTenants, fetchOwnerListings, updateManageTenant } from '../../../src/services/ownerService';
 import { extractErrorMessage, buildWhatsAppUrl } from '../../../src/services/api';
 import {
   Phone,
@@ -33,10 +33,11 @@ import {
   Check,
   Plus,
 } from 'lucide-react-native';
-import { Skeleton, ScreenHeader } from '../../../src/components';
+import { PropertySwitcher, Skeleton, ScreenHeader } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
 import { format } from 'date-fns';
 import { useAuthStore } from '../../../src/store/authStore';
+import { useOwnerStore } from '../../../src/store/ownerStore';
 
 type TabKey = 'ALL' | 'PAID' | 'DUE' | 'VACATED' | 'SINGLE' | 'SHARING';
 type SortKey = 'BED' | 'NEWEST' | 'NAME' | 'RENT_DESC' | 'DUE_FIRST';
@@ -63,6 +64,24 @@ export default function TenantsScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { selectedListingId, setSelectedListingId } = useOwnerStore();
+
+  useEffect(() => {
+    const paramId = Number(Array.isArray(listingId) ? listingId[0] : listingId);
+    if (paramId && !Number.isNaN(paramId)) {
+      setSelectedListingId(paramId);
+    }
+  }, [listingId, setSelectedListingId]);
+
+  const effectiveListingId = selectedListingId ? String(selectedListingId) : undefined;
+
+  const { data: listings } = useQuery({
+    queryKey: ['owner-listings'],
+    queryFn: fetchOwnerListings,
+    enabled: isAuthenticated,
+  });
+
+  const addTargetId = effectiveListingId || (listings?.[0]?.id ? String(listings[0].id) : undefined);
 
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<TabKey>('ALL');
@@ -70,8 +89,8 @@ export default function TenantsScreen() {
   const [sortModalOpen, setSortModalOpen] = useState(false);
 
   const { data: tenants, isLoading, error, refetch, isRefetching } = useQuery({
-    queryKey: ['manager-tenants', listingId],
-    queryFn: () => fetchManagerTenants(listingId as string | undefined),
+    queryKey: ['manager-tenants', effectiveListingId],
+    queryFn: () => fetchManagerTenants(effectiveListingId),
     enabled: isAuthenticated,
   });
 
@@ -308,9 +327,9 @@ export default function TenantsScreen() {
             >
               <ArrowUpDown size={16} color={COLORS.neutral[700]} />
             </TouchableOpacity>
-            {listingId ? (
+            {addTargetId ? (
               <TouchableOpacity
-                onPress={() => router.push(`/(owner)/manage/${listingId}/add-tenant` as any)}
+                onPress={() => router.push(`/(owner)/manage/${addTargetId}/add-tenant` as any)}
                 className="w-9 h-9 rounded-full bg-primary-600 items-center justify-center"
               >
                 <Plus size={18} color="#fff" />
@@ -319,6 +338,8 @@ export default function TenantsScreen() {
           </View>
         }
       />
+
+      <PropertySwitcher variant="bar" />
 
       {/* Rounded Search Input */}
       <View className="bg-white px-4 pt-3 pb-2 border-b border-neutral-100">

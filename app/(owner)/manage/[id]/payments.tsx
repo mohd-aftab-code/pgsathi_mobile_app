@@ -12,7 +12,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter, useSegments } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, IndianRupee, Trash2, X, Wallet, Landmark, Banknote, RefreshCw } from 'lucide-react-native';
 import {
@@ -22,13 +22,18 @@ import {
   voidManagePayment,
 } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
-import { ScreenHeader } from '../../../../src/components';
+import { ScreenHeader, PropertySwitcher } from '../../../../src/components';
 import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
+import { useOwnerStore } from '../../../../src/store/ownerStore';
 
 type ModeTab = 'ALL' | 'UPI' | 'CASH' | 'BANK_TRANSFER';
 
 export default function Payments() {
   const { id } = useLocalSearchParams();
+  const router = useRouter();
+  const segments = useSegments();
+  const isManager = segments[0] === '(manager)';
+  const setSelectedListingId = useOwnerStore((s) => s.setSelectedListingId);
   const queryClient = useQueryClient();
 
   const [activeModeTab, setActiveModeTab] = useState<ModeTab>('ALL');
@@ -156,6 +161,20 @@ export default function Payments() {
           </TouchableOpacity>
         }
       />
+
+      {!isManager && (
+        <PropertySwitcher
+          variant="bar"
+          allowAll={false}
+          valueId={Number(id) || undefined}
+          onSelectProperty={(pg) => {
+            if (pg && String(pg.id) !== String(id)) {
+              setSelectedListingId(pg.id);
+              router.replace(`/(owner)/manage/${pg.id}/payments` as any);
+            }
+          }}
+        />
+      )}
 
       {/* Summary & UPI/Cash Underline Tabs matching Screenshots 45-47 */}
       <View className="bg-white border-b border-neutral-200 px-5 pt-4">

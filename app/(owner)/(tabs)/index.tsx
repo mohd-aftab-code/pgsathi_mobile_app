@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuthStore } from '../../../src/store/authStore';
+import { useOwnerStore } from '../../../src/store/ownerStore';
 import {
   TrendingUp,
   Users,
@@ -43,14 +44,18 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchOwnerAnalytics } from '../../../src/services/ownerService';
 import { fetchNotifications } from '../../../src/services/listingService';
 import { WEB_URL, buildWhatsAppUrl } from '../../../src/services/api';
-import { BrandLogo, Skeleton, StatusBadge } from '../../../src/components';
+import { BrandLogo, PropertySwitcher, Skeleton, StatusBadge } from '../../../src/components';
 import { COLORS, GRADIENTS, SHADOWS } from '../../../src/theme/tokens';
 import * as Haptics from 'expo-haptics';
 
 export default function OwnerDashboard() {
   const { user, logout, isAuthenticated } = useAuthStore();
   const router = useRouter();
-  const [selectedListingId, setSelectedListingId] = useState<number | undefined>(undefined);
+  const { selectedListingId, setSelectedListingId, hydrated, hydrateSelectedListing } = useOwnerStore();
+
+  useEffect(() => {
+    if (!hydrated) hydrateSelectedListing();
+  }, [hydrated, hydrateSelectedListing]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [skipProfileNudge, setSkipProfileNudge] = useState(false);
@@ -187,15 +192,9 @@ export default function OwnerDashboard() {
               <BrandLogo variant="icon" width={36} height={36} />
             </View>
             <View className="flex-1">
-              <Text className="text-lg font-black text-neutral-900 tracking-tight" numberOfLines={1}>
-                {activeListing?.title || 'PG Sathi Owner'}
-              </Text>
-              <Text className="text-[11px] font-semibold text-neutral-500" numberOfLines={1}>
-                {listings.length > 0
-                  ? `${listings.length} Propert${listings.length === 1 ? 'y' : 'ies'} • Command Center`
-                  : 'Welcome back, ' + (user?.name || 'Owner')}
-              </Text>
-            </View>
+            <PropertySwitcher variant="headerTitle" />
+          </View>
+
           </View>
 
           <View className="flex-row items-center gap-1.5">
@@ -531,27 +530,53 @@ export default function OwnerDashboard() {
                 <Text className="text-xs font-bold text-primary-600">View All →</Text>
               </TouchableOpacity>
             </View>
-            {cc.perPgRows.slice(0, 3).map((pg: any) => (
-              <TouchableOpacity
-                key={pg.id}
-                onPress={() => handleNavigate(`/(owner)/manage/${pg.id}`)}
-                className="bg-white rounded-2xl p-4 mb-2.5 border border-neutral-200/80"
-                style={SHADOWS.card}
-              >
-                <View className="flex-row justify-between items-center mb-2">
-                  <Text className="font-extrabold text-neutral-900 text-sm flex-1 pr-2" numberOfLines={1}>{pg.title}</Text>
-                  <StatusBadge label={pg.status} />
+            {cc.perPgRows.slice(0, 4).map((pg: any) => {
+              const isSelected = selectedListingId === pg.id;
+              return (
+                <View
+                  key={pg.id}
+                  className={`bg-white rounded-2xl p-4 mb-2.5 border ${
+                    isSelected ? 'border-primary-600 bg-primary-50/20' : 'border-neutral-200/80'
+                  }`}
+                  style={SHADOWS.card}
+                >
+                  <TouchableOpacity onPress={() => handleNavigate(`/(owner)/manage/${pg.id}`)}>
+                    <View className="flex-row justify-between items-center mb-2">
+                      <Text className="font-extrabold text-neutral-900 text-sm flex-1 pr-2" numberOfLines={1}>
+                        {pg.title}
+                      </Text>
+                      <StatusBadge label={pg.status} />
+                    </View>
+                    <View className="flex-row justify-between items-center pt-2 border-t border-neutral-100">
+                      <Text className="text-xs text-neutral-500 font-semibold">
+                        Beds: <Text className="text-neutral-900 font-bold">{pg.occupied}/{pg.beds}</Text> ({pg.occupancyPct}%)
+                      </Text>
+                      <Text className="text-xs text-neutral-500 font-semibold">
+                        Collected: <Text className="text-green-700 font-bold">₹{pg.collected.toLocaleString('en-IN')}</Text>
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                  <View className="flex-row items-center gap-2 mt-3 pt-2.5 border-t border-neutral-100">
+                    <TouchableOpacity
+                      onPress={() => setSelectedListingId(isSelected ? undefined : pg.id)}
+                      className={`flex-1 py-2 rounded-xl items-center border ${
+                        isSelected ? 'bg-primary-600 border-primary-600' : 'bg-neutral-50 border-neutral-200'
+                      }`}
+                    >
+                      <Text className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-neutral-700'}`}>
+                        {isSelected ? 'Active Property' : 'Switch to PG'}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => handleNavigate(`/(owner)/manage/${pg.id}`)}
+                      className="flex-1 py-2 rounded-xl items-center bg-primary-50 border border-primary-200"
+                    >
+                      <Text className="text-xs font-bold text-primary-700">Manage PG →</Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
-                <View className="flex-row justify-between items-center pt-2 border-t border-neutral-100">
-                  <Text className="text-xs text-neutral-500 font-semibold">
-                    Beds: <Text className="text-neutral-900 font-bold">{pg.occupied}/{pg.beds}</Text> ({pg.occupancyPct}%)
-                  </Text>
-                  <Text className="text-xs text-neutral-500 font-semibold">
-                    Collected: <Text className="text-green-700 font-bold">₹{pg.collected.toLocaleString('en-IN')}</Text>
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            ))}
+              );
+            })}
           </View>
         )}
       </ScrollView>

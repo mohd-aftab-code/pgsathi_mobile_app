@@ -6,14 +6,17 @@ import { useLocalSearchParams, useRouter, useSegments } from 'expo-router';
 import { Users, Calendar, Infinity, ArrowDownLeft, ArrowUpRight, Plus, Zap, PiggyBank, ChevronLeft, ChevronRight, Landmark } from 'lucide-react-native';
 import { useQuery } from '@tanstack/react-query';
 import { fetchManageReports, fetchManagePayments } from '../../../../src/services/ownerService';
-import { ScreenHeader } from '../../../../src/components';
+import { ScreenHeader, PropertySwitcher } from '../../../../src/components';
 import { COLORS, GRADIENTS, SHADOWS } from '../../../../src/theme/tokens';
+import { useOwnerStore } from '../../../../src/store/ownerStore';
 
 export default function ReportsScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const segments = useSegments();
-  const base = segments[0] === '(manager)' ? '/(manager)' : '/(owner)';
+  const isManager = segments[0] === '(manager)';
+  const base = isManager ? '/(manager)' : '/(owner)';
+  const setSelectedListingId = useOwnerStore((s) => s.setSelectedListingId);
   const listingIdStr = id ? String(id) : undefined;
   const [selectedMonthIdx, setSelectedMonthIdx] = useState<number | null>(null);
 
@@ -72,6 +75,20 @@ export default function ReportsScreen() {
         title="Revenue"
         subtitle={cur.month ? `${cur.month} Financial Overview` : 'Income, expenses & occupancy'}
       />
+
+      {!isManager && (
+        <PropertySwitcher
+          variant="bar"
+          allowAll={false}
+          valueId={Number(id) || undefined}
+          onSelectProperty={(pg) => {
+            if (pg && String(pg.id) !== String(id)) {
+              setSelectedListingId(pg.id);
+              router.replace(`/(owner)/manage/${pg.id}/reports` as any);
+            }
+          }}
+        />
+      )}
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">

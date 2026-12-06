@@ -33,8 +33,9 @@ import {
 } from 'lucide-react-native';
 import { fetchManageBills, generateMonthlyBills, updateManageBill } from '../../../../src/services/ownerService';
 import { extractErrorMessage, buildWhatsAppUrl } from '../../../../src/services/api';
-import { ScreenHeader, EmptyState } from '../../../../src/components';
+import { ScreenHeader, EmptyState, PropertySwitcher } from '../../../../src/components';
 import { COLORS, GRADIENTS, SHADOWS } from '../../../../src/theme/tokens';
+import { useOwnerStore } from '../../../../src/store/ownerStore';
 
 type FilterTab = 'ALL' | 'PAID' | 'PENDING';
 
@@ -43,7 +44,9 @@ export default function RentBills() {
   const router = useRouter();
   const segments = useSegments();
   const queryClient = useQueryClient();
-  const base = segments[0] === '(manager)' ? '/(manager)' : '/(owner)';
+  const isManager = segments[0] === '(manager)';
+  const base = isManager ? '/(manager)' : '/(owner)';
+  const setSelectedListingId = useOwnerStore((s) => s.setSelectedListingId);
   const [generating, setGenerating] = useState(false);
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<FilterTab>('ALL');
@@ -282,6 +285,20 @@ export default function RentBills() {
           </View>
         }
       />
+
+      {!isManager && (
+        <PropertySwitcher
+          variant="bar"
+          allowAll={false}
+          valueId={Number(id) || undefined}
+          onSelectProperty={(pg) => {
+            if (pg && String(pg.id) !== String(id)) {
+              setSelectedListingId(pg.id);
+              router.replace(`/(owner)/manage/${pg.id}/bills` as any);
+            }
+          }}
+        />
+      )}
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">

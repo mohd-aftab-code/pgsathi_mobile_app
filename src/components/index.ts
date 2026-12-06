@@ -4,3 +4,4 @@ export { ScreenHeader } from './ScreenHeader';
 export { StatCard } from './StatCard';
 export { StatusBadge } from './StatusBadge';
 export { EmptyState } from './EmptyState';
+export { PropertySwitcher } from './PropertySwitcher';

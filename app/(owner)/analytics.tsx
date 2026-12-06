@@ -6,15 +6,17 @@ import { TrendingUp, Users, Eye, Building2, ArrowDownLeft, ArrowUpRight, Zap } f
 import { useQuery } from '@tanstack/react-query';
 import { fetchOwnerAnalytics } from '../../src/services/ownerService';
 import { useAuthStore } from '../../src/store/authStore';
-import { ScreenHeader } from '../../src/components';
+import { useOwnerStore } from '../../src/store/ownerStore';
+import { PropertySwitcher, ScreenHeader } from '../../src/components';
 import { COLORS, GRADIENTS, SHADOWS } from '../../src/theme/tokens';
 
 export default function Analytics() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { selectedListingId } = useOwnerStore();
 
   const { data: analytics, isLoading, error, refetch, isRefetching } = useQuery({
-    queryKey: ['owner-analytics'],
-    queryFn: () => fetchOwnerAnalytics(),
+    queryKey: ['owner-analytics', selectedListingId],
+    queryFn: () => fetchOwnerAnalytics(selectedListingId),
     enabled: isAuthenticated,
   });
 
@@ -27,6 +29,7 @@ export default function Analytics() {
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
       <ScreenHeader title="Revenue & Analytics" subtitle="Views, cashflow & 6-month conversion" />
+      <PropertySwitcher variant="bar" />
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">

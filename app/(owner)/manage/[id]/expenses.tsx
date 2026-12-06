@@ -11,18 +11,23 @@ import {
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter, useSegments } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, TrendingDown, X, Trash2 } from 'lucide-react-native';
 import { fetchManageExpenses, createManageExpense, deleteManageExpense } from '../../../../src/services/ownerService';
 import { extractErrorMessage } from '../../../../src/services/api';
-import { ScreenHeader, EmptyState } from '../../../../src/components';
+import { ScreenHeader, EmptyState, PropertySwitcher } from '../../../../src/components';
 import { COLORS, SHADOWS } from '../../../../src/theme/tokens';
+import { useOwnerStore } from '../../../../src/store/ownerStore';
 
 const CATEGORIES = ['MAINTENANCE', 'ELECTRICITY', 'WATER', 'FOOD', 'SALARY', 'OTHER'];
 
 export default function Expenses() {
   const { id } = useLocalSearchParams();
+  const router = useRouter();
+  const segments = useSegments();
+  const isManager = segments[0] === '(manager)';
+  const setSelectedListingId = useOwnerStore((s) => s.setSelectedListingId);
   const queryClient = useQueryClient();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -96,6 +101,20 @@ export default function Expenses() {
           </TouchableOpacity>
         }
       />
+
+      {!isManager && (
+        <PropertySwitcher
+          variant="bar"
+          allowAll={false}
+          valueId={Number(id) || undefined}
+          onSelectProperty={(pg) => {
+            if (pg && String(pg.id) !== String(id)) {
+              setSelectedListingId(pg.id);
+              router.replace(`/(owner)/manage/${pg.id}/expenses` as any);
+            }
+          }}
+        />
+      )}
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
