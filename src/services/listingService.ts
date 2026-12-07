@@ -77,8 +77,11 @@ export const submitListingLead = async (payload: {
   phone: string;
   message?: string;
   moveInDate?: string;
+  roomName?: string;
+  bedName?: string;
+  monthlyRent?: number;
 }) => {
-  const response = await api.post('/leads', { ...payload, source: 'MOBILE_APP' });
+  const response = await api.post('/leads', { ...payload, source: 'APP' });
   return response.data;
 };
 

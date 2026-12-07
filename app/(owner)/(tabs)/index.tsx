@@ -119,12 +119,12 @@ export default function OwnerDashboard() {
 
   const handleSharePg = async () => {
     const title = activeListing?.title || 'our PG on PGSathi';
-    const url = activeListing?.slug ? `${WEB_URL}/pg/${activeListing.slug}` : WEB_URL;
+    const url = activeListing?.id ? `${WEB_URL}/pg/${activeListing.id}` : WEB_URL;
     await Share.share({
-      message: `Check out ${title} on PG Sathi! View rooms, amenities & book beds directly: ${url}`,
+      message: `Check out ${title} on PG Sathi! View live rooms, vacant beds, rent & send a booking request directly: ${url}`,
     });
   };
-  const activeShareUrl = activeListing?.slug ? `${WEB_URL}/pg/${activeListing.slug}` : WEB_URL;
+  const activeShareUrl = activeListing?.id ? `${WEB_URL}/pg/${activeListing.id}` : WEB_URL;
 
   const sendWhatsAppReminder = (tenant: any) => {
     const cleanPhone = String(tenant.phone || '').replace(/\D/g, '');
@@ -720,38 +720,59 @@ export default function OwnerDashboard() {
               </TouchableOpacity>
             </View>
 
-            <View className="bg-primary-50/50 border border-primary-100 rounded-3xl p-5 my-3 items-center">
+            <View className="bg-primary-50/50 border border-primary-100 rounded-3xl p-5 my-2 items-center">
               <Image
                 source={{ uri: `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(activeShareUrl)}` }}
                 style={{ width: 200, height: 200 }}
                 resizeMode="contain"
               />
+              <View className="mt-3 flex-row items-center gap-2">
+                {activeListing?.id ? (
+                  <View className="bg-white border border-primary-200 px-2.5 py-1 rounded-full">
+                    <Text className="text-[10px] font-black text-primary-700">PG ID #{activeListing.id}</Text>
+                  </View>
+                ) : null}
+                <View className="bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                  <Text className="text-[10px] font-bold text-emerald-700">
+                    {vacantBeds} bed{vacantBeds === 1 ? '' : 's'} vacant
+                  </Text>
+                </View>
+              </View>
             </View>
 
             <Text className="text-xs text-neutral-500 text-center mb-4" numberOfLines={1}>
               {activeShareUrl}
             </Text>
 
-            <View className="flex-row gap-3 w-full">
+            <View className="flex-row gap-2.5 w-full mb-2.5">
               <TouchableOpacity
                 onPress={handleSharePg}
-                className="flex-1 bg-primary-600 py-3.5 rounded-2xl flex-row items-center justify-center gap-2"
+                className="flex-1 bg-primary-600 py-3 rounded-2xl flex-row items-center justify-center gap-1.5"
               >
-                <Share2 size={16} color="#fff" />
-                <Text className="text-white font-bold text-sm">Share Link</Text>
+                <Share2 size={15} color="#fff" />
+                <Text className="text-white font-bold text-xs">Share QR Link</Text>
               </TouchableOpacity>
-              {manageBaseId && (
-                <TouchableOpacity
-                  onPress={() => {
-                    setQrModalOpen(false);
-                    handleNavigate(`/(owner)/manage/${manageBaseId}/rooms`);
-                  }}
-                  className="flex-1 bg-neutral-100 py-3.5 rounded-2xl items-center justify-center"
-                >
-                  <Text className="text-neutral-800 font-bold text-sm">View Rooms</Text>
-                </TouchableOpacity>
-              )}
+              <TouchableOpacity
+                onPress={() => {
+                  setQrModalOpen(false);
+                  Linking.openURL(activeShareUrl);
+                }}
+                className="flex-1 bg-neutral-900 py-3 rounded-2xl items-center justify-center"
+              >
+                <Text className="text-white font-bold text-xs">Open Scanned Page</Text>
+              </TouchableOpacity>
             </View>
+            {manageBaseId && (
+              <TouchableOpacity
+                onPress={() => {
+                  setQrModalOpen(false);
+                  handleNavigate(`/(owner)/manage/${manageBaseId}/rooms`);
+                }}
+                className="w-full bg-neutral-100 py-3 rounded-2xl items-center justify-center"
+              >
+                <Text className="text-neutral-800 font-bold text-xs">Manage Rooms &amp; Vacant Beds</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </Modal>

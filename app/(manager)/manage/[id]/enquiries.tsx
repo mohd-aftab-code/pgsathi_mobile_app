@@ -72,8 +72,13 @@ export default function ManagerEnquiries() {
         </View>
 
         {item.message ? (
-          <View className="bg-neutral-50 p-2.5 rounded-lg border border-neutral-100 mb-3">
-            <Text className="text-xs text-neutral-600 italic">"{item.message}"</Text>
+          <View className="bg-neutral-50 p-2.5 rounded-xl border border-neutral-100 mb-3">
+            {String(item.message).includes('Booking Request') && (
+              <View className="self-start bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full mb-1">
+                <Text className="text-[9px] font-black text-emerald-700 uppercase">ROOM BOOKING</Text>
+              </View>
+            )}
+            <Text className="text-xs text-neutral-700 leading-4">{item.message}</Text>
           </View>
         ) : null}
 

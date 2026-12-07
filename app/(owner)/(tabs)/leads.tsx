@@ -112,15 +112,22 @@ export default function OwnerLeads() {
         </View>
 
         <View className="bg-neutral-50 rounded-xl p-2.5 border border-neutral-100 mb-2.5">
-          <View className="flex-row items-center gap-1.5">
-            <Building2 size={12} color={COLORS.primary[600]} />
-            <Text className="text-neutral-900 font-bold text-[11px] flex-1" numberOfLines={1}>
-              {item.listing?.title || 'PG Inquiry'}
-            </Text>
+          <View className="flex-row items-center justify-between gap-2">
+            <View className="flex-row items-center gap-1.5 flex-1">
+              <Building2 size={12} color={COLORS.primary[600]} />
+              <Text className="text-neutral-900 font-bold text-[11px] flex-1" numberOfLines={1}>
+                {item.listing?.title || 'PG Inquiry'}
+              </Text>
+            </View>
+            {String(item.message || '').includes('Booking Request') && (
+              <View className="bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                <Text className="text-[9px] font-black text-emerald-700 uppercase">ROOM BOOKING</Text>
+              </View>
+            )}
           </View>
           {item.message ? (
-            <Text className="text-[11px] text-neutral-600 italic mt-1" numberOfLines={2}>
-              "{item.message}"
+            <Text className="text-[11px] text-neutral-700 mt-1 leading-4" numberOfLines={4}>
+              {item.message}
             </Text>
           ) : null}
         </View>

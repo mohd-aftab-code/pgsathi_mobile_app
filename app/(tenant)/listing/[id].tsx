@@ -75,6 +75,9 @@ export default function ListingDetails() {
   const [leadName, setLeadName] = useState(user?.name || '');
   const [leadPhone, setLeadPhone] = useState(user?.phone || '');
   const [leadMessage, setLeadMessage] = useState('');
+  const [selectedRoom, setSelectedRoom] = useState<any>(null);
+  const [selectedBedName, setSelectedBedName] = useState<string>('');
+  const [moveInDate, setMoveInDate] = useState(new Date(Date.now() + 86400000).toISOString().split('T')[0]);
   const [visitDate, setVisitDate] = useState(new Date(Date.now() + 86400000).toISOString().split('T')[0]);
   const [rating, setRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
@@ -115,10 +118,17 @@ export default function ListingDetails() {
     Linking.openURL(url);
   };
 
+  const openRoomBooking = (room: any, bedName?: string) => {
+    setSelectedRoom(room);
+    setSelectedBedName(bedName || room?.vacantBeds?.[0]?.name || '');
+    setEnquiryModal(true);
+  };
+
   const handleSubmitLead = async () => {
     if (!leadName.trim() || leadPhone.replace(/\D/g, '').length !== 10) {
       return Alert.alert('Invalid Input', 'Please enter your name and valid 10-digit phone number.');
     }
+    const isBooking = Boolean(selectedRoom);
     setSubmitting(true);
     try {
       await submitListingLead({
@@ -126,9 +136,21 @@ export default function ListingDetails() {
         name: leadName.trim(),
         phone: leadPhone.replace(/\D/g, ''),
         message: leadMessage.trim() || undefined,
+        moveInDate: isBooking ? moveInDate.trim() || undefined : undefined,
+        roomName: selectedRoom?.name,
+        bedName: isBooking && selectedBedName ? selectedBedName : undefined,
+        monthlyRent: selectedRoom?.price ? Number(selectedRoom.price) : undefined,
       });
       setEnquiryModal(false);
-      Alert.alert('Enquiry Sent', 'The PG owner has received your enquiry and will contact you soon.');
+      setSelectedRoom(null);
+      setSelectedBedName('');
+      setLeadMessage('');
+      Alert.alert(
+        isBooking ? 'Booking Request Sent' : 'Enquiry Sent',
+        isBooking
+          ? 'Your vacant room booking request is visible in the owner\'s Enquiries inbox.'
+          : 'The PG owner has received your enquiry and will contact you soon.'
+      );
     } catch (err: any) {
       Alert.alert('Error', extractErrorMessage(err, 'Failed to submit enquiry'));
     } finally {
@@ -378,7 +400,11 @@ export default function ListingDetails() {
               <Text className="text-white font-bold text-sm">Schedule Visit</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => setEnquiryModal(true)}
+              onPress={() => {
+                setSelectedRoom(null);
+                setSelectedBedName('');
+                setEnquiryModal(true);
+              }}
               className="flex-1 bg-primary-100 border border-primary-200 py-3.5 rounded-xl flex-row items-center justify-center gap-2"
             >
               <MessageSquare size={16} color={COLORS.primary[700]} />
@@ -428,22 +454,62 @@ export default function ListingDetails() {
           {/* Rooms & Availability */}
           {pg.rooms && pg.rooms.length > 0 && (
             <View className="bg-white rounded-3xl p-5 mb-4 border border-neutral-200/80" style={SHADOWS.card}>
-              <Text className="text-lg font-black text-neutral-900 mb-3">Rooms & Availability</Text>
-              {pg.rooms.map((r: any) => (
-                <View key={r.id} className="bg-neutral-50 border border-neutral-200 rounded-xl p-3.5 mb-2 flex-row justify-between items-center">
-                  <View className="flex-row items-center gap-3">
-                    <BedDouble size={18} color={COLORS.primary[600]} />
-                    <View>
-                      <Text className="font-bold text-neutral-900 text-sm">Room {r.name}</Text>
-                      <Text className="text-xs text-neutral-500">{r.type?.replace(/_/g, ' ')}</Text>
+              <View className="flex-row justify-between items-center mb-3">
+                <Text className="text-lg font-black text-neutral-900">Rooms & Availability</Text>
+                {typeof pg.availableBeds === 'number' && (
+                  <View className={`px-2.5 py-1 rounded-full ${pg.availableBeds > 0 ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                    <Text className={`text-[11px] font-bold ${pg.availableBeds > 0 ? 'text-green-700' : 'text-red-600'}`}>
+                      {pg.availableBeds > 0 ? `${pg.availableBeds} vacant beds` : 'Full'}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              {pg.rooms.map((r: any) => {
+                const freeBeds = Number(r.freeBeds ?? 0);
+                const vacantBedsList = Array.isArray(r.vacantBeds) ? r.vacantBeds : [];
+                return (
+                  <View key={r.id} className="bg-neutral-50 border border-neutral-200 rounded-2xl p-3.5 mb-2.5">
+                    <View className="flex-row justify-between items-center">
+                      <View className="flex-row items-center gap-3 flex-1 pr-2">
+                        <BedDouble size={18} color={COLORS.primary[600]} />
+                        <View className="flex-1">
+                          <Text className="font-bold text-neutral-900 text-sm">
+                            Room {r.name}{r.floor !== undefined && r.floor !== null ? ` · Floor ${r.floor}` : ''}
+                          </Text>
+                          <Text className="text-xs text-neutral-500">{r.type?.replace(/_/g, ' ')}</Text>
+                        </View>
+                      </View>
+                      <View className="items-end">
+                        <Text className="font-black text-primary-700 text-sm">₹{Number(r.price || 0).toLocaleString('en-IN')}/mo</Text>
+                        <Text className={`text-[11px] font-semibold ${freeBeds > 0 ? 'text-green-700' : 'text-neutral-400'}`}>
+                          {freeBeds} of {r.totalBeds} beds free
+                        </Text>
+                      </View>
                     </View>
+                    {freeBeds > 0 ? (
+                      <View className="mt-2.5 pt-2.5 border-t border-neutral-200/70 flex-row items-center justify-between gap-2">
+                        <View className="flex-row flex-wrap gap-1.5 flex-1">
+                          {vacantBedsList.slice(0, 4).map((b: any) => (
+                            <TouchableOpacity
+                              key={b.id || b.name}
+                              onPress={() => openRoomBooking(r, b.name)}
+                              className="bg-green-50 border border-green-200 px-2 py-1 rounded-lg"
+                            >
+                              <Text className="text-[10px] font-bold text-green-700">Bed {b.name}</Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+                        <TouchableOpacity
+                          onPress={() => openRoomBooking(r)}
+                          className="bg-primary-600 px-3 py-1.5 rounded-xl"
+                        >
+                          <Text className="text-white font-bold text-xs">Book Room</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ) : null}
                   </View>
-                  <View className="items-end">
-                    <Text className="font-black text-primary-700 text-sm">₹{r.price}/mo</Text>
-                    <Text className="text-[11px] text-green-700 font-semibold">{r.freeBeds} of {r.totalBeds} beds free</Text>
-                  </View>
-                </View>
-              ))}
+                );
+              })}
             </View>
           )}
 
@@ -592,19 +658,58 @@ export default function ListingDetails() {
         </View>
       </View>
 
-      {/* Enquiry Modal */}
+      {/* Enquiry / Room Booking Modal */}
       <Modal visible={enquiryModal} animationType="slide" transparent>
         <View className="flex-1 bg-black/50 justify-end">
           <View className="bg-white rounded-t-3xl p-6">
             <View className="flex-row justify-between items-center mb-4">
-              <Text className="text-lg font-black text-neutral-900">Send Enquiry</Text>
-              <TouchableOpacity onPress={() => setEnquiryModal(false)}><X size={22} color={COLORS.neutral[900]} /></TouchableOpacity>
+              <Text className="text-lg font-black text-neutral-900">
+                {selectedRoom ? `Book Room ${selectedRoom.name}` : 'Send Enquiry'}
+              </Text>
+              <TouchableOpacity onPress={() => { setEnquiryModal(false); setSelectedRoom(null); setSelectedBedName(''); }}>
+                <X size={22} color={COLORS.neutral[900]} />
+              </TouchableOpacity>
             </View>
+            {selectedRoom ? (
+              <View className="bg-primary-50 border border-primary-200 rounded-2xl p-3.5 mb-3">
+                <View className="flex-row justify-between items-center">
+                  <Text className="text-sm font-black text-primary-900">
+                    Room {selectedRoom.name} ({selectedRoom.type?.replace(/_/g, ' ')})
+                  </Text>
+                  <Text className="text-sm font-black text-primary-700">
+                    ₹{Number(selectedRoom.price || 0).toLocaleString('en-IN')}/mo
+                  </Text>
+                </View>
+                {Array.isArray(selectedRoom.vacantBeds) && selectedRoom.vacantBeds.length > 0 ? (
+                  <View className="flex-row flex-wrap gap-1.5 mt-2">
+                    {selectedRoom.vacantBeds.map((b: any) => {
+                      const active = selectedBedName === b.name;
+                      return (
+                        <TouchableOpacity
+                          key={b.id || b.name}
+                          onPress={() => setSelectedBedName(b.name)}
+                          className={`px-2.5 py-1 rounded-lg border ${active ? 'bg-primary-600 border-primary-600' : 'bg-white border-primary-200'}`}
+                        >
+                          <Text className={`text-[11px] font-bold ${active ? 'text-white' : 'text-primary-800'}`}>
+                            Bed {b.name}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
             <TextInput value={leadName} onChangeText={setLeadName} placeholder="Your Name" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3" />
             <TextInput value={leadPhone} onChangeText={setLeadPhone} placeholder="10-digit Phone" keyboardType="numeric" maxLength={10} className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3" />
-            <TextInput value={leadMessage} onChangeText={setLeadMessage} placeholder="Message (e.g. Looking for 2-sharing from next month)" multiline className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-4 min-h-[80px]" />
+            {selectedRoom ? (
+              <TextInput value={moveInDate} onChangeText={setMoveInDate} placeholder="Preferred Move-in (YYYY-MM-DD)" className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-3" />
+            ) : null}
+            <TextInput value={leadMessage} onChangeText={setLeadMessage} placeholder={selectedRoom ? 'Optional note for owner (timing, preferences...)' : 'Message (e.g. Looking for 2-sharing from next month)'} multiline className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-4 min-h-[80px]" />
             <TouchableOpacity onPress={handleSubmitLead} disabled={submitting} className="bg-primary-600 py-3.5 rounded-xl items-center">
-              <Text className="text-white font-bold">{submitting ? 'Sending...' : 'Submit Enquiry'}</Text>
+              <Text className="text-white font-bold">
+                {submitting ? 'Sending...' : selectedRoom ? 'Send Booking Request' : 'Submit Enquiry'}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
