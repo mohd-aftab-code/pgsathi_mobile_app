@@ -6,3 +6,4 @@ export { StatusBadge } from './StatusBadge';
 export { EmptyState } from './EmptyState';
 export { PropertySwitcher } from './PropertySwitcher';
 export { SearchablePickerField } from './SearchablePickerField';
+export { PushNotificationBanner } from './PushNotificationBanner';

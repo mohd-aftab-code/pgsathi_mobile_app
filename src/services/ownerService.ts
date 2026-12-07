@@ -337,6 +337,11 @@ export const fetchManageReminders = async (month?: string, listingId?: string) =
   return response.data;
 };
 
+export const sendManageRentReminderPush = async (payload: { month?: string; listingId?: string; tenantId?: number }) => {
+  const response = await api.post('/manage/reminders', payload);
+  return response.data;
+};
+
 export const fetchManageReports = async (months = 6, listingId?: string) => {
   const query = new URLSearchParams({ months: String(months) });
   if (listingId) query.set('listingId', listingId);

@@ -11,6 +11,7 @@ export default function ManagerGroupLayout() {
       }}
     >
       <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="notifications" />
       <Stack.Screen name="tenant/[tenantId]" />
       <Stack.Screen name="manage/[id]/index" />
       <Stack.Screen name="manage/[id]/rooms" />

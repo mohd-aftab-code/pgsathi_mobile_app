@@ -21,7 +21,7 @@ import {
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { fetchPartnerDashboard } from '../../../src/services/partnerService';
+import { fetchPartnerDashboard, fetchPartnerNotifications } from '../../../src/services/partnerService';
 import { StatusBadge } from '../../../src/components';
 import { COLORS, GRADIENTS, SHADOWS } from '../../../src/theme/tokens';
 
@@ -34,6 +34,14 @@ export default function PartnerDashboard() {
     queryFn: fetchPartnerDashboard,
     enabled: isAuthenticated,
   });
+
+  const { data: notifData } = useQuery({
+    queryKey: ['partner-notifications'],
+    queryFn: fetchPartnerNotifications,
+    enabled: isAuthenticated,
+    refetchInterval: 30000,
+  });
+  const unreadNotifs = notifData?.unreadCount || 0;
 
   const partner = data?.partner;
   const stats = data?.stats;
@@ -83,11 +91,24 @@ export default function PartnerDashboard() {
                 {partner?.name || user?.name || 'Partner'}
               </Text>
             </View>
-            {partner?.partnerCode && (
-              <View className="bg-white/20 px-2.5 py-1 rounded-xl border border-white/25">
-                <Text className="text-white font-black text-xs">{partner.partnerCode}</Text>
-              </View>
-            )}
+            <View className="flex-row items-center gap-2">
+              {partner?.partnerCode && (
+                <View className="bg-white/20 px-2.5 py-1 rounded-xl border border-white/25">
+                  <Text className="text-white font-black text-xs">{partner.partnerCode}</Text>
+                </View>
+              )}
+              <TouchableOpacity
+                onPress={() => router.push('/(partner)/notifications')}
+                className="w-9 h-9 rounded-full bg-white/20 border border-white/25 items-center justify-center relative"
+              >
+                <Bell size={17} color="#fff" />
+                {unreadNotifs > 0 && (
+                  <View className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full items-center justify-center">
+                    <Text className="text-[9px] text-white font-bold">{unreadNotifs}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
         </LinearGradient>
 

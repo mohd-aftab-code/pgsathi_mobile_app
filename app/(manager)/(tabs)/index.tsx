@@ -1,9 +1,10 @@
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Building2, MapPin, ChevronRight, UserCircle, ClipboardList } from 'lucide-react-native';
+import { Building2, MapPin, ChevronRight, UserCircle, ClipboardList, Bell } from 'lucide-react-native';
 import { useQuery } from '@tanstack/react-query';
 import { fetchManagerListings } from '../../../src/services/ownerService';
+import { fetchNotifications } from '../../../src/services/listingService';
 import { BrandLogo, EmptyState, StatusBadge } from '../../../src/components';
 import { COLORS, SHADOWS } from '../../../src/theme/tokens';
 import { useAuthStore } from '../../../src/store/authStore';
@@ -17,6 +18,14 @@ export default function ManagerDashboard() {
     queryFn: fetchManagerListings,
     enabled: isAuthenticated,
   });
+
+  const { data: notifData } = useQuery({
+    queryKey: ['notifications-badge'],
+    queryFn: () => fetchNotifications(5),
+    enabled: isAuthenticated,
+    refetchInterval: 30000,
+  });
+  const unreadNotifs = notifData?.unreadCount || 0;
 
   const renderListing = ({ item }: { item: any }) => {
     const totalBeds = item.totalBeds || 0;
@@ -105,6 +114,17 @@ export default function ManagerDashboard() {
         </View>
 
         <View className="flex-row items-center gap-1.5">
+          <TouchableOpacity
+            onPress={() => router.push('/(manager)/notifications')}
+            className="w-8 h-8 rounded-full bg-neutral-100 items-center justify-center relative"
+          >
+            <Bell size={15} color={COLORS.neutral[700]} />
+            {unreadNotifs > 0 && (
+              <View className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-red-500 rounded-full items-center justify-center">
+                <Text className="text-[8px] text-white font-bold">{unreadNotifs}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(manager)/(tabs)/tasks')}
             className="w-8 h-8 rounded-full bg-primary-50 border border-primary-200 items-center justify-center"

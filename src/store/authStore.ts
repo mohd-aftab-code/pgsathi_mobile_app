@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from '../services/api';
 import { queryClient } from '../lib/queryClient';
+import { unregisterDevicePushToken } from '../services/notificationService';
 
 export interface User {
   id: string;
@@ -59,6 +60,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
+    await unregisterDevicePushToken();
     await queryClient.cancelQueries();
     queryClient.clear();
     await AsyncStorage.removeItem('token');
