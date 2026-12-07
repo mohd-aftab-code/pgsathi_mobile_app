@@ -34,10 +34,8 @@ import {
   Wifi,
   Wind,
   ArrowRight,
+  ArrowLeft,
   Building2,
-  Building,
-  Users,
-  Handshake,
 } from 'lucide-react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -50,7 +48,6 @@ import {
   Listing,
 } from '../../../src/services/listingService';
 import { Skeleton, BrandLogo, EmptyState } from '../../../src/components';
-import { HomeLandingSections } from '../../../src/components/HomeLandingSections';
 import { resolveImageUrl } from '../../../src/services/api';
 import { COLORS, GRADIENTS, SHADOWS } from '../../../src/theme/tokens';
 
@@ -63,6 +60,7 @@ export default function TenantDashboard() {
   const listRef = useRef<FlatList<any>>(null);
 
   const [viewMode, setViewMode] = useState<'auto' | 'explore'>('auto');
+  const [showAllListings, setShowAllListings] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [selectedCity, setSelectedCity] = useState<{ slug: string; name: string } | null>(null);
   const [selectedGender, setSelectedGender] = useState<string>('');
@@ -115,19 +113,62 @@ export default function TenantDashboard() {
 
   const isAssigned = Boolean(isAuthenticated && dashboard?.isAssigned && viewMode === 'auto');
   const unreadCount = notifData?.unreadCount || 0;
-  const stats = homeOverview?.stats;
-  const topCities = homeOverview?.topCities || [];
 
-  const categories = [
-    { id: '', name: 'All PGs' },
+  // Build active PG cities list dynamically from backend data (only cities with active PGs)
+  const activeCities = React.useMemo(() => {
+    const map = new Map<
+      string,
+      { id?: number; slug: string; name: string; state?: string; image?: string; pgCount?: number }
+    >();
+    const cityLookup = new Map<string, any>();
+    for (const c of cities || []) {
+      if (c?.slug) cityLookup.set(c.slug, c);
+    }
+
+    for (const tc of homeOverview?.topCities || []) {
+      if (tc?.slug && tc.pgCount > 0) {
+        map.set(tc.slug, {
+          id: tc.id,
+          slug: tc.slug,
+          name: tc.name,
+          state: tc.state,
+          image: tc.image || cityLookup.get(tc.slug)?.imageUrl,
+          pgCount: tc.pgCount,
+        });
+      }
+    }
+
+    for (const item of listings || []) {
+      const c = item?.city;
+      if (c?.slug && !map.has(c.slug)) {
+        const meta = cityLookup.get(c.slug);
+        map.set(c.slug, {
+          id: c.id,
+          slug: c.slug,
+          name: c.name,
+          state: meta?.state,
+          image: meta?.imageUrl,
+        });
+      }
+    }
+
+    return Array.from(map.values());
+  }, [homeOverview?.topCities, cities, listings]);
+
+  const popularCities = activeCities.slice(0, 3);
+
+  const pgTypeFilters = [
     { id: 'BOYS', name: 'Boys PG' },
     { id: 'GIRLS', name: 'Girls PG' },
     { id: 'COED', name: 'Co-ed PG' },
   ];
 
+  const categories = [{ id: '', name: 'All PGs' }, ...pgTypeFilters];
+
   const hasActiveFilters = Boolean(
-    selectedCity || selectedGender || maxPrice || searchText || foodIncluded || sortBy !== 'featured'
+    selectedCity || selectedGender || maxPrice || searchText.trim() || foodIncluded || sortBy !== 'featured'
   );
+  const isListingView = showAllListings || hasActiveFilters;
 
   const resetFilters = () => {
     setSelectedCity(null);
@@ -136,6 +177,11 @@ export default function TenantDashboard() {
     setFoodIncluded(false);
     setSortBy('featured');
     setSearchText('');
+  };
+
+  const handleBackToHome = () => {
+    setShowAllListings(false);
+    resetFilters();
   };
 
   const handleSaveToggle = async (id: string | number) => {
@@ -335,497 +381,584 @@ export default function TenantDashboard() {
     );
   };
 
-  const renderDiscoveryHeader = () => (
-    <View className="pb-2">
-      {/* Top Navbar matching Web Mobile Header */}
-      <View className="px-5 pt-2 pb-3 flex-row items-center justify-between bg-white border-b border-neutral-200/70">
-        <View className="flex-row items-center gap-2.5">
-          <BrandLogo variant="horizontal" width={120} height={34} />
+  const renderTopBar = () => (
+    <View className="px-5 pt-2.5 pb-3 flex-row items-center justify-between bg-white border-b border-neutral-200/70">
+      <View className="flex-row items-center gap-2.5">
+        {isListingView && (
           <TouchableOpacity
-            onPress={() => setCityModalOpen(true)}
-            className="flex-row items-center bg-primary-50 border border-primary-200 px-2.5 py-1.5 rounded-full"
+            onPress={handleBackToHome}
+            className="w-8 h-8 rounded-full bg-neutral-100 border border-neutral-200 items-center justify-center"
+            accessibilityLabel="Back to home"
           >
-            <MapPin size={12} color={COLORS.primary[600]} />
-            <Text className="text-[11px] font-bold text-primary-700 ml-1" numberOfLines={1}>
-              {selectedCity ? selectedCity.name : 'All Cities'}
-            </Text>
-            <ChevronDown size={12} color={COLORS.primary[600]} />
+            <ArrowLeft size={16} color={COLORS.neutral[800]} />
           </TouchableOpacity>
-        </View>
-
-        <View className="flex-row items-center gap-2">
-          {dashboard?.isAssigned && (
-            <TouchableOpacity
-              onPress={() => setViewMode('auto')}
-              className="bg-primary-600 px-3 py-1.5 rounded-xl"
-            >
-              <Text className="text-xs font-bold text-white">My PG</Text>
-            </TouchableOpacity>
-          )}
-          {!isAuthenticated ? (
-            <TouchableOpacity
-              onPress={() => router.push('/(auth)/login')}
-              className="bg-primary-600 px-3.5 py-1.5 rounded-xl"
-            >
-              <Text className="text-xs font-bold text-white">Login</Text>
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              onPress={() => router.push('/(tenant)/notifications')}
-              className="w-9 h-9 bg-neutral-100 border border-neutral-200 rounded-full items-center justify-center relative"
-            >
-              <Bell size={16} color={COLORS.neutral[900]} />
-              {unreadCount > 0 && (
-                <View className="absolute -top-1 -right-1 bg-red-500 w-4 h-4 rounded-full items-center justify-center">
-                  <Text className="text-[9px] text-white font-bold">{unreadCount}</Text>
-                </View>
-              )}
-            </TouchableOpacity>
-          )}
-        </View>
+        )}
+        <BrandLogo variant="horizontal" width={120} height={34} />
       </View>
 
-      {/* Web Hero Section (Mobile Responsive Layout) */}
-      {!hasActiveFilters && (
-        <LinearGradient
-          colors={['#faf8ff', '#f5f3ff', '#f8fafc']}
-          style={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 18 }}
-        >
-          <View className="self-start flex-row items-center gap-1.5 bg-white border border-primary-200 px-3 py-1 rounded-full mb-2.5" style={SHADOWS.card}>
-            <View className="w-3 h-0.5 bg-primary-600 rounded-full" />
-            <Text className="text-[10px] font-black uppercase tracking-wider text-primary-700">
-              India's #1 PG Listing & Management Platform
-            </Text>
-          </View>
-
-          <Text className="text-2xl font-black text-neutral-900 tracking-tight leading-8 mb-1.5">
-            Find, List & Manage PGs with{' '}
-            <Text className="text-primary-700">PGSathi</Text>
-          </Text>
-          <Text className="text-xs text-neutral-600 leading-5 mb-4">
-            Zero brokerage PG discovery for <Text className="font-bold text-neutral-900">Tenants</Text>, smart CRM for{' '}
-            <Text className="font-bold text-neutral-900">Owners</Text>, and recurring earnings for{' '}
-            <Text className="font-bold text-neutral-900">Partners</Text>.
-          </Text>
-
-          {/* 3 Role Quick Cards (Matching HeroSection.tsx) */}
-          <View className="gap-2 mb-4">
-            <TouchableOpacity
-              onPress={() => listRef.current?.scrollToOffset({ offset: 480, animated: true })}
-              activeOpacity={0.85}
-              className="bg-white p-3 rounded-2xl border border-primary-100 flex-row items-center justify-between"
-              style={SHADOWS.card}
-            >
-              <View className="flex-row items-center flex-1 pr-2">
-                <View className="w-8 h-8 rounded-xl bg-primary-100 items-center justify-center mr-3">
-                  <Users size={15} color={COLORS.primary[700]} />
-                </View>
-                <View className="flex-1">
-                  <Text className="font-extrabold text-neutral-900 text-xs">For Tenants</Text>
-                  <Text className="text-[11px] text-neutral-500">Find verified PGs, compare & book directly.</Text>
-                </View>
+      <View className="flex-row items-center gap-2">
+        {dashboard?.isAssigned && (
+          <TouchableOpacity
+            onPress={() => setViewMode('auto')}
+            className="bg-primary-600 px-3 py-1.5 rounded-xl"
+          >
+            <Text className="text-xs font-bold text-white">My PG</Text>
+          </TouchableOpacity>
+        )}
+        {!isAuthenticated ? (
+          <TouchableOpacity
+            onPress={() => router.push('/(auth)/login')}
+            className="bg-primary-600 px-3.5 py-1.5 rounded-xl"
+          >
+            <Text className="text-xs font-bold text-white">Login</Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={() => router.push('/(tenant)/notifications')}
+            className="w-9 h-9 bg-neutral-100 border border-neutral-200 rounded-full items-center justify-center relative"
+            accessibilityLabel="Notifications"
+          >
+            <Bell size={16} color={COLORS.neutral[900]} />
+            {unreadCount > 0 && (
+              <View className="absolute -top-1 -right-1 bg-red-500 w-4 h-4 rounded-full items-center justify-center">
+                <Text className="text-[9px] text-white font-bold">{unreadCount}</Text>
               </View>
-              <ArrowRight size={14} color={COLORS.neutral[400]} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => router.push(isAuthenticated && user?.role === 'OWNER' ? '/(owner)' : '/(auth)/register')}
-              activeOpacity={0.85}
-              className="bg-emerald-50/90 p-3 rounded-2xl border border-emerald-200 flex-row items-center justify-between"
-            >
-              <View className="flex-row items-center flex-1 pr-2">
-                <View className="w-8 h-8 rounded-xl bg-emerald-500 items-center justify-center mr-3">
-                  <Building2 size={15} color="#fff" />
-                </View>
-                <View className="flex-1">
-                  <Text className="font-extrabold text-neutral-900 text-xs">For PG Owners</Text>
-                  <Text className="text-[11px] text-neutral-600">List PG free, get leads & manage tenants.</Text>
-                </View>
-              </View>
-              <ArrowRight size={14} color="#047857" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() =>
-                router.push(
-                  isAuthenticated && user?.role === 'PARTNER'
-                    ? '/(partner)'
-                    : isAuthenticated
-                    ? '/(tenant)/refer'
-                    : '/(auth)/register'
-                )
-              }
-              activeOpacity={0.85}
-              className="bg-amber-50/90 p-3 rounded-2xl border border-amber-200 flex-row items-center justify-between"
-            >
-              <View className="flex-row items-center flex-1 pr-2">
-                <View className="w-8 h-8 rounded-xl bg-amber-500 items-center justify-center mr-3">
-                  <Handshake size={15} color="#fff" />
-                </View>
-                <View className="flex-1">
-                  <Text className="font-extrabold text-neutral-900 text-xs">For Partners</Text>
-                  <Text className="text-[11px] text-neutral-600">Onboard PG owners & earn up to 10% commission.</Text>
-                </View>
-              </View>
-              <ArrowRight size={14} color="#b45309" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Primary Action CTAs */}
-          <View className="flex-row gap-2.5 mb-4">
-            <TouchableOpacity
-              onPress={() => router.push(isAuthenticated && user?.role === 'OWNER' ? '/(owner)/add-pg' : '/(auth)/register')}
-              activeOpacity={0.85}
-              className="flex-1 bg-primary-600 py-3 rounded-2xl flex-row items-center justify-center gap-1.5"
-              style={SHADOWS.elevated}
-            >
-              <Text className="text-white font-extrabold text-xs">List PG Free</Text>
-              <ArrowRight size={14} color="#fff" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => router.push('/(tenant)/(tabs)/saved')}
-              activeOpacity={0.85}
-              className="flex-1 bg-white py-3 rounded-2xl flex-row items-center justify-center gap-1.5 border border-primary-200"
-              style={SHADOWS.card}
-            >
-              <Heart size={14} color={COLORS.primary[600]} />
-              <Text className="text-neutral-800 font-bold text-xs">Saved PGs</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* 4-Column Stats Row */}
-          <View className="flex-row bg-white rounded-2xl p-3 border border-primary-100 justify-between" style={SHADOWS.card}>
-            <View className="items-center flex-1">
-              <Building size={15} color={COLORS.primary[600]} />
-              <Text className="text-sm font-black text-neutral-900 mt-1">{stats?.pgCount ? `${stats.pgCount}+` : '39+'}</Text>
-              <Text className="text-[10px] text-neutral-500 font-semibold">PGs Listed</Text>
-            </View>
-            <View className="w-px bg-neutral-100" />
-            <View className="items-center flex-1">
-              <Users size={15} color={COLORS.primary[600]} />
-              <Text className="text-sm font-black text-neutral-900 mt-1">{stats?.tenantCount ? `${stats.tenantCount}+` : '38+'}</Text>
-              <Text className="text-[10px] text-neutral-500 font-semibold">Tenants</Text>
-            </View>
-            <View className="w-px bg-neutral-100" />
-            <View className="items-center flex-1">
-              <Building2 size={15} color={COLORS.success} />
-              <Text className="text-sm font-black text-neutral-900 mt-1">{stats?.ownerCount ? `${stats.ownerCount}+` : '63+'}</Text>
-              <Text className="text-[10px] text-neutral-500 font-semibold">Owners</Text>
-            </View>
-            <View className="w-px bg-neutral-100" />
-            <View className="items-center flex-1">
-              <MapPin size={15} color={COLORS.secondary} />
-              <Text className="text-sm font-black text-neutral-900 mt-1">{stats?.cityCount ? `${stats.cityCount}+` : '10+'}</Text>
-              <Text className="text-[10px] text-neutral-500 font-semibold">Cities</Text>
-            </View>
-          </View>
-        </LinearGradient>
-      )}
-
-      {/* Search & Filter Bar */}
-      <View className="px-5 pt-3 pb-3">
-        <View className="flex-row items-center gap-2.5">
-          <View className="flex-1 h-12 bg-white border border-neutral-200 rounded-2xl flex-row items-center px-3.5" style={SHADOWS.card}>
-            <Search size={17} color={COLORS.neutral[400]} />
-            <TextInput
-              value={searchText}
-              onChangeText={setSearchText}
-              placeholder="Search area, PG name, city..."
-              className="flex-1 ml-2.5 py-2.5 font-medium text-sm text-neutral-900"
-              placeholderTextColor={COLORS.neutral[400]}
-              returnKeyType="search"
-            />
-            {searchText.length > 0 && (
-              <TouchableOpacity onPress={() => setSearchText('')}>
-                <X size={16} color={COLORS.neutral[500]} />
-              </TouchableOpacity>
             )}
-          </View>
-          <TouchableOpacity
-            onPress={() => setFilterModalOpen(true)}
-            className={`h-12 px-3.5 rounded-2xl flex-row items-center justify-center gap-1.5 ${
-              maxPrice || foodIncluded || sortBy !== 'featured' ? 'bg-neutral-900' : 'bg-primary-600'
-            }`}
-            style={SHADOWS.elevated}
-          >
-            <Filter size={17} color="#ffffff" />
-            <Text className="text-white text-xs font-bold">Filter</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Gender + Food Chips */}
-      <View className="pl-5 mb-4">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {categories.map((item) => {
-            const active = selectedGender === item.id;
-            return (
-              <TouchableOpacity
-                key={item.id || 'all'}
-                onPress={() => setSelectedGender(item.id)}
-                className={`px-4 py-2 rounded-full mr-2.5 flex-row items-center border ${
-                  active ? 'bg-primary-600 border-primary-600' : 'bg-white border-neutral-200'
-                }`}
-              >
-                <Text className={`font-bold text-xs ${active ? 'text-white' : 'text-neutral-700'}`}>{item.name}</Text>
-              </TouchableOpacity>
-            );
-          })}
-          <TouchableOpacity
-            onPress={() => setFoodIncluded((v) => !v)}
-            className={`px-4 py-2 rounded-full mr-5 flex-row items-center gap-1.5 border ${
-              foodIncluded ? 'bg-emerald-600 border-emerald-600' : 'bg-white border-neutral-200'
-            }`}
-          >
-            <Utensils size={12} color={foodIncluded ? '#ffffff' : COLORS.success} />
-            <Text className={`font-bold text-xs ${foodIncluded ? 'text-white' : 'text-neutral-700'}`}>Food Included</Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </View>
-
-      {/* Popular Cities Visual Grid (CityGrid.tsx parity) */}
-      {!hasActiveFilters && topCities.length > 0 && (
-        <View className="mb-5">
-          <View className="px-5 flex-row justify-between items-center mb-3">
-            <View>
-              <Text className="text-[10px] font-black uppercase tracking-wider text-primary-600">Popular Hubs</Text>
-              <Text className="text-lg font-black text-neutral-900">Explore Popular Cities</Text>
-            </View>
-            <TouchableOpacity onPress={() => setCityModalOpen(true)}>
-              <Text className="text-xs font-bold text-primary-600">All Cities →</Text>
-            </TouchableOpacity>
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
-            {topCities.map((city) => (
-              <TouchableOpacity
-                key={city.slug}
-                onPress={() => setSelectedCity({ slug: city.slug, name: city.name })}
-                activeOpacity={0.9}
-                className="w-40 h-44 rounded-2xl overflow-hidden bg-neutral-900 relative"
-                style={SHADOWS.card}
-              >
-                <Image
-                  source={{
-                    uri: resolveImageUrl(
-                      city.image,
-                      'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600&q=80'
-                    ),
-                  }}
-                  className="w-full h-full"
-                  resizeMode="cover"
-                />
-                <LinearGradient
-                  colors={['transparent', 'rgba(0,0,0,0.82)']}
-                  style={{ position: 'absolute', inset: 0 }}
-                />
-                <View className="absolute top-2.5 left-2.5 bg-black/50 px-2 py-0.5 rounded-full">
-                  <Text className="text-[10px] font-bold text-white" numberOfLines={1}>{city.state}</Text>
-                </View>
-                <View className="absolute bottom-3 left-3 right-3 flex-row items-end justify-between">
-                  <View className="flex-1 pr-1">
-                    <Text className="text-base font-black text-white" numberOfLines={1}>{city.name}</Text>
-                    <Text className="text-[11px] font-semibold text-white/80">
-                      {city.pgCount > 0 ? `${city.pgCount}+ PGs` : 'Explore PGs'}
-                    </Text>
-                  </View>
-                  <View className="w-7 h-7 rounded-full bg-white items-center justify-center">
-                    <ArrowRight size={13} color={COLORS.neutral[900]} />
-                  </View>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-      )}
-
-      {/* Listings Header */}
-      <View className="px-5 flex-row justify-between items-center mb-3">
-        <View>
-          <Text className="text-xl font-black text-neutral-900">
-            {selectedCity ? `PGs in ${selectedCity.name}` : 'Featured Properties'}
-          </Text>
-          <Text className="text-xs text-neutral-500">Zero brokerage • Verified direct owner contacts</Text>
-        </View>
-        {hasActiveFilters && (
-          <TouchableOpacity onPress={resetFilters} className="bg-primary-50 px-3 py-1.5 rounded-lg border border-primary-200">
-            <Text className="text-primary-700 font-bold text-xs">Reset</Text>
           </TouchableOpacity>
         )}
       </View>
     </View>
   );
 
-  const renderFooterTrust = () =>
-    hasActiveFilters ? (
-      <View className="px-5 pt-2 pb-6">
-        <LinearGradient
-          colors={[...GRADIENTS.primary]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{ borderRadius: 24, padding: 20, ...SHADOWS.elevated }}
-        >
-          <View className="flex-row items-center gap-2 mb-1.5">
-            <ShieldCheck size={18} color="#fff" />
-            <Text className="text-white font-black text-base">Own a PG or Hostel?</Text>
-          </View>
-          <Text className="text-primary-100 text-xs leading-5 mb-4">
-            List your property for free, manage rooms, collect monthly rent receipts & send WhatsApp reminders.
+  const renderDiscoveryHeader = () => (
+    <View className="pb-2">
+      {/* Main Heading & Subtitle (only on Home View) */}
+      {!isListingView ? (
+        <View className="px-5 pt-4 pb-3">
+          <Text className="text-2xl font-black text-neutral-900 tracking-tight">
+            Find Your Perfect PG
           </Text>
-          <TouchableOpacity
-            onPress={() => router.push(isAuthenticated && user?.role === 'OWNER' ? '/(owner)/add-pg' : '/(auth)/register')}
-            className="bg-white py-3 rounded-xl items-center"
+          <Text className="text-xs font-medium text-neutral-500 mt-0.5">
+            Discover PGs that feel like home.
+          </Text>
+        </View>
+      ) : null}
+
+      {/* Search Bar + Filter Icon (kept in same tree slot so keyboard focus stays intact) */}
+      <View className={`px-5 ${isListingView ? 'pt-3.5' : ''} pb-3.5`}>
+        <View className="flex-row items-center gap-2.5">
+          <View
+            className="flex-1 h-12 bg-white border border-neutral-200 rounded-2xl flex-row items-center px-3.5"
+            style={SHADOWS.card}
           >
-            <Text className="text-primary-700 font-extrabold text-sm">List Your PG Free →</Text>
+            <Search size={17} color={COLORS.neutral[400]} />
+            <TextInput
+              value={searchText}
+              onChangeText={setSearchText}
+              placeholder="Search city, area or PG name..."
+              className="flex-1 ml-2.5 py-2.5 font-medium text-sm text-neutral-900"
+              placeholderTextColor={COLORS.neutral[400]}
+              returnKeyType="search"
+              onSubmitEditing={() => setShowAllListings(true)}
+            />
+            {searchText.length > 0 && (
+              <TouchableOpacity onPress={() => setSearchText('')} accessibilityLabel="Clear search">
+                <X size={16} color={COLORS.neutral[500]} />
+              </TouchableOpacity>
+            )}
+          </View>
+          <TouchableOpacity
+            onPress={() => setFilterModalOpen(true)}
+            accessibilityLabel="Open filters"
+            className={`h-12 w-12 rounded-2xl items-center justify-center ${
+              maxPrice || foodIncluded || sortBy !== 'featured'
+                ? 'bg-neutral-900'
+                : 'bg-primary-600'
+            }`}
+            style={SHADOWS.elevated}
+          >
+            <Filter size={17} color="#ffffff" />
           </TouchableOpacity>
-        </LinearGradient>
+        </View>
       </View>
-    ) : (
-      <HomeLandingSections isAuthenticated={isAuthenticated} userRole={user?.role} />
-    );
+
+      {!isListingView ? (
+        <>
+          {/* Two Primary Action Cards: Find PG & Explore Cities */}
+          <View className="px-5 flex-row gap-3 mb-5">
+            <TouchableOpacity
+              onPress={() => setShowAllListings(true)}
+              activeOpacity={0.88}
+              className="flex-1 bg-primary-600 rounded-2xl p-3.5"
+              style={SHADOWS.elevated}
+            >
+              <View className="w-9 h-9 rounded-xl bg-white/20 items-center justify-center mb-2">
+                <Search size={17} color="#ffffff" />
+              </View>
+              <Text className="text-white font-black text-[15px]">Find PG</Text>
+              <Text className="text-primary-100 text-[11px] font-medium mt-0.5">
+                Browse PG listings
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => setCityModalOpen(true)}
+              activeOpacity={0.88}
+              className="flex-1 bg-white rounded-2xl p-3.5 border border-primary-200"
+              style={SHADOWS.card}
+            >
+              <View className="w-9 h-9 rounded-xl bg-primary-50 items-center justify-center mb-2">
+                <MapPin size={17} color={COLORS.primary[600]} />
+              </View>
+              <Text className="text-neutral-900 font-black text-[15px]">Explore Cities</Text>
+              <Text className="text-neutral-500 text-[11px] font-medium mt-0.5">
+                Choose your city
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Popular Cities (3 cities initially + View All) */}
+          {popularCities.length > 0 && (
+            <View className="px-5 mb-5">
+              <View className="flex-row justify-between items-center mb-2.5">
+                <Text className="text-base font-black text-neutral-900">Popular Cities</Text>
+                <TouchableOpacity
+                  onPress={() => setCityModalOpen(true)}
+                  className="flex-row items-center gap-1 py-0.5"
+                >
+                  <Text className="text-xs font-extrabold text-primary-600">View All</Text>
+                  <ArrowRight size={13} color={COLORS.primary[600]} />
+                </TouchableOpacity>
+              </View>
+
+              <View className="flex-row gap-2.5">
+                {popularCities.map((city) => {
+                  const cityImg = city.image ? resolveImageUrl(city.image, '') : '';
+                  return (
+                    <TouchableOpacity
+                      key={city.slug}
+                      onPress={() => setSelectedCity({ slug: city.slug, name: city.name })}
+                      activeOpacity={0.88}
+                      className="flex-1 h-28 rounded-2xl overflow-hidden bg-primary-900 relative"
+                      style={SHADOWS.card}
+                    >
+                      {cityImg ? (
+                        <Image
+                          source={{ uri: cityImg }}
+                          className="w-full h-full"
+                          resizeMode="cover"
+                        />
+                      ) : (
+                        <View className="w-full h-full bg-primary-700 items-center justify-center">
+                          <MapPin size={22} color="#ffffff" />
+                        </View>
+                      )}
+                      <LinearGradient
+                        colors={['transparent', 'rgba(15,23,42,0.82)']}
+                        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 56 }}
+                      />
+                      <View className="absolute bottom-2.5 left-2.5 right-2.5">
+                        <Text className="text-xs font-black text-white" numberOfLines={1}>
+                          {city.name}
+                        </Text>
+                        {typeof city.pgCount === 'number' && city.pgCount > 0 ? (
+                          <Text className="text-[10px] font-semibold text-white/80" numberOfLines={1}>
+                            {city.pgCount} {city.pgCount === 1 ? 'PG' : 'PGs'}
+                          </Text>
+                        ) : null}
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* Browse PG Type: Boys PG, Girls PG, Co-ed PG */}
+          <View className="px-5 mb-5">
+            <Text className="text-xs font-extrabold uppercase tracking-wider text-neutral-500 mb-2">
+              Browse PG Type
+            </Text>
+            <View className="flex-row gap-2">
+              {pgTypeFilters.map((item) => {
+                const active = selectedGender === item.id;
+                return (
+                  <TouchableOpacity
+                    key={item.id}
+                    onPress={() => setSelectedGender(item.id)}
+                    activeOpacity={0.85}
+                    className={`flex-1 py-2.5 rounded-xl items-center justify-center border ${
+                      active
+                        ? 'bg-primary-600 border-primary-600'
+                        : 'bg-white border-primary-100'
+                    }`}
+                    style={SHADOWS.card}
+                  >
+                    <Text
+                      className={`font-bold text-xs ${
+                        active ? 'text-white' : 'text-neutral-800'
+                      }`}
+                    >
+                      {item.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Recommended PGs Header */}
+          <View className="px-5 flex-row justify-between items-center mb-2.5">
+            <Text className="text-base font-black text-neutral-900">Recommended PGs</Text>
+            <TouchableOpacity
+              onPress={() => setShowAllListings(true)}
+              className="flex-row items-center gap-1 py-0.5"
+            >
+              <Text className="text-xs font-extrabold text-primary-600">View All</Text>
+              <ArrowRight size={13} color={COLORS.primary[600]} />
+            </TouchableOpacity>
+          </View>
+        </>
+      ) : (
+        <>
+          {/* Full Listing Filters (City + Gender + Food Chips) */}
+          <View className="pl-5 mb-4">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <TouchableOpacity
+                onPress={() => setCityModalOpen(true)}
+                className={`px-3.5 py-2 rounded-full mr-2 flex-row items-center gap-1 border ${
+                  selectedCity ? 'bg-primary-50 border-primary-300' : 'bg-white border-neutral-200'
+                }`}
+              >
+                <MapPin size={12} color={COLORS.primary[600]} />
+                <Text className="font-bold text-xs text-primary-700">
+                  {selectedCity ? selectedCity.name : 'All Cities'}
+                </Text>
+                <ChevronDown size={12} color={COLORS.primary[600]} />
+              </TouchableOpacity>
+
+              {categories.map((item) => {
+                const active = selectedGender === item.id;
+                return (
+                  <TouchableOpacity
+                    key={item.id || 'all'}
+                    onPress={() => setSelectedGender(item.id)}
+                    className={`px-4 py-2 rounded-full mr-2 flex-row items-center border ${
+                      active ? 'bg-primary-600 border-primary-600' : 'bg-white border-neutral-200'
+                    }`}
+                  >
+                    <Text className={`font-bold text-xs ${active ? 'text-white' : 'text-neutral-700'}`}>
+                      {item.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+
+              <TouchableOpacity
+                onPress={() => setFoodIncluded((v) => !v)}
+                className={`px-4 py-2 rounded-full mr-5 flex-row items-center gap-1.5 border ${
+                  foodIncluded ? 'bg-emerald-600 border-emerald-600' : 'bg-white border-neutral-200'
+                }`}
+              >
+                <Utensils size={12} color={foodIncluded ? '#ffffff' : COLORS.success} />
+                <Text className={`font-bold text-xs ${foodIncluded ? 'text-white' : 'text-neutral-700'}`}>
+                  Food Included
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
+
+          {/* Listings Header */}
+          <View className="px-5 flex-row justify-between items-center mb-3">
+            <View className="flex-1 pr-2">
+              <Text className="text-xl font-black text-neutral-900">
+                {selectedCity ? `PGs in ${selectedCity.name}` : 'All PGs'}
+              </Text>
+              <Text className="text-xs text-neutral-500">
+                {isLoading ? 'Loading PGs...' : `${(listings || []).length} properties available`}
+              </Text>
+            </View>
+            {hasActiveFilters && (
+              <TouchableOpacity
+                onPress={resetFilters}
+                className="bg-primary-50 px-3 py-1.5 rounded-lg border border-primary-200"
+              >
+                <Text className="text-primary-700 font-bold text-xs">Reset</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </>
+      )}
+    </View>
+  );
+
+  const recommendedListings = (listings || []).slice(0, 3);
+  const displayedListings = isListingView ? listings || [] : recommendedListings;
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
       {isAssigned ? (
         renderAssignedDashboard()
       ) : (
-        <FlatList
-          ref={listRef}
-          data={(isLoading ? [1, 2, 3] : listings || []) as any[]}
-          keyExtractor={(item, index) => (isLoading ? index.toString() : String(item.id))}
-          ListHeaderComponent={renderDiscoveryHeader}
-          ListFooterComponent={!isLoading ? renderFooterTrust : undefined}
-          showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetchListings(); }} />}
-          contentContainerStyle={{ paddingBottom: 40 }}
-          ListEmptyComponent={
-            !isLoading ? (
-              <View className="px-5">
-                <EmptyState
-                  icon={<Search size={28} color={COLORS.primary[600]} />}
-                  title="No PGs found"
-                  description="Try clearing your search or adjusting city, food, and budget filters."
-                  actionLabel={hasActiveFilters ? 'Reset Filters' : undefined}
-                  onAction={hasActiveFilters ? resetFilters : undefined}
-                />
-              </View>
-            ) : undefined
-          }
-          renderItem={({ item }) => {
-            if (isLoading) {
-              return (
-                <View className="mx-5 bg-white rounded-3xl mb-5 overflow-hidden border border-neutral-200/80" style={SHADOWS.card}>
-                  <Skeleton height={200} borderRadius={0} />
-                  <View className="p-4">
-                    <Skeleton width="60%" height={22} style={{ marginBottom: 10 }} />
-                    <Skeleton width="40%" height={16} />
-                  </View>
-                </View>
-              );
+        <View className="flex-1">
+          {renderTopBar()}
+          <FlatList
+            ref={listRef}
+            data={(isLoading ? [1, 2, 3] : displayedListings) as any[]}
+            keyExtractor={(item, index) => (isLoading ? `skel-${index}` : String(item.id))}
+            ListHeaderComponent={renderDiscoveryHeader()}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefetching}
+                onRefresh={() => {
+                  refetchListings();
+                }}
+              />
             }
-
-            const listing = item as Listing;
-            const imageUrl = resolveImageUrl(
-              listing.photos && listing.photos.length > 0 ? listing.photos[0].url : undefined,
-              'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&q=80'
-            );
-            const location = [listing.landmark, listing.locality?.name, listing.city?.name].filter(Boolean).join(', ');
-            const genderLabel =
-              listing.genderAllowed === 'BOYS'
-                ? 'Boys PG'
-                : listing.genderAllowed === 'GIRLS'
-                ? 'Girls PG'
-                : 'Co-ed PG';
-
-            return (
-              <TouchableOpacity
-                className="mx-5 bg-white rounded-3xl mb-5 overflow-hidden border border-neutral-200/90"
-                style={SHADOWS.card}
-                activeOpacity={0.9}
-                onPress={() => router.push(`/(tenant)/listing/${listing.id}`)}
-              >
-                <View className="relative">
-                  <Image source={{ uri: imageUrl }} className="w-full h-52 bg-neutral-200" resizeMode="cover" />
-                  <LinearGradient
-                    colors={['transparent', 'rgba(0,0,0,0.45)']}
-                    style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 84 }}
+            contentContainerStyle={{ paddingBottom: 32 }}
+            ListEmptyComponent={
+              !isLoading ? (
+                <View className="px-5">
+                  <EmptyState
+                    icon={<Search size={28} color={COLORS.primary[600]} />}
+                    title="No PGs found"
+                    description="Try clearing your search or adjusting city and filter options."
+                    actionLabel={hasActiveFilters ? 'Reset Filters' : undefined}
+                    onAction={hasActiveFilters ? resetFilters : undefined}
                   />
-                  {listing.isFeatured && (
-                    <View className="absolute top-3.5 left-3.5 bg-orange-500 px-2.5 py-1 rounded-md">
-                      <Text className="text-white font-extrabold text-[10px] uppercase tracking-wider">Featured</Text>
-                    </View>
-                  )}
-                  <TouchableOpacity
-                    onPress={() => handleSaveToggle(listing.id)}
-                    className="absolute top-3.5 right-3.5 w-10 h-10 bg-black/45 rounded-full items-center justify-center"
-                  >
-                    <Heart size={18} color="#fff" />
-                  </TouchableOpacity>
-                  <View className="absolute bottom-3 left-3.5 flex-row items-center gap-1.5">
-                    <View className="bg-white/95 px-2.5 py-1 rounded-lg">
-                      <Text className="text-primary-900 font-extrabold text-[11px]">{genderLabel}</Text>
-                    </View>
-                    <View className="bg-emerald-600/95 px-2.5 py-1 rounded-lg flex-row items-center gap-1">
-                      <ShieldCheck size={11} color="#a7f3d0" />
-                      <Text className="text-white font-bold text-[10px]">0% Brokerage</Text>
-                    </View>
-                  </View>
                 </View>
-
-                <View className="p-4">
-                  <Text className="text-lg font-black text-neutral-900 mb-1" numberOfLines={1}>
-                    {listing.title}
-                  </Text>
-                  <View className="flex-row items-center mb-3">
-                    <MapPin size={13} color={COLORS.accent} />
-                    <Text className="text-xs font-medium text-neutral-500 ml-1 flex-1" numberOfLines={1}>
-                      {location || listing.address}
-                    </Text>
+              ) : undefined
+            }
+            renderItem={({ item }) => {
+              if (isLoading) {
+                if (!isListingView) {
+                  return (
+                    <View
+                      className="mx-5 bg-white rounded-2xl mb-3 p-3 flex-row border border-neutral-200/80"
+                      style={SHADOWS.card}
+                    >
+                      <Skeleton width={88} height={88} borderRadius={12} />
+                      <View className="flex-1 ml-3 justify-center">
+                        <Skeleton width="75%" height={16} style={{ marginBottom: 8 }} />
+                        <Skeleton width="55%" height={12} style={{ marginBottom: 10 }} />
+                        <Skeleton width="45%" height={16} />
+                      </View>
+                    </View>
+                  );
+                }
+                return (
+                  <View
+                    className="mx-5 bg-white rounded-3xl mb-5 overflow-hidden border border-neutral-200/80"
+                    style={SHADOWS.card}
+                  >
+                    <Skeleton height={200} borderRadius={0} />
+                    <View className="p-4">
+                      <Skeleton width="60%" height={22} style={{ marginBottom: 10 }} />
+                      <Skeleton width="40%" height={16} />
+                    </View>
                   </View>
+                );
+              }
 
-                  <View className="flex-row flex-wrap gap-1.5 mb-3">
-                    <View className="flex-row items-center gap-1 bg-neutral-100 px-2 py-1 rounded-md">
-                      <Wifi size={11} color={COLORS.neutral[600]} />
-                      <Text className="text-[11px] font-semibold text-neutral-600">WiFi</Text>
-                    </View>
-                    <View className="flex-row items-center gap-1 bg-neutral-100 px-2 py-1 rounded-md">
-                      <Wind size={11} color={COLORS.neutral[600]} />
-                      <Text className="text-[11px] font-semibold text-neutral-600">AC Opt.</Text>
-                    </View>
-                    {listing.foodIncluded && (
-                      <View className="flex-row items-center gap-1 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-md">
-                        <Utensils size={11} color={COLORS.success} />
-                        <Text className="text-[11px] font-bold text-emerald-700">Food Included</Text>
+              const listing = item as Listing;
+              const rawPhoto = listing.photos && listing.photos.length > 0 ? listing.photos[0].url : undefined;
+              const imageUrl = rawPhoto ? resolveImageUrl(rawPhoto, '') : '';
+              const location = [listing.landmark, listing.locality?.name, listing.city?.name]
+                .filter(Boolean)
+                .join(', ');
+              const genderLabel =
+                listing.genderAllowed === 'BOYS'
+                  ? 'Boys PG'
+                  : listing.genderAllowed === 'GIRLS'
+                  ? 'Girls PG'
+                  : 'Co-ed PG';
+              const availableBeds = (listing as any).availableBeds;
+              const hasAvailability = typeof availableBeds === 'number' && availableBeds > 0;
+              const hasPrice = typeof listing.priceMin === 'number' && listing.priceMin > 0;
+
+              if (!isListingView) {
+                return (
+                  <TouchableOpacity
+                    className="mx-5 bg-white rounded-2xl mb-3 p-3 flex-row border border-neutral-200/90"
+                    style={SHADOWS.card}
+                    activeOpacity={0.88}
+                    onPress={() => router.push(`/(tenant)/listing/${listing.id}`)}
+                  >
+                    {imageUrl ? (
+                      <Image
+                        source={{ uri: imageUrl }}
+                        className="w-[88px] h-[88px] rounded-xl bg-neutral-200"
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <View className="w-[88px] h-[88px] rounded-xl bg-primary-50 border border-primary-100 items-center justify-center">
+                        <Building2 size={26} color={COLORS.primary[600]} />
                       </View>
                     )}
+                    <View className="flex-1 ml-3 justify-between">
+                      <View>
+                        <Text className="text-sm font-black text-neutral-900" numberOfLines={1}>
+                          {listing.title}
+                        </Text>
+                        <View className="flex-row items-center mt-0.5">
+                          <MapPin size={11} color={COLORS.accent} />
+                          <Text className="text-[11px] font-medium text-neutral-500 ml-1 flex-1" numberOfLines={1}>
+                            {location || listing.address || listing.city?.name || ''}
+                          </Text>
+                        </View>
+                      </View>
+
+                      <View className="flex-row items-center flex-wrap gap-1.5 mt-1.5">
+                        <View className="bg-primary-50 border border-primary-100 px-2 py-0.5 rounded-md">
+                          <Text className="text-primary-700 font-bold text-[10px]">{genderLabel}</Text>
+                        </View>
+                        {listing.foodIncluded && (
+                          <View className="bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md">
+                            <Text className="text-emerald-700 font-bold text-[10px]">Food</Text>
+                          </View>
+                        )}
+                        {hasAvailability && (
+                          <View className="bg-green-50 border border-green-100 px-2 py-0.5 rounded-md">
+                            <Text className="text-green-700 font-bold text-[10px]">
+                              {availableBeds} {availableBeds === 1 ? 'bed' : 'beds'} left
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+
+                      <View className="flex-row items-center justify-between mt-1.5">
+                        {hasPrice ? (
+                          <View className="flex-row items-baseline">
+                            <Text className="text-sm font-black text-primary-700">
+                              ₹{listing.priceMin.toLocaleString('en-IN')}
+                            </Text>
+                            <Text className="text-[10px] font-medium text-neutral-500">/mo</Text>
+                          </View>
+                        ) : (
+                          <Text className="text-[11px] font-semibold text-neutral-500">
+                            Contact for rent
+                          </Text>
+                        )}
+                        <View className="flex-row items-center gap-0.5">
+                          <Text className="text-[11px] font-bold text-primary-600">View</Text>
+                          <ArrowRight size={11} color={COLORS.primary[600]} />
+                        </View>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                );
+              }
+
+              return (
+                <TouchableOpacity
+                  className="mx-5 bg-white rounded-3xl mb-5 overflow-hidden border border-neutral-200/90"
+                  style={SHADOWS.card}
+                  activeOpacity={0.9}
+                  onPress={() => router.push(`/(tenant)/listing/${listing.id}`)}
+                >
+                  <View className="relative">
+                    {imageUrl ? (
+                      <Image source={{ uri: imageUrl }} className="w-full h-52 bg-neutral-200" resizeMode="cover" />
+                    ) : (
+                      <View className="w-full h-44 bg-primary-50 items-center justify-center border-b border-primary-100">
+                        <Building2 size={38} color={COLORS.primary[600]} />
+                      </View>
+                    )}
+                    <LinearGradient
+                      colors={['transparent', 'rgba(0,0,0,0.45)']}
+                      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 84 }}
+                    />
+                    {listing.isFeatured && (
+                      <View className="absolute top-3.5 left-3.5 bg-orange-500 px-2.5 py-1 rounded-md">
+                        <Text className="text-white font-extrabold text-[10px] uppercase tracking-wider">
+                          Featured
+                        </Text>
+                      </View>
+                    )}
+                    <TouchableOpacity
+                      onPress={() => handleSaveToggle(listing.id)}
+                      className="absolute top-3.5 right-3.5 w-10 h-10 bg-black/45 rounded-full items-center justify-center"
+                    >
+                      <Heart size={18} color="#fff" />
+                    </TouchableOpacity>
+                    <View className="absolute bottom-3 left-3.5 flex-row items-center gap-1.5">
+                      <View className="bg-white/95 px-2.5 py-1 rounded-lg">
+                        <Text className="text-primary-900 font-extrabold text-[11px]">{genderLabel}</Text>
+                      </View>
+                      {hasAvailability && (
+                        <View className="bg-emerald-600/95 px-2.5 py-1 rounded-lg">
+                          <Text className="text-white font-bold text-[10px]">
+                            {availableBeds} {availableBeds === 1 ? 'bed' : 'beds'} left
+                          </Text>
+                        </View>
+                      )}
+                    </View>
                   </View>
 
-                  <View className="flex-row items-baseline gap-1 mb-3">
-                    <Text className="text-xl font-black text-primary-700">
-                      ₹{(listing.priceMin || 0).toLocaleString('en-IN')}
-                      {listing.priceMax && listing.priceMax > listing.priceMin
-                        ? `–${listing.priceMax.toLocaleString('en-IN')}`
-                        : ''}
+                  <View className="p-4">
+                    <Text className="text-lg font-black text-neutral-900 mb-1" numberOfLines={1}>
+                      {listing.title}
                     </Text>
-                    <Text className="text-xs font-medium text-neutral-500">/month</Text>
-                  </View>
-
-                  <View className="pt-3 border-t border-neutral-100 flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-1 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
-                      <CheckCircle2 size={12} color={COLORS.success} />
-                      <Text className="text-[10px] font-bold text-emerald-800">
-                        {listing.isVerified ? 'Verified On-Site' : 'Direct Owner'}
+                    <View className="flex-row items-center mb-3">
+                      <MapPin size={13} color={COLORS.accent} />
+                      <Text className="text-xs font-medium text-neutral-500 ml-1 flex-1" numberOfLines={1}>
+                        {location || listing.address || listing.city?.name || ''}
                       </Text>
                     </View>
-                    <View className="flex-row items-center gap-1">
-                      <Text className="text-xs font-extrabold text-primary-600">View Details</Text>
-                      <ArrowRight size={13} color={COLORS.primary[600]} />
+
+                    <View className="flex-row flex-wrap gap-1.5 mb-3">
+                      <View className="flex-row items-center gap-1 bg-neutral-100 px-2 py-1 rounded-md">
+                        <Wifi size={11} color={COLORS.neutral[600]} />
+                        <Text className="text-[11px] font-semibold text-neutral-600">WiFi</Text>
+                      </View>
+                      <View className="flex-row items-center gap-1 bg-neutral-100 px-2 py-1 rounded-md">
+                        <Wind size={11} color={COLORS.neutral[600]} />
+                        <Text className="text-[11px] font-semibold text-neutral-600">AC Opt.</Text>
+                      </View>
+                      {listing.foodIncluded && (
+                        <View className="flex-row items-center gap-1 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-md">
+                          <Utensils size={11} color={COLORS.success} />
+                          <Text className="text-[11px] font-bold text-emerald-700">Food Included</Text>
+                        </View>
+                      )}
+                    </View>
+
+                    <View className="flex-row items-baseline gap-1 mb-3">
+                      {hasPrice ? (
+                        <>
+                          <Text className="text-xl font-black text-primary-700">
+                            ₹{listing.priceMin.toLocaleString('en-IN')}
+                            {listing.priceMax && listing.priceMax > listing.priceMin
+                              ? `–${listing.priceMax.toLocaleString('en-IN')}`
+                              : ''}
+                          </Text>
+                          <Text className="text-xs font-medium text-neutral-500">/month</Text>
+                        </>
+                      ) : (
+                        <Text className="text-sm font-bold text-neutral-600">Contact for rent</Text>
+                      )}
+                    </View>
+
+                    <View className="pt-3 border-t border-neutral-100 flex-row items-center justify-between">
+                      <View className="flex-row items-center gap-1 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                        <CheckCircle2 size={12} color={COLORS.success} />
+                        <Text className="text-[10px] font-bold text-emerald-800">
+                          {listing.isVerified ? 'Verified On-Site' : 'Direct Owner'}
+                        </Text>
+                      </View>
+                      <View className="flex-row items-center gap-1">
+                        <Text className="text-xs font-extrabold text-primary-600">View Details</Text>
+                        <ArrowRight size={13} color={COLORS.primary[600]} />
+                      </View>
                     </View>
                   </View>
-                </View>
-              </TouchableOpacity>
-            );
-          }}
-        />
+                </TouchableOpacity>
+              );
+            }}
+          />
+        </View>
       )}
 
       {/* City Picker Modal */}
@@ -842,22 +975,33 @@ export default function TenantDashboard() {
               <TouchableOpacity
                 onPress={() => {
                   setSelectedCity(null);
+                  setShowAllListings(true);
                   setCityModalOpen(false);
                 }}
                 className="py-3.5 border-b border-neutral-100"
               >
                 <Text className="font-bold text-primary-600">All Cities</Text>
               </TouchableOpacity>
-              {(cities || []).map((c: any) => (
+              {activeCities.map((c) => (
                 <TouchableOpacity
-                  key={c.id}
+                  key={c.slug}
                   onPress={() => {
                     setSelectedCity({ slug: c.slug, name: c.name });
                     setCityModalOpen(false);
                   }}
                   className="py-3.5 border-b border-neutral-100 flex-row justify-between items-center"
                 >
-                  <Text className="font-semibold text-neutral-800">{c.name}</Text>
+                  <View className="flex-row items-center gap-2.5 flex-1 pr-2">
+                    <MapPin size={15} color={COLORS.primary[600]} />
+                    <View className="flex-1">
+                      <Text className="font-semibold text-neutral-800">{c.name}</Text>
+                      {typeof c.pgCount === 'number' && c.pgCount > 0 ? (
+                        <Text className="text-[11px] text-neutral-500">
+                          {c.pgCount} {c.pgCount === 1 ? 'PG available' : 'PGs available'}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </View>
                   <ArrowRight size={15} color={COLORS.neutral[400]} />
                 </TouchableOpacity>
               ))}
