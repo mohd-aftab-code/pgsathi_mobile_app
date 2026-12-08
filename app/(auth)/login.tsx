@@ -327,7 +327,7 @@ export default function LoginScreen() {
                     >
                       <Text style={styles.errorActionText}>
                         {requestedRole === 'OWNER'
-                          ? 'Register as PG Owner (Free Trial)'
+                          ? 'Register as PG Owner'
                           : 'Create Free Account with this Number'}
                       </Text>
                       <ArrowRight size={15} color="#ffffff" />
@@ -521,7 +521,7 @@ export default function LoginScreen() {
                     >
                       <Text style={styles.switchAccent}>
                         {requestedRole === 'OWNER'
-                          ? 'Register (15-Day Trial)'
+                          ? 'Register as PG Owner'
                           : 'Create Free Account'}
                       </Text>
                     </TouchableOpacity>

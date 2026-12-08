@@ -172,7 +172,7 @@ export default function WelcomeRoleScreen() {
               <Text style={styles.hintText}>
                 {selectedRole === 'TENANT'
                   ? 'Explore all PGs without login. Register only when you contact an owner.'
-                  : 'Sign in directly to your PG Owner Dashboard or start a 15-day free trial.'}
+                  : 'Sign in directly to your PG Owner Dashboard or create a new Owner account.'}
               </Text>
             </View>
           </View>
@@ -196,7 +196,7 @@ export default function WelcomeRoleScreen() {
                 style={styles.secondaryBtn}
               >
                 <Text style={styles.secondaryBtnText}>
-                  New PG Owner? Register (15-Day Free Trial)
+                  New PG Owner? Create Account
                 </Text>
               </TouchableOpacity>
             )}

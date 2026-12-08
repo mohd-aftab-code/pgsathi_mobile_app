@@ -27,7 +27,6 @@ import {
   Handshake,
   BedDouble,
   Gift,
-  Sparkles,
   CheckCircle2,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
@@ -126,7 +125,7 @@ export default function RegisterScreen() {
 
   const subtitleText =
     role === 'OWNER'
-      ? 'List your PG & manage beds with 15 days free trial'
+      ? 'List your PG & manage rooms, beds, rent and enquiries'
       : role === 'PARTNER'
       ? 'Onboard PG owners and earn monthly commissions'
       : 'Contact PG owners directly — zero brokerage';
@@ -163,20 +162,13 @@ export default function RegisterScreen() {
                 <ArrowLeft size={18} color="#FFFFFF" />
               </TouchableOpacity>
 
-              {role === 'OWNER' ? (
-                <View style={styles.trialBadge}>
-                  <Sparkles size={11} color="#065F46" />
-                  <Text style={styles.trialBadgeText}>15 DAYS FREE</Text>
-                </View>
-              ) : (
-                <TouchableOpacity
-                  onPress={() => router.replace('/(tenant)')}
-                  activeOpacity={0.75}
-                  style={styles.browsePill}
-                >
-                  <Text style={styles.browsePillText}>Browse PGs</Text>
-                </TouchableOpacity>
-              )}
+              <TouchableOpacity
+                onPress={() => router.replace('/(tenant)')}
+                activeOpacity={0.75}
+                style={styles.browsePill}
+              >
+                <Text style={styles.browsePillText}>Browse PGs</Text>
+              </TouchableOpacity>
             </View>
 
             <View style={styles.heroCenter}>
@@ -409,7 +401,7 @@ export default function RegisterScreen() {
                   <>
                     <Text style={styles.primaryBtnText}>
                       {role === 'OWNER'
-                        ? 'Create Account & Start Trial'
+                        ? 'Create Owner Account'
                         : role === 'PARTNER'
                         ? 'Create Partner Account'
                         : 'Create Free Account'}
@@ -476,20 +468,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  trialBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 18,
-    backgroundColor: '#ECFDF5',
-  },
-  trialBadgeText: {
-    fontSize: 10.5,
-    fontWeight: '800',
-    color: '#065F46',
   },
   browsePill: {
     paddingHorizontal: 13,
