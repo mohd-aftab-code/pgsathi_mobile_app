@@ -41,174 +41,189 @@ export default function WelcomeRoleScreen() {
   };
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
+    <View
+      style={[
+        styles.screen,
+        { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 14) },
+      ]}
+    >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        {/* Brand + Greeting */}
-        <View style={styles.headerBlock}>
-          <View style={[styles.logoBox, SHADOWS.card]}>
-            <BrandLogo variant="icon" width={38} height={38} />
+        {/* Centered Main Block */}
+        <View style={styles.centerSection}>
+          {/* Prominent Brand Header */}
+          <View style={styles.headerBlock}>
+            <View style={[styles.logoBox, SHADOWS.elevated]}>
+              <BrandLogo variant="stacked" width={120} height={84} />
+            </View>
+            <Text style={styles.title}>Welcome to PGSathi</Text>
+            <Text style={styles.subtitle}>Choose how you want to continue</Text>
           </View>
-          <Text style={styles.title}>Welcome to PGSathi</Text>
-          <Text style={styles.subtitle}>Choose how you want to continue</Text>
-        </View>
 
-        {/* Role Cards */}
-        <View style={styles.cardsSection}>
-          <Text style={styles.sectionLabel}>I am a</Text>
+          {/* Role Cards */}
+          <View style={styles.cardsSection}>
+            <Text style={styles.sectionLabel}>I am a</Text>
 
-          <View style={styles.cardsRow}>
-            {/* PG Owner Card */}
-            <TouchableOpacity
-              onPress={() => handleSelectRole('OWNER')}
-              activeOpacity={0.85}
-              style={[
-                styles.roleCard,
-                selectedRole === 'OWNER' ? styles.roleCardActive : styles.roleCardIdle,
-                selectedRole === 'OWNER' ? SHADOWS.elevated : SHADOWS.card,
-              ]}
-            >
-              <View style={styles.roleCardTop}>
-                <View
-                  style={[
-                    styles.roleIconBox,
-                    { backgroundColor: selectedRole === 'OWNER' ? COLORS.primary[600] : COLORS.neutral[100] },
-                  ]}
-                >
-                  <Building2
-                    size={22}
-                    color={selectedRole === 'OWNER' ? '#ffffff' : COLORS.neutral[600]}
-                  />
-                </View>
-                <View
-                  style={[
-                    styles.radioCircle,
-                    selectedRole === 'OWNER' ? styles.radioCircleActive : styles.radioCircleIdle,
-                  ]}
-                >
-                  {selectedRole === 'OWNER' && <Check size={12} color="#ffffff" strokeWidth={3} />}
-                </View>
-              </View>
-
-              <Text
+            <View style={styles.cardsRow}>
+              {/* PG Owner Card */}
+              <TouchableOpacity
+                onPress={() => handleSelectRole('OWNER')}
+                activeOpacity={0.85}
                 style={[
-                  styles.roleTitle,
-                  { color: selectedRole === 'OWNER' ? COLORS.primary[700] : COLORS.neutral[900] },
+                  styles.roleCard,
+                  selectedRole === 'OWNER' ? styles.roleCardActive : styles.roleCardIdle,
+                  selectedRole === 'OWNER' ? SHADOWS.elevated : SHADOWS.card,
                 ]}
               >
-                PG Owner
-              </Text>
-              <Text style={styles.roleDesc}>List PGs, manage beds, rent &amp; enquiries</Text>
-            </TouchableOpacity>
+                <View style={styles.roleCardTop}>
+                  <View
+                    style={[
+                      styles.roleIconBox,
+                      {
+                        backgroundColor:
+                          selectedRole === 'OWNER' ? COLORS.primary[600] : COLORS.neutral[100],
+                      },
+                    ]}
+                  >
+                    <Building2
+                      size={21}
+                      color={selectedRole === 'OWNER' ? '#ffffff' : COLORS.neutral[600]}
+                    />
+                  </View>
+                  <View
+                    style={[
+                      styles.radioCircle,
+                      selectedRole === 'OWNER' ? styles.radioCircleActive : styles.radioCircleIdle,
+                    ]}
+                  >
+                    {selectedRole === 'OWNER' && <Check size={12} color="#ffffff" strokeWidth={3} />}
+                  </View>
+                </View>
 
-            {/* Tenants Card */}
-            <TouchableOpacity
-              onPress={() => handleSelectRole('TENANT')}
-              activeOpacity={0.85}
-              style={[
-                styles.roleCard,
-                selectedRole === 'TENANT' ? styles.roleCardActive : styles.roleCardIdle,
-                selectedRole === 'TENANT' ? SHADOWS.elevated : SHADOWS.card,
-              ]}
-            >
-              <View style={styles.roleCardTop}>
-                <View
+                <Text
                   style={[
-                    styles.roleIconBox,
-                    { backgroundColor: selectedRole === 'TENANT' ? COLORS.primary[600] : COLORS.neutral[100] },
+                    styles.roleTitle,
+                    { color: selectedRole === 'OWNER' ? COLORS.primary[700] : COLORS.neutral[900] },
                   ]}
                 >
-                  <BedDouble
-                    size={22}
-                    color={selectedRole === 'TENANT' ? '#ffffff' : COLORS.neutral[600]}
-                  />
-                </View>
-                <View
-                  style={[
-                    styles.radioCircle,
-                    selectedRole === 'TENANT' ? styles.radioCircleActive : styles.radioCircleIdle,
-                  ]}
-                >
-                  {selectedRole === 'TENANT' && <Check size={12} color="#ffffff" strokeWidth={3} />}
-                </View>
-              </View>
+                  PG Owner
+                </Text>
+                <Text style={styles.roleDesc}>List PGs, manage beds, rent &amp; enquiries</Text>
+              </TouchableOpacity>
 
-              <Text
+              {/* Tenants Card */}
+              <TouchableOpacity
+                onPress={() => handleSelectRole('TENANT')}
+                activeOpacity={0.85}
                 style={[
-                  styles.roleTitle,
-                  { color: selectedRole === 'TENANT' ? COLORS.primary[700] : COLORS.neutral[900] },
+                  styles.roleCard,
+                  selectedRole === 'TENANT' ? styles.roleCardActive : styles.roleCardIdle,
+                  selectedRole === 'TENANT' ? SHADOWS.elevated : SHADOWS.card,
                 ]}
               >
-                Tenants
-              </Text>
-              <Text style={styles.roleDesc}>Search PGs, check vacant beds &amp; rent</Text>
-            </TouchableOpacity>
-          </View>
+                <View style={styles.roleCardTop}>
+                  <View
+                    style={[
+                      styles.roleIconBox,
+                      {
+                        backgroundColor:
+                          selectedRole === 'TENANT' ? COLORS.primary[600] : COLORS.neutral[100],
+                      },
+                    ]}
+                  >
+                    <BedDouble
+                      size={21}
+                      color={selectedRole === 'TENANT' ? '#ffffff' : COLORS.neutral[600]}
+                    />
+                  </View>
+                  <View
+                    style={[
+                      styles.radioCircle,
+                      selectedRole === 'TENANT' ? styles.radioCircleActive : styles.radioCircleIdle,
+                    ]}
+                  >
+                    {selectedRole === 'TENANT' && <Check size={12} color="#ffffff" strokeWidth={3} />}
+                  </View>
+                </View>
 
-          <View style={styles.infoBanner}>
-            <ShieldCheck size={16} color={COLORS.primary[700]} />
-            <Text style={styles.infoBannerText}>
-              {selectedRole === 'TENANT'
-                ? 'Browse PGs without login. Register only when you contact an owner.'
-                : 'Sign in to your PG Owner Dashboard or start a 15-day free trial.'}
-            </Text>
-          </View>
-        </View>
-
-        {/* Bottom CTA & Secondary Links */}
-        <View style={styles.footerBlock}>
-          <TouchableOpacity
-            onPress={handleContinue}
-            activeOpacity={0.85}
-            style={[styles.primaryButton, SHADOWS.elevated]}
-          >
-            <Text style={styles.primaryButtonText}>
-              {selectedRole === 'TENANT' ? 'Explore PGs as Tenant' : 'Continue as PG Owner'}
-            </Text>
-            <ArrowRight size={18} color="#ffffff" />
-          </TouchableOpacity>
-
-          {selectedRole === 'OWNER' && (
-            <TouchableOpacity
-              onPress={() => router.push('/(auth)/register?role=OWNER')}
-              activeOpacity={0.8}
-              style={styles.secondaryOutlineBtn}
-            >
-              <Text style={styles.secondaryOutlineText}>
-                New Owner? Create Account (15-Day Trial)
-              </Text>
-            </TouchableOpacity>
-          )}
-
-          <View style={styles.linksRow}>
-            <TouchableOpacity
-              onPress={() => router.push('/(auth)/login?role=MANAGER')}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Text style={styles.linkText}>Manager Login</Text>
-            </TouchableOpacity>
-            <Text style={styles.dotSep}>•</Text>
-            <TouchableOpacity
-              onPress={() => router.push('/(auth)/login?role=PARTNER')}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Text style={styles.linkText}>Partner Portal</Text>
-            </TouchableOpacity>
-            {selectedRole === 'TENANT' && (
-              <>
-                <Text style={styles.dotSep}>•</Text>
-                <TouchableOpacity
-                  onPress={() => router.push('/(auth)/login?role=TENANT')}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                <Text
+                  style={[
+                    styles.roleTitle,
+                    { color: selectedRole === 'TENANT' ? COLORS.primary[700] : COLORS.neutral[900] },
+                  ]}
                 >
-                  <Text style={styles.linkAccent}>Tenant Login</Text>
-                </TouchableOpacity>
-              </>
+                  Tenants
+                </Text>
+                <Text style={styles.roleDesc}>Search PGs, check vacant beds &amp; rent</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.infoBanner}>
+              <ShieldCheck size={16} color={COLORS.primary[700]} />
+              <Text style={styles.infoBannerText}>
+                {selectedRole === 'TENANT'
+                  ? 'Browse PGs without login. Register only when you contact an owner.'
+                  : 'Sign in to your PG Owner Dashboard or start a 15-day free trial.'}
+              </Text>
+            </View>
+          </View>
+
+          {/* Primary Actions directly inside centered rhythm */}
+          <View style={styles.actionGroup}>
+            <TouchableOpacity
+              onPress={handleContinue}
+              activeOpacity={0.85}
+              style={[styles.primaryButton, SHADOWS.elevated]}
+            >
+              <Text style={styles.primaryButtonText}>
+                {selectedRole === 'TENANT' ? 'Explore PGs as Tenant' : 'Continue as PG Owner'}
+              </Text>
+              <ArrowRight size={17} color="#ffffff" />
+            </TouchableOpacity>
+
+            {selectedRole === 'OWNER' && (
+              <TouchableOpacity
+                onPress={() => router.push('/(auth)/register?role=OWNER')}
+                activeOpacity={0.8}
+                style={styles.secondaryOutlineBtn}
+              >
+                <Text style={styles.secondaryOutlineText}>
+                  New Owner? Create Account (15-Day Trial)
+                </Text>
+              </TouchableOpacity>
             )}
           </View>
+        </View>
+
+        {/* Bottom Footer Links */}
+        <View style={styles.linksRow}>
+          <TouchableOpacity
+            onPress={() => router.push('/(auth)/login?role=MANAGER')}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Text style={styles.linkText}>Manager Login</Text>
+          </TouchableOpacity>
+          <Text style={styles.dotSep}>•</Text>
+          <TouchableOpacity
+            onPress={() => router.push('/(auth)/login?role=PARTNER')}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Text style={styles.linkText}>Partner Portal</Text>
+          </TouchableOpacity>
+          {selectedRole === 'TENANT' && (
+            <>
+              <Text style={styles.dotSep}>•</Text>
+              <TouchableOpacity
+                onPress={() => router.push('/(auth)/login?role=TENANT')}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={styles.linkAccent}>Tenant Login</Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </ScrollView>
     </View>
@@ -218,29 +233,33 @@ export default function WelcomeRoleScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.canvas,
   },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 18,
-    paddingTop: 16,
-    paddingBottom: 12,
+    paddingTop: 12,
+    paddingBottom: 10,
     justifyContent: 'space-between',
+  },
+  centerSection: {
+    flex: 1,
+    justifyContent: 'center',
   },
   headerBlock: {
     alignItems: 'center',
-    marginTop: 6,
+    marginBottom: 22,
   },
   logoBox: {
-    width: 58,
-    height: 58,
-    borderRadius: 18,
+    paddingHorizontal: 22,
+    paddingVertical: 14,
+    borderRadius: 24,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: COLORS.primary[100],
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   title: {
     fontSize: 22,
@@ -257,7 +276,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   cardsSection: {
-    marginVertical: 14,
+    marginBottom: 18,
   },
   sectionLabel: {
     fontSize: 11,
@@ -275,11 +294,11 @@ const styles = StyleSheet.create({
   },
   roleCard: {
     flex: 1,
-    borderRadius: 16,
-    padding: 13,
+    borderRadius: 18,
+    padding: 14,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    minHeight: 124,
+    minHeight: 128,
     justifyContent: 'space-between',
   },
   roleCardActive: {
@@ -319,7 +338,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.neutral[300],
   },
   roleTitle: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: '800',
     marginBottom: 3,
   },
@@ -327,12 +346,12 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '500',
     color: COLORS.neutral[500],
-    lineHeight: 15.5,
+    lineHeight: 16,
   },
   infoBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: COLORS.primary[100],
     borderRadius: 12,
@@ -347,14 +366,14 @@ const styles = StyleSheet.create({
     color: COLORS.primary[800],
     lineHeight: 16,
   },
-  footerBlock: {
-    paddingTop: 6,
+  actionGroup: {
+    marginTop: 2,
   },
   primaryButton: {
     width: '100%',
     height: 48,
     minHeight: 48,
-    borderRadius: 13,
+    borderRadius: 14,
     backgroundColor: COLORS.primary[600],
     flexDirection: 'row',
     alignItems: 'center',
@@ -369,13 +388,13 @@ const styles = StyleSheet.create({
   secondaryOutlineBtn: {
     width: '100%',
     height: 44,
-    borderRadius: 12,
-    backgroundColor: COLORS.primary[50],
+    borderRadius: 13,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: COLORS.primary[200],
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
+    marginTop: 9,
   },
   secondaryOutlineText: {
     fontSize: 12.5,
@@ -388,10 +407,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexWrap: 'wrap',
     gap: 8,
-    marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: COLORS.neutral[100],
+    borderTopColor: COLORS.neutral[200],
   },
   linkText: {
     fontSize: 12,
@@ -404,7 +422,7 @@ const styles = StyleSheet.create({
     color: COLORS.primary[600],
   },
   dotSep: {
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.neutral[300],
   },
 });

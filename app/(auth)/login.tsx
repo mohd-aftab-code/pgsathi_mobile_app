@@ -215,37 +215,17 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
       >
-        {/* Compact Top Bar */}
+        {/* Clean Top Navigation Bar */}
         <View style={styles.topBar}>
-          <View style={styles.topLeft}>
-            <TouchableOpacity
-              onPress={() =>
-                router.canGoBack() ? router.back() : router.replace('/(auth)/welcome')
-              }
-              activeOpacity={0.75}
-              style={styles.backBtn}
-            >
-              <ArrowLeft size={18} color={COLORS.neutral[900]} />
-            </TouchableOpacity>
-
-            <View style={styles.brandInline}>
-              <BrandLogo variant="icon" width={22} height={22} />
-              <View style={styles.roleChip}>
-                <RoleIcon size={11} color={COLORS.primary[700]} />
-                <Text style={styles.roleChipText}>
-                  {tab === 'manager'
-                    ? 'STAFF / MANAGER'
-                    : requestedRole === 'OWNER'
-                    ? 'PG OWNER'
-                    : requestedRole === 'PARTNER'
-                    ? 'PARTNER'
-                    : requestedRole === 'TENANT'
-                    ? 'TENANTS'
-                    : 'PGSATHI'}
-                </Text>
-              </View>
-            </View>
-          </View>
+          <TouchableOpacity
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace('/(auth)/welcome')
+            }
+            activeOpacity={0.75}
+            style={styles.backBtn}
+          >
+            <ArrowLeft size={18} color={COLORS.neutral[900]} />
+          </TouchableOpacity>
 
           <TouchableOpacity
             onPress={() => router.replace('/(tenant)')}
@@ -259,370 +239,392 @@ export default function LoginScreen() {
         <ScrollView
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: Math.max(insets.bottom, 18) },
+            { paddingBottom: Math.max(insets.bottom, 16) },
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Role Title Section */}
-          <View style={styles.headerBlock}>
-            <Text style={styles.title}>{roleLabel}</Text>
-            <Text style={styles.subtitle}>{roleSubtitle}</Text>
-          </View>
-
-          {/* Segmented Mode Control */}
-          {tab === 'user' ? (
-            <View style={styles.segmentContainer}>
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setUserMode('password');
-                  setOtpSent(false);
-                  setOtp('');
-                  clearErrors();
-                }}
-                activeOpacity={0.85}
-                style={[styles.segmentBtn, userMode === 'password' && styles.segmentBtnActive]}
-              >
-                <Text
-                  style={[
-                    styles.segmentText,
-                    userMode === 'password' && styles.segmentTextActive,
-                  ]}
-                >
-                  Password
+          {/* Centered Logo + Form Card */}
+          <View style={styles.centerWrapper}>
+            <View style={styles.brandHero}>
+              <BrandLogo variant="horizontal" width={166} height={46} />
+              <View style={styles.roleChip}>
+                <RoleIcon size={12} color={COLORS.primary[700]} />
+                <Text style={styles.roleChipText}>
+                  {tab === 'manager'
+                    ? 'STAFF / MANAGER'
+                    : requestedRole === 'OWNER'
+                    ? 'PG OWNER'
+                    : requestedRole === 'PARTNER'
+                    ? 'PARTNER'
+                    : requestedRole === 'TENANT'
+                    ? 'TENANTS'
+                    : 'PGSATHI ACCOUNT'}
                 </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setUserMode('otp');
-                  setOtpSent(false);
-                  setOtp('');
-                  clearErrors();
-                }}
-                activeOpacity={0.85}
-                style={[styles.segmentBtn, userMode === 'otp' && styles.segmentBtnActive]}
-              >
-                <Text
-                  style={[styles.segmentText, userMode === 'otp' && styles.segmentTextActive]}
-                >
-                  Mobile OTP
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ) : null}
-
-          {/* Error / Info Alerts */}
-          {error ? (
-            <View style={styles.errorBox}>
-              <View style={styles.errorRow}>
-                <AlertCircle size={18} color={COLORS.error} />
-                <Text style={styles.errorText}>{error}</Text>
               </View>
-              {suggestRegister && (
-                <TouchableOpacity
-                  onPress={() =>
-                    router.push({
-                      pathname: '/(auth)/register',
-                      params: {
-                        role: targetRegisterRole,
-                        phone,
-                        ...(redirectTarget ? { redirect: redirectTarget } : {}),
-                      },
-                    } as any)
-                  }
-                  activeOpacity={0.85}
-                  style={styles.errorActionBtn}
-                >
-                  <Text style={styles.errorActionText}>
-                    {requestedRole === 'OWNER'
-                      ? 'Register as PG Owner (Free Trial)'
-                      : 'Create Free Account with this Number'}
-                  </Text>
-                  <ArrowRight size={15} color="#ffffff" />
-                </TouchableOpacity>
-              )}
             </View>
-          ) : null}
 
-          {info ? (
-            <View style={styles.infoBox}>
-              <CheckCircle2 size={18} color="#059669" />
-              <Text style={styles.infoText}>{info}</Text>
-            </View>
-          ) : null}
+            <View style={[styles.formCard, SHADOWS.card]}>
+              <View style={styles.headerBlock}>
+                <Text style={styles.title}>{roleLabel}</Text>
+                <Text style={styles.subtitle}>{roleSubtitle}</Text>
+              </View>
 
-          {/* Form Body */}
-          {tab === 'user' ? (
-            <View style={styles.formSection}>
-              {/* Phone Number */}
-              <View style={styles.fieldGroup}>
-                <View style={styles.labelRow}>
-                  <Text style={styles.fieldLabel}>Mobile Number</Text>
-                  <Text
-                    style={[
-                      styles.counterText,
-                      phone.length === 10 && { color: COLORS.success },
-                    ]}
-                  >
-                    {phone.length}/10
-                  </Text>
-                </View>
-
-                <View
-                  style={[
-                    styles.inputRow,
-                    focusedField === 'phone' ? styles.inputFocused : styles.inputIdle,
-                  ]}
-                >
-                  <View style={styles.countryBadge}>
-                    <Phone size={13} color={COLORS.primary[700]} />
-                    <Text style={styles.countryCode}>+91</Text>
-                  </View>
-                  <TextInput
-                    keyboardType="phone-pad"
-                    maxLength={10}
-                    returnKeyType={userMode === 'password' ? 'next' : 'done'}
-                    value={phone}
-                    onFocus={() => setFocusedField('phone')}
-                    onBlur={() => setFocusedField(null)}
-                    onSubmitEditing={() => {
-                      if (userMode === 'password') passwordInputRef.current?.focus();
-                      else handleUserLogin();
-                    }}
-                    onChangeText={(t) => {
-                      setPhone(t.replace(/\D/g, ''));
+              {tab === 'user' ? (
+                <View style={styles.segmentContainer}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setUserMode('password');
                       setOtpSent(false);
+                      setOtp('');
+                      clearErrors();
                     }}
-                    style={styles.textInput}
-                    placeholder="10-digit mobile number"
-                    placeholderTextColor={COLORS.neutral[400]}
-                  />
-                  {phone.length === 10 && <CheckCircle2 size={18} color={COLORS.success} />}
-                </View>
-              </View>
-
-              {userMode === 'password' ? (
-                <View style={styles.fieldGroup}>
-                  <View style={styles.labelRow}>
-                    <Text style={styles.fieldLabel}>Password</Text>
-                    <TouchableOpacity
-                      onPress={() => router.push('/(auth)/forgot-password')}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    activeOpacity={0.85}
+                    style={[styles.segmentBtn, userMode === 'password' && styles.segmentBtnActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.segmentText,
+                        userMode === 'password' && styles.segmentTextActive,
+                      ]}
                     >
-                      <Text style={styles.forgotLink}>Forgot password?</Text>
+                      Password
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setUserMode('otp');
+                      setOtpSent(false);
+                      setOtp('');
+                      clearErrors();
+                    }}
+                    activeOpacity={0.85}
+                    style={[styles.segmentBtn, userMode === 'otp' && styles.segmentBtnActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.segmentText,
+                        userMode === 'otp' && styles.segmentTextActive,
+                      ]}
+                    >
+                      Mobile OTP
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+
+              {error ? (
+                <View style={styles.errorBox}>
+                  <View style={styles.errorRow}>
+                    <AlertCircle size={17} color={COLORS.error} />
+                    <Text style={styles.errorText}>{error}</Text>
+                  </View>
+                  {suggestRegister && (
+                    <TouchableOpacity
+                      onPress={() =>
+                        router.push({
+                          pathname: '/(auth)/register',
+                          params: {
+                            role: targetRegisterRole,
+                            phone,
+                            ...(redirectTarget ? { redirect: redirectTarget } : {}),
+                          },
+                        } as any)
+                      }
+                      activeOpacity={0.85}
+                      style={styles.errorActionBtn}
+                    >
+                      <Text style={styles.errorActionText}>
+                        {requestedRole === 'OWNER'
+                          ? 'Register as PG Owner (Free Trial)'
+                          : 'Create Free Account with this Number'}
+                      </Text>
+                      <ArrowRight size={15} color="#ffffff" />
                     </TouchableOpacity>
+                  )}
+                </View>
+              ) : null}
+
+              {info ? (
+                <View style={styles.infoBox}>
+                  <CheckCircle2 size={17} color="#059669" />
+                  <Text style={styles.infoText}>{info}</Text>
+                </View>
+              ) : null}
+
+              {tab === 'user' ? (
+                <View>
+                  <View style={styles.fieldGroup}>
+                    <View style={styles.labelRow}>
+                      <Text style={styles.fieldLabel}>Mobile Number</Text>
+                      <Text
+                        style={[
+                          styles.counterText,
+                          phone.length === 10 && { color: COLORS.success },
+                        ]}
+                      >
+                        {phone.length}/10
+                      </Text>
+                    </View>
+
+                    <View
+                      style={[
+                        styles.inputRow,
+                        focusedField === 'phone' ? styles.inputFocused : styles.inputIdle,
+                      ]}
+                    >
+                      <View style={styles.countryBadge}>
+                        <Phone size={13} color={COLORS.primary[700]} />
+                        <Text style={styles.countryCode}>+91</Text>
+                      </View>
+                      <TextInput
+                        keyboardType="phone-pad"
+                        maxLength={10}
+                        returnKeyType={userMode === 'password' ? 'next' : 'done'}
+                        value={phone}
+                        onFocus={() => setFocusedField('phone')}
+                        onBlur={() => setFocusedField(null)}
+                        onSubmitEditing={() => {
+                          if (userMode === 'password') passwordInputRef.current?.focus();
+                          else handleUserLogin();
+                        }}
+                        onChangeText={(t) => {
+                          setPhone(t.replace(/\D/g, ''));
+                          setOtpSent(false);
+                        }}
+                        style={styles.textInput}
+                        placeholder="10-digit mobile number"
+                        placeholderTextColor={COLORS.neutral[400]}
+                      />
+                      {phone.length === 10 && <CheckCircle2 size={18} color={COLORS.success} />}
+                    </View>
                   </View>
 
-                  <View
+                  {userMode === 'password' ? (
+                    <View style={styles.fieldGroup}>
+                      <View style={styles.labelRow}>
+                        <Text style={styles.fieldLabel}>Password</Text>
+                        <TouchableOpacity
+                          onPress={() => router.push('/(auth)/forgot-password')}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        >
+                          <Text style={styles.forgotLink}>Forgot password?</Text>
+                        </TouchableOpacity>
+                      </View>
+
+                      <View
+                        style={[
+                          styles.inputRow,
+                          focusedField === 'password' ? styles.inputFocused : styles.inputIdle,
+                        ]}
+                      >
+                        <Lock size={16} color={COLORS.neutral[500]} />
+                        <TextInput
+                          ref={passwordInputRef}
+                          secureTextEntry={!showPass}
+                          returnKeyType="done"
+                          value={password}
+                          onFocus={() => setFocusedField('password')}
+                          onBlur={() => setFocusedField(null)}
+                          onSubmitEditing={handleUserLogin}
+                          onChangeText={setPassword}
+                          style={[styles.textInput, { marginLeft: 10 }]}
+                          placeholder="Enter your password"
+                          placeholderTextColor={COLORS.neutral[400]}
+                        />
+                        <TouchableOpacity
+                          onPress={() => setShowPass(!showPass)}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        >
+                          {showPass ? (
+                            <EyeOff size={18} color={COLORS.neutral[500]} />
+                          ) : (
+                            <Eye size={18} color={COLORS.neutral[500]} />
+                          )}
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  ) : (
+                    otpSent && (
+                      <View style={styles.fieldGroup}>
+                        <View style={styles.labelRow}>
+                          <Text style={styles.fieldLabel}>6-Digit OTP</Text>
+                          <TouchableOpacity
+                            onPress={() => {
+                              setOtpSent(false);
+                              setOtp('');
+                            }}
+                          >
+                            <Text style={styles.forgotLink}>Change number</Text>
+                          </TouchableOpacity>
+                        </View>
+                        <View
+                          style={[
+                            styles.inputRow,
+                            focusedField === 'otp' ? styles.inputFocused : styles.inputIdle,
+                          ]}
+                        >
+                          <KeyRound size={16} color={COLORS.neutral[500]} />
+                          <TextInput
+                            ref={otpInputRef}
+                            keyboardType="number-pad"
+                            maxLength={6}
+                            returnKeyType="done"
+                            value={otp}
+                            onFocus={() => setFocusedField('otp')}
+                            onBlur={() => setFocusedField(null)}
+                            onSubmitEditing={handleUserLogin}
+                            onChangeText={(t) => setOtp(t.replace(/\D/g, ''))}
+                            style={[
+                              styles.textInput,
+                              { marginLeft: 10, letterSpacing: 6, fontSize: 17 },
+                            ]}
+                            placeholder="000000"
+                            placeholderTextColor={COLORS.neutral[400]}
+                          />
+                        </View>
+                      </View>
+                    )
+                  )}
+
+                  <TouchableOpacity
+                    onPress={handleUserLogin}
+                    disabled={loading}
+                    activeOpacity={0.85}
                     style={[
-                      styles.inputRow,
-                      focusedField === 'password' ? styles.inputFocused : styles.inputIdle,
+                      styles.primaryBtn,
+                      { backgroundColor: loading ? COLORS.primary[400] : COLORS.primary[600] },
+                      SHADOWS.elevated,
                     ]}
                   >
-                    <Lock size={17} color={COLORS.neutral[500]} />
-                    <TextInput
-                      ref={passwordInputRef}
-                      secureTextEntry={!showPass}
-                      returnKeyType="done"
-                      value={password}
-                      onFocus={() => setFocusedField('password')}
-                      onBlur={() => setFocusedField(null)}
-                      onSubmitEditing={handleUserLogin}
-                      onChangeText={setPassword}
-                      style={[styles.textInput, { marginLeft: 10 }]}
-                      placeholder="Enter your password"
-                      placeholderTextColor={COLORS.neutral[400]}
-                    />
+                    {loading ? (
+                      <ActivityIndicator size="small" color="#ffffff" />
+                    ) : (
+                      <>
+                        <Text style={styles.primaryBtnText}>
+                          {userMode === 'password'
+                            ? 'Sign In'
+                            : otpSent
+                            ? 'Verify OTP & Sign In'
+                            : 'Send 6-Digit OTP'}
+                        </Text>
+                        <ArrowRight size={17} color="#ffffff" />
+                      </>
+                    )}
+                  </TouchableOpacity>
+
+                  <View style={styles.switchAccountRow}>
+                    <Text style={styles.switchMuted}>
+                      {requestedRole === 'OWNER' ? 'New PG Owner?' : "Don't have an account?"}
+                    </Text>
                     <TouchableOpacity
-                      onPress={() => setShowPass(!showPass)}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/(auth)/register',
+                          params: {
+                            role: targetRegisterRole,
+                            ...(phone ? { phone } : {}),
+                            ...(redirectTarget ? { redirect: redirectTarget } : {}),
+                          },
+                        } as any)
+                      }
                     >
-                      {showPass ? (
-                        <EyeOff size={19} color={COLORS.neutral[500]} />
-                      ) : (
-                        <Eye size={19} color={COLORS.neutral[500]} />
-                      )}
+                      <Text style={styles.switchAccent}>
+                        {requestedRole === 'OWNER'
+                          ? 'Register (15-Day Trial)'
+                          : 'Create Free Account'}
+                      </Text>
                     </TouchableOpacity>
                   </View>
                 </View>
               ) : (
-                otpSent && (
+                <View>
                   <View style={styles.fieldGroup}>
-                    <View style={styles.labelRow}>
-                      <Text style={styles.fieldLabel}>6-Digit OTP</Text>
-                      <TouchableOpacity
-                        onPress={() => {
-                          setOtpSent(false);
-                          setOtp('');
-                        }}
-                      >
-                        <Text style={styles.forgotLink}>Change number</Text>
-                      </TouchableOpacity>
-                    </View>
+                    <Text style={styles.fieldLabel}>Manager Email</Text>
                     <View
                       style={[
                         styles.inputRow,
-                        focusedField === 'otp' ? styles.inputFocused : styles.inputIdle,
+                        focusedField === 'mgrEmail' ? styles.inputFocused : styles.inputIdle,
                       ]}
                     >
-                      <KeyRound size={17} color={COLORS.neutral[500]} />
+                      <Mail size={16} color={COLORS.neutral[500]} />
                       <TextInput
-                        ref={otpInputRef}
-                        keyboardType="number-pad"
-                        maxLength={6}
-                        returnKeyType="done"
-                        value={otp}
-                        onFocus={() => setFocusedField('otp')}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        returnKeyType="next"
+                        value={managerEmail}
+                        onFocus={() => setFocusedField('mgrEmail')}
                         onBlur={() => setFocusedField(null)}
-                        onSubmitEditing={handleUserLogin}
-                        onChangeText={(t) => setOtp(t.replace(/\D/g, ''))}
-                        style={[styles.textInput, { marginLeft: 10, letterSpacing: 6, fontSize: 18 }]}
-                        placeholder="000000"
+                        onSubmitEditing={() => managerPassRef.current?.focus()}
+                        onChangeText={setManagerEmail}
+                        style={[styles.textInput, { marginLeft: 10 }]}
+                        placeholder="manager@yourpg.in"
                         placeholderTextColor={COLORS.neutral[400]}
                       />
                     </View>
                   </View>
-                )
-              )}
 
-              {/* Primary CTA Button */}
-              <TouchableOpacity
-                onPress={handleUserLogin}
-                disabled={loading}
-                activeOpacity={0.85}
-                style={[
-                  styles.primaryBtn,
-                  { backgroundColor: loading ? COLORS.primary[400] : COLORS.primary[600] },
-                  SHADOWS.elevated,
-                ]}
-              >
-                {loading ? (
-                  <ActivityIndicator size="small" color="#ffffff" />
-                ) : (
-                  <>
-                    <Text style={styles.primaryBtnText}>
-                      {userMode === 'password'
-                        ? 'Sign In'
-                        : otpSent
-                        ? 'Verify OTP & Sign In'
-                        : 'Send 6-Digit OTP'}
-                    </Text>
-                    <ArrowRight size={18} color="#ffffff" />
-                  </>
-                )}
-              </TouchableOpacity>
+                  <View style={styles.fieldGroup}>
+                    <Text style={styles.fieldLabel}>Password</Text>
+                    <View
+                      style={[
+                        styles.inputRow,
+                        focusedField === 'mgrPass' ? styles.inputFocused : styles.inputIdle,
+                      ]}
+                    >
+                      <Lock size={16} color={COLORS.neutral[500]} />
+                      <TextInput
+                        ref={managerPassRef}
+                        secureTextEntry={!showPass}
+                        returnKeyType="done"
+                        value={managerPassword}
+                        onFocus={() => setFocusedField('mgrPass')}
+                        onBlur={() => setFocusedField(null)}
+                        onSubmitEditing={handleManagerLogin}
+                        onChangeText={setManagerPassword}
+                        style={[styles.textInput, { marginLeft: 10 }]}
+                        placeholder="Enter password"
+                        placeholderTextColor={COLORS.neutral[400]}
+                      />
+                      <TouchableOpacity
+                        onPress={() => setShowPass(!showPass)}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        {showPass ? (
+                          <EyeOff size={18} color={COLORS.neutral[500]} />
+                        ) : (
+                          <Eye size={18} color={COLORS.neutral[500]} />
+                        )}
+                      </TouchableOpacity>
+                    </View>
+                  </View>
 
-              {/* Register Switch */}
-              <View style={styles.switchAccountRow}>
-                <Text style={styles.switchMuted}>
-                  {requestedRole === 'OWNER'
-                    ? 'New PG Owner?'
-                    : "Don't have an account?"}
-                </Text>
-                <TouchableOpacity
-                  onPress={() =>
-                    router.push({
-                      pathname: '/(auth)/register',
-                      params: {
-                        role: targetRegisterRole,
-                        ...(phone ? { phone } : {}),
-                        ...(redirectTarget ? { redirect: redirectTarget } : {}),
-                      },
-                    } as any)
-                  }
-                >
-                  <Text style={styles.switchAccent}>
-                    {requestedRole === 'OWNER' ? 'Register (15-Day Trial)' : 'Create Free Account'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          ) : (
-            <View style={styles.formSection}>
-              <View style={styles.fieldGroup}>
-                <Text style={styles.fieldLabel}>Manager Email</Text>
-                <View
-                  style={[
-                    styles.inputRow,
-                    focusedField === 'mgrEmail' ? styles.inputFocused : styles.inputIdle,
-                  ]}
-                >
-                  <Mail size={17} color={COLORS.neutral[500]} />
-                  <TextInput
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    returnKeyType="next"
-                    value={managerEmail}
-                    onFocus={() => setFocusedField('mgrEmail')}
-                    onBlur={() => setFocusedField(null)}
-                    onSubmitEditing={() => managerPassRef.current?.focus()}
-                    onChangeText={setManagerEmail}
-                    style={[styles.textInput, { marginLeft: 10 }]}
-                    placeholder="manager@yourpg.in"
-                    placeholderTextColor={COLORS.neutral[400]}
-                  />
-                </View>
-              </View>
-
-              <View style={styles.fieldGroup}>
-                <Text style={styles.fieldLabel}>Password</Text>
-                <View
-                  style={[
-                    styles.inputRow,
-                    focusedField === 'mgrPass' ? styles.inputFocused : styles.inputIdle,
-                  ]}
-                >
-                  <Lock size={17} color={COLORS.neutral[500]} />
-                  <TextInput
-                    ref={managerPassRef}
-                    secureTextEntry={!showPass}
-                    returnKeyType="done"
-                    value={managerPassword}
-                    onFocus={() => setFocusedField('mgrPass')}
-                    onBlur={() => setFocusedField(null)}
-                    onSubmitEditing={handleManagerLogin}
-                    onChangeText={setManagerPassword}
-                    style={[styles.textInput, { marginLeft: 10 }]}
-                    placeholder="Enter password"
-                    placeholderTextColor={COLORS.neutral[400]}
-                  />
                   <TouchableOpacity
-                    onPress={() => setShowPass(!showPass)}
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    onPress={handleManagerLogin}
+                    disabled={loading}
+                    activeOpacity={0.85}
+                    style={[
+                      styles.primaryBtn,
+                      { backgroundColor: loading ? COLORS.neutral[700] : COLORS.neutral[900] },
+                      SHADOWS.card,
+                    ]}
                   >
-                    {showPass ? (
-                      <EyeOff size={19} color={COLORS.neutral[500]} />
+                    {loading ? (
+                      <ActivityIndicator size="small" color="#ffffff" />
                     ) : (
-                      <Eye size={19} color={COLORS.neutral[500]} />
+                      <>
+                        <Text style={styles.primaryBtnText}>Sign In as Manager</Text>
+                        <ArrowRight size={17} color="#ffffff" />
+                      </>
                     )}
                   </TouchableOpacity>
                 </View>
-              </View>
-
-              <TouchableOpacity
-                onPress={handleManagerLogin}
-                disabled={loading}
-                activeOpacity={0.85}
-                style={[
-                  styles.primaryBtn,
-                  { backgroundColor: loading ? COLORS.neutral[700] : COLORS.neutral[900] },
-                  SHADOWS.card,
-                ]}
-              >
-                {loading ? (
-                  <ActivityIndicator size="small" color="#ffffff" />
-                ) : (
-                  <>
-                    <Text style={styles.primaryBtnText}>Sign In as Manager</Text>
-                    <ArrowRight size={18} color="#ffffff" />
-                  </>
-                )}
-              </TouchableOpacity>
+              )}
             </View>
-          )}
+          </View>
 
           {/* Bottom Clean Staff/User Toggle */}
           <View style={styles.bottomFooter}>
@@ -652,7 +654,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.canvas,
   },
   topBar: {
     flexDirection: 'row',
@@ -660,75 +662,87 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 18,
     paddingTop: 8,
-    paddingBottom: 4,
-  },
-  topLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    paddingBottom: 6,
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: COLORS.neutral[100],
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brandInline: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
   browsePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: COLORS.primary[50],
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: COLORS.primary[100],
+    borderColor: COLORS.primary[200],
   },
   browsePillText: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.primary[700],
   },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 18,
-    paddingTop: 10,
+    justifyContent: 'space-between',
   },
-  headerBlock: {
-    marginBottom: 14,
+  centerWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingVertical: 12,
+  },
+  brandHero: {
+    alignItems: 'center',
+    marginBottom: 16,
   },
   roleChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
+    gap: 5,
+    paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: 20,
     backgroundColor: COLORS.primary[50],
     borderWidth: 1,
     borderColor: COLORS.primary[100],
+    marginTop: 8,
   },
   roleChipText: {
     fontSize: 10,
     fontWeight: '800',
     color: COLORS.primary[700],
-    letterSpacing: 0.6,
+    letterSpacing: 0.7,
+  },
+  formCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
+  },
+  headerBlock: {
+    alignItems: 'center',
+    marginBottom: 16,
   },
   title: {
     fontSize: 21,
     fontWeight: '800',
     color: COLORS.neutral[900],
     letterSpacing: -0.3,
+    textAlign: 'center',
   },
   subtitle: {
     fontSize: 12.5,
     fontWeight: '500',
     color: COLORS.neutral[500],
     marginTop: 3,
+    textAlign: 'center',
     lineHeight: 17,
   },
   segmentContainer: {
@@ -809,9 +823,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: '#065F46',
-  },
-  formSection: {
-    flex: 1,
   },
   fieldGroup: {
     marginBottom: 13,
@@ -916,20 +927,19 @@ const styles = StyleSheet.create({
     color: COLORS.primary[600],
   },
   bottomFooter: {
-    marginTop: 18,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.neutral[100],
+    paddingTop: 10,
     alignItems: 'center',
   },
   managerTogglePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: COLORS.neutral[100],
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
   },
   managerToggleText: {
     fontSize: 12,

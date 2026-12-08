@@ -136,28 +136,22 @@ export default function RegisterScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
       >
-        {/* Compact Top Bar */}
+        {/* Clean Top Navigation Bar */}
         <View style={styles.topBar}>
-          <View style={styles.topLeft}>
-            <TouchableOpacity
-              onPress={() =>
-                router.canGoBack() ? router.back() : router.replace('/(auth)/welcome')
-              }
-              activeOpacity={0.75}
-              style={styles.backBtn}
-            >
-              <ArrowLeft size={18} color={COLORS.neutral[900]} />
-            </TouchableOpacity>
-            <View style={styles.brandInline}>
-              <BrandLogo variant="icon" width={22} height={22} />
-              <Text style={styles.brandInlineLabel}>PGSathi</Text>
-            </View>
-          </View>
+          <TouchableOpacity
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace('/(auth)/welcome')
+            }
+            activeOpacity={0.75}
+            style={styles.backBtn}
+          >
+            <ArrowLeft size={18} color={COLORS.neutral[900]} />
+          </TouchableOpacity>
 
           {role === 'OWNER' ? (
             <View style={styles.trialBadge}>
               <Sparkles size={11} color="#047857" />
-              <Text style={styles.trialBadgeText}>15 DAYS FREE</Text>
+              <Text style={styles.trialBadgeText}>15 DAYS FREE TRIAL</Text>
             </View>
           ) : (
             <TouchableOpacity
@@ -178,257 +172,257 @@ export default function RegisterScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Compact Header */}
-          <View style={styles.headerBlock}>
-            <Text style={styles.title}>{titleText}</Text>
-            <Text style={styles.subtitle}>{subtitleText}</Text>
-          </View>
+          <View style={styles.centerWrapper}>
+            {/* Bigger Centered Brand Logo */}
+            <View style={styles.brandHero}>
+              <BrandLogo variant="horizontal" width={160} height={44} />
+            </View>
 
-          {/* Role Switcher */}
-          <View style={styles.segmentContainer}>
-            {(
-              [
-                { id: 'TENANT', label: 'Tenants', icon: BedDouble },
-                { id: 'OWNER', label: 'PG Owner', icon: Building2 },
-                { id: 'PARTNER', label: 'Partner', icon: Handshake },
-              ] as const
-            ).map((item) => {
-              const Icon = item.icon;
-              const active = role === item.id;
-              return (
-                <TouchableOpacity
-                  key={item.id}
-                  onPress={() => {
-                    Haptics.selectionAsync();
-                    setRole(item.id);
-                  }}
-                  activeOpacity={0.85}
-                  style={[styles.segmentBtn, active && styles.segmentBtnActive]}
+            {/* Form Card */}
+            <View style={[styles.formCard, SHADOWS.card]}>
+              <View style={styles.headerBlock}>
+                <Text style={styles.title}>{titleText}</Text>
+                <Text style={styles.subtitle}>{subtitleText}</Text>
+              </View>
+
+              <View style={styles.segmentContainer}>
+                {(
+                  [
+                    { id: 'TENANT', label: 'Tenants', icon: BedDouble },
+                    { id: 'OWNER', label: 'PG Owner', icon: Building2 },
+                    { id: 'PARTNER', label: 'Partner', icon: Handshake },
+                  ] as const
+                ).map((item) => {
+                  const Icon = item.icon;
+                  const active = role === item.id;
+                  return (
+                    <TouchableOpacity
+                      key={item.id}
+                      onPress={() => {
+                        Haptics.selectionAsync();
+                        setRole(item.id);
+                      }}
+                      activeOpacity={0.85}
+                      style={[styles.segmentBtn, active && styles.segmentBtnActive]}
+                    >
+                      <Icon
+                        size={13}
+                        color={active ? COLORS.primary[700] : COLORS.neutral[500]}
+                      />
+                      <Text
+                        style={[styles.segmentText, active && styles.segmentTextActive]}
+                      >
+                        {item.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {error ? (
+                <View style={styles.errorBox}>
+                  <AlertTriangle size={16} color={COLORS.error} />
+                  <Text style={styles.errorText}>{error}</Text>
+                </View>
+              ) : null}
+
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Full Name</Text>
+                <View
+                  style={[
+                    styles.inputRow,
+                    focusedField === 'name' ? styles.inputFocused : styles.inputIdle,
+                  ]}
                 >
-                  <Icon
-                    size={14}
-                    color={active ? COLORS.primary[700] : COLORS.neutral[500]}
+                  <UserIcon size={16} color={COLORS.neutral[500]} />
+                  <TextInput
+                    value={name}
+                    returnKeyType="next"
+                    onFocus={() => setFocusedField('name')}
+                    onBlur={() => setFocusedField(null)}
+                    onSubmitEditing={() => phoneRef.current?.focus()}
+                    onChangeText={setName}
+                    style={[styles.textInput, { marginLeft: 10 }]}
+                    placeholder="Enter your full name"
+                    placeholderTextColor={COLORS.neutral[400]}
                   />
+                </View>
+              </View>
+
+              <View style={styles.fieldGroup}>
+                <View style={styles.labelRow}>
+                  <Text style={styles.fieldLabel}>Mobile Number</Text>
                   <Text
-                    style={[styles.segmentText, active && styles.segmentTextActive]}
+                    style={[
+                      styles.counterText,
+                      phone.length === 10 && { color: COLORS.success },
+                    ]}
                   >
-                    {item.label}
+                    {phone.length}/10
                   </Text>
+                </View>
+                <View
+                  style={[
+                    styles.inputRow,
+                    focusedField === 'phone' ? styles.inputFocused : styles.inputIdle,
+                  ]}
+                >
+                  <View style={styles.countryBadge}>
+                    <Phone size={12} color={COLORS.primary[700]} />
+                    <Text style={styles.countryCode}>+91</Text>
+                  </View>
+                  <TextInput
+                    ref={phoneRef}
+                    keyboardType="phone-pad"
+                    maxLength={10}
+                    returnKeyType="next"
+                    value={phone}
+                    onFocus={() => setFocusedField('phone')}
+                    onBlur={() => setFocusedField(null)}
+                    onSubmitEditing={() => emailRef.current?.focus()}
+                    onChangeText={(t) => setPhone(t.replace(/\D/g, ''))}
+                    style={styles.textInput}
+                    placeholder="10-digit mobile number"
+                    placeholderTextColor={COLORS.neutral[400]}
+                  />
+                  {phone.length === 10 && <CheckCircle2 size={17} color={COLORS.success} />}
+                </View>
+              </View>
+
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Email Address</Text>
+                <View
+                  style={[
+                    styles.inputRow,
+                    focusedField === 'email' ? styles.inputFocused : styles.inputIdle,
+                  ]}
+                >
+                  <Mail size={16} color={COLORS.neutral[500]} />
+                  <TextInput
+                    ref={emailRef}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    returnKeyType="next"
+                    value={email}
+                    onFocus={() => setFocusedField('email')}
+                    onBlur={() => setFocusedField(null)}
+                    onSubmitEditing={() => passwordRef.current?.focus()}
+                    onChangeText={setEmail}
+                    style={[styles.textInput, { marginLeft: 10 }]}
+                    placeholder="name@example.com"
+                    placeholderTextColor={COLORS.neutral[400]}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Create Password (min 6 chars)</Text>
+                <View
+                  style={[
+                    styles.inputRow,
+                    focusedField === 'password' ? styles.inputFocused : styles.inputIdle,
+                  ]}
+                >
+                  <Lock size={16} color={COLORS.neutral[500]} />
+                  <TextInput
+                    ref={passwordRef}
+                    secureTextEntry={!showPass}
+                    returnKeyType="done"
+                    value={password}
+                    onFocus={() => setFocusedField('password')}
+                    onBlur={() => setFocusedField(null)}
+                    onSubmitEditing={handleRegister}
+                    onChangeText={setPassword}
+                    style={[styles.textInput, { marginLeft: 10 }]}
+                    placeholder="Minimum 6 characters"
+                    placeholderTextColor={COLORS.neutral[400]}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowPass(!showPass)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    {showPass ? (
+                      <EyeOff size={18} color={COLORS.neutral[500]} />
+                    ) : (
+                      <Eye size={18} color={COLORS.neutral[500]} />
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {showReferral || referralCode ? (
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.fieldLabel}>Referral / Partner Code</Text>
+                  <View
+                    style={[
+                      styles.inputRow,
+                      focusedField === 'referral' ? styles.inputFocused : styles.inputIdle,
+                    ]}
+                  >
+                    <Gift size={16} color={COLORS.primary[600]} />
+                    <TextInput
+                      autoCapitalize="characters"
+                      value={referralCode}
+                      onFocus={() => setFocusedField('referral')}
+                      onBlur={() => setFocusedField(null)}
+                      onChangeText={setReferralCode}
+                      style={[styles.textInput, { marginLeft: 10 }]}
+                      placeholder="e.g. PGSATHI10"
+                      placeholderTextColor={COLORS.neutral[400]}
+                    />
+                  </View>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => setShowReferral(true)}
+                  style={styles.referralChip}
+                  activeOpacity={0.8}
+                >
+                  <Gift size={13} color={COLORS.primary[700]} />
+                  <Text style={styles.referralChipText}>Have a referral code? + Add</Text>
                 </TouchableOpacity>
-              );
-            })}
-          </View>
+              )}
 
-          {/* Error Alert */}
-          {error ? (
-            <View style={styles.errorBox}>
-              <AlertTriangle size={17} color={COLORS.error} />
-              <Text style={styles.errorText}>{error}</Text>
-            </View>
-          ) : null}
-
-          {/* Full Name */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Full Name</Text>
-            <View
-              style={[
-                styles.inputRow,
-                focusedField === 'name' ? styles.inputFocused : styles.inputIdle,
-              ]}
-            >
-              <UserIcon size={17} color={COLORS.neutral[500]} />
-              <TextInput
-                value={name}
-                returnKeyType="next"
-                onFocus={() => setFocusedField('name')}
-                onBlur={() => setFocusedField(null)}
-                onSubmitEditing={() => phoneRef.current?.focus()}
-                onChangeText={setName}
-                style={[styles.textInput, { marginLeft: 10 }]}
-                placeholder="Enter your full name"
-                placeholderTextColor={COLORS.neutral[400]}
-              />
-            </View>
-          </View>
-
-          {/* Mobile Number */}
-          <View style={styles.fieldGroup}>
-            <View style={styles.labelRow}>
-              <Text style={styles.fieldLabel}>Mobile Number</Text>
-              <Text
+              <TouchableOpacity
+                onPress={handleRegister}
+                disabled={loading}
+                activeOpacity={0.85}
                 style={[
-                  styles.counterText,
-                  phone.length === 10 && { color: COLORS.success },
+                  styles.primaryBtn,
+                  { backgroundColor: loading ? COLORS.primary[400] : COLORS.primary[600] },
+                  SHADOWS.elevated,
                 ]}
               >
-                {phone.length}/10
-              </Text>
-            </View>
-            <View
-              style={[
-                styles.inputRow,
-                focusedField === 'phone' ? styles.inputFocused : styles.inputIdle,
-              ]}
-            >
-              <View style={styles.countryBadge}>
-                <Phone size={13} color={COLORS.primary[700]} />
-                <Text style={styles.countryCode}>+91</Text>
-              </View>
-              <TextInput
-                ref={phoneRef}
-                keyboardType="phone-pad"
-                maxLength={10}
-                returnKeyType="next"
-                value={phone}
-                onFocus={() => setFocusedField('phone')}
-                onBlur={() => setFocusedField(null)}
-                onSubmitEditing={() => emailRef.current?.focus()}
-                onChangeText={(t) => setPhone(t.replace(/\D/g, ''))}
-                style={styles.textInput}
-                placeholder="10-digit mobile number"
-                placeholderTextColor={COLORS.neutral[400]}
-              />
-              {phone.length === 10 && <CheckCircle2 size={18} color={COLORS.success} />}
-            </View>
-          </View>
-
-          {/* Email */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Email Address</Text>
-            <View
-              style={[
-                styles.inputRow,
-                focusedField === 'email' ? styles.inputFocused : styles.inputIdle,
-              ]}
-            >
-              <Mail size={17} color={COLORS.neutral[500]} />
-              <TextInput
-                ref={emailRef}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                returnKeyType="next"
-                value={email}
-                onFocus={() => setFocusedField('email')}
-                onBlur={() => setFocusedField(null)}
-                onSubmitEditing={() => passwordRef.current?.focus()}
-                onChangeText={setEmail}
-                style={[styles.textInput, { marginLeft: 10 }]}
-                placeholder="name@example.com"
-                placeholderTextColor={COLORS.neutral[400]}
-              />
-            </View>
-          </View>
-
-          {/* Password */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Create Password (min 6 chars)</Text>
-            <View
-              style={[
-                styles.inputRow,
-                focusedField === 'password' ? styles.inputFocused : styles.inputIdle,
-              ]}
-            >
-              <Lock size={17} color={COLORS.neutral[500]} />
-              <TextInput
-                ref={passwordRef}
-                secureTextEntry={!showPass}
-                returnKeyType="done"
-                value={password}
-                onFocus={() => setFocusedField('password')}
-                onBlur={() => setFocusedField(null)}
-                onSubmitEditing={handleRegister}
-                onChangeText={setPassword}
-                style={[styles.textInput, { marginLeft: 10 }]}
-                placeholder="Minimum 6 characters"
-                placeholderTextColor={COLORS.neutral[400]}
-              />
-              <TouchableOpacity
-                onPress={() => setShowPass(!showPass)}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                {showPass ? (
-                  <EyeOff size={19} color={COLORS.neutral[500]} />
+                {loading ? (
+                  <ActivityIndicator size="small" color="#ffffff" />
                 ) : (
-                  <Eye size={19} color={COLORS.neutral[500]} />
+                  <>
+                    <Text style={styles.primaryBtnText}>
+                      {role === 'OWNER'
+                        ? 'Create Account & Start Trial'
+                        : role === 'PARTNER'
+                        ? 'Create Partner Account'
+                        : 'Create Free Account'}
+                    </Text>
+                    <ArrowRight size={17} color="#ffffff" />
+                  </>
                 )}
               </TouchableOpacity>
-            </View>
-          </View>
 
-          {/* Referral Code Toggle / Input */}
-          {showReferral || referralCode ? (
-            <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Referral / Partner Code</Text>
-              <View
-                style={[
-                  styles.inputRow,
-                  focusedField === 'referral' ? styles.inputFocused : styles.inputIdle,
-                ]}
-              >
-                <Gift size={17} color={COLORS.primary[600]} />
-                <TextInput
-                  autoCapitalize="characters"
-                  value={referralCode}
-                  onFocus={() => setFocusedField('referral')}
-                  onBlur={() => setFocusedField(null)}
-                  onChangeText={setReferralCode}
-                  style={[styles.textInput, { marginLeft: 10 }]}
-                  placeholder="e.g. PGSATHI10"
-                  placeholderTextColor={COLORS.neutral[400]}
-                />
+              <View style={styles.switchAccountRow}>
+                <Text style={styles.switchMuted}>Already have an account?</Text>
+                <TouchableOpacity
+                  onPress={() =>
+                    router.push({
+                      pathname: '/(auth)/login',
+                      params: { role, ...(redirectTarget ? { redirect: redirectTarget } : {}) },
+                    } as any)
+                  }
+                >
+                  <Text style={styles.switchAccent}>Sign In</Text>
+                </TouchableOpacity>
               </View>
             </View>
-          ) : (
-            <TouchableOpacity
-              onPress={() => setShowReferral(true)}
-              style={styles.referralChip}
-              activeOpacity={0.8}
-            >
-              <Gift size={13} color={COLORS.primary[700]} />
-              <Text style={styles.referralChipText}>Have a referral code? + Add</Text>
-            </TouchableOpacity>
-          )}
-
-          {/* Primary CTA */}
-          <TouchableOpacity
-            onPress={handleRegister}
-            disabled={loading}
-            activeOpacity={0.85}
-            style={[
-              styles.primaryBtn,
-              { backgroundColor: loading ? COLORS.primary[400] : COLORS.primary[600] },
-              SHADOWS.elevated,
-            ]}
-          >
-            {loading ? (
-              <ActivityIndicator size="small" color="#ffffff" />
-            ) : (
-              <>
-                <Text style={styles.primaryBtnText}>
-                  {role === 'OWNER'
-                    ? 'Create Account & Start Trial'
-                    : role === 'PARTNER'
-                    ? 'Create Partner Account'
-                    : 'Create Free Account'}
-                </Text>
-                <ArrowRight size={18} color="#ffffff" />
-              </>
-            )}
-          </TouchableOpacity>
-
-          {/* Login Switch */}
-          <View style={styles.switchAccountRow}>
-            <Text style={styles.switchMuted}>Already have an account?</Text>
-            <TouchableOpacity
-              onPress={() =>
-                router.push({
-                  pathname: '/(auth)/login',
-                  params: { role, ...(redirectTarget ? { redirect: redirectTarget } : {}) },
-                } as any)
-              }
-            >
-              <Text style={styles.switchAccent}>Sign In</Text>
-            </TouchableOpacity>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -440,7 +434,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.canvas,
   },
   topBar: {
     flexDirection: 'row',
@@ -448,38 +442,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 18,
     paddingTop: 8,
-    paddingBottom: 4,
-  },
-  topLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    paddingBottom: 6,
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: COLORS.neutral[100],
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  brandInline: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  brandInlineLabel: {
-    fontSize: 13.5,
-    fontWeight: '800',
-    color: COLORS.neutral[800],
   },
   trialBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 16,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 18,
     backgroundColor: '#ECFDF5',
     borderWidth: 1,
     borderColor: '#A7F3D0',
@@ -490,49 +471,67 @@ const styles = StyleSheet.create({
     color: '#047857',
   },
   browsePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: COLORS.primary[50],
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: COLORS.primary[100],
+    borderColor: COLORS.primary[200],
   },
   browsePillText: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.primary[700],
   },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 18,
-    paddingTop: 10,
+    justifyContent: 'center',
+  },
+  centerWrapper: {
+    justifyContent: 'center',
+    paddingVertical: 8,
+  },
+  brandHero: {
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  formCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
   },
   headerBlock: {
+    alignItems: 'center',
     marginBottom: 12,
   },
   title: {
-    fontSize: 21,
+    fontSize: 20,
     fontWeight: '800',
     color: COLORS.neutral[900],
     letterSpacing: -0.3,
+    textAlign: 'center',
   },
   subtitle: {
-    fontSize: 12.5,
+    fontSize: 12,
     fontWeight: '500',
     color: COLORS.neutral[500],
     marginTop: 3,
-    lineHeight: 17,
+    textAlign: 'center',
+    lineHeight: 16.5,
   },
   segmentContainer: {
     flexDirection: 'row',
     backgroundColor: COLORS.neutral[100],
     borderRadius: 12,
     padding: 3,
-    marginBottom: 14,
+    marginBottom: 13,
   },
   segmentBtn: {
     flex: 1,
-    height: 36,
+    height: 35,
     borderRadius: 9,
     flexDirection: 'row',
     alignItems: 'center',
@@ -560,8 +559,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FECACA',
     borderRadius: 12,
-    padding: 11,
-    marginBottom: 12,
+    padding: 10,
+    marginBottom: 11,
   },
   errorText: {
     flex: 1,
@@ -571,7 +570,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   fieldGroup: {
-    marginBottom: 11,
+    marginBottom: 10,
   },
   labelRow: {
     flexDirection: 'row',
@@ -591,7 +590,7 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[400],
   },
   inputRow: {
-    height: 45,
+    height: 44,
     borderRadius: 12,
     borderWidth: 1.25,
     paddingHorizontal: 12,
@@ -642,9 +641,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.primary[100],
     paddingHorizontal: 10,
-    paddingVertical: 5.5,
+    paddingVertical: 5,
     borderRadius: 16,
-    marginBottom: 14,
+    marginBottom: 12,
+    marginTop: 2,
   },
   referralChipText: {
     fontSize: 11.5,
@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    marginTop: 14,
+    marginTop: 12,
   },
   switchMuted: {
     fontSize: 12.5,

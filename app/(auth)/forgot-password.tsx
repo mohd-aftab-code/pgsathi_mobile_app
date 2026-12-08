@@ -23,6 +23,7 @@ import {
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { api, extractErrorMessage } from '../../src/services/api';
+import { BrandLogo } from '../../src/components';
 import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
 export default function ForgotPasswordScreen() {
@@ -101,24 +102,26 @@ export default function ForgotPasswordScreen() {
         <ScrollView
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: Math.max(insets.bottom, 24) },
+            { paddingBottom: Math.max(insets.bottom, 20) },
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.headerBlock}>
-            <View style={styles.iconCircle}>
-              <KeyRound size={22} color={COLORS.primary[700]} />
-            </View>
-            <Text style={styles.title}>Reset Password</Text>
-            <Text style={styles.subtitle}>
-              {step === 'send'
-                ? 'Enter your registered phone number to receive a 6-digit OTP.'
-                : step === 'verify'
-                ? `Enter the 6-digit OTP sent to +91 ${phone} and set a new password.`
-                : 'Your password has been updated successfully.'}
-            </Text>
+          <View style={styles.brandHero}>
+            <BrandLogo variant="horizontal" width={160} height={44} />
           </View>
+
+          <View style={[styles.formCard, SHADOWS.card]}>
+            <View style={styles.headerBlock}>
+              <Text style={styles.title}>Reset Password</Text>
+              <Text style={styles.subtitle}>
+                {step === 'send'
+                  ? 'Enter your registered phone number to receive a 6-digit OTP.'
+                  : step === 'verify'
+                  ? `Enter the 6-digit OTP sent to +91 ${phone} and set a new password.`
+                  : 'Your password has been updated successfully.'}
+              </Text>
+            </View>
 
           {error ? (
             <View style={styles.errorBox}>
@@ -268,13 +271,14 @@ export default function ForgotPasswordScreen() {
                   <ActivityIndicator size="small" color="#ffffff" />
                 ) : (
                   <>
-                    <Text style={styles.primaryBtnText}>Update Password</Text>
+                <Text style={styles.primaryBtnText}>Update Password</Text>
                     <ArrowRight size={18} color="#ffffff" />
                   </>
                 )}
               </TouchableOpacity>
             </View>
           )}
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
@@ -285,7 +289,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.canvas,
   },
   topBar: {
     flexDirection: 'row',
@@ -293,21 +297,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 18,
     paddingTop: 8,
-    paddingBottom: 4,
+    paddingBottom: 6,
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: COLORS.neutral[100],
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepPill: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 11,
     paddingVertical: 5,
-    borderRadius: 14,
-    backgroundColor: COLORS.primary[50],
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: COLORS.primary[200],
   },
   stepPillText: {
     fontSize: 10.5,
@@ -318,33 +326,36 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 18,
-    paddingTop: 12,
+    justifyContent: 'center',
+  },
+  brandHero: {
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  formCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
   },
   headerBlock: {
-    marginBottom: 16,
-  },
-  iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: COLORS.primary[50],
-    borderWidth: 1,
-    borderColor: COLORS.primary[100],
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
+    marginBottom: 16,
   },
   title: {
     fontSize: 21,
     fontWeight: '800',
     color: COLORS.neutral[900],
     letterSpacing: -0.3,
+    textAlign: 'center',
   },
   subtitle: {
     fontSize: 12.5,
     fontWeight: '500',
     color: COLORS.neutral[500],
     marginTop: 4,
+    textAlign: 'center',
     lineHeight: 17,
   },
   errorBox: {
