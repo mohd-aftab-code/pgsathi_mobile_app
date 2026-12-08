@@ -33,6 +33,7 @@ import * as Haptics from 'expo-haptics';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { api, extractErrorMessage } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
+import { BrandLogo } from '../../src/components';
 import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
 type Role = 'TENANT' | 'OWNER' | 'PARTNER';
@@ -173,6 +174,14 @@ export default function RegisterScreen() {
         >
           {/* Header */}
           <View style={styles.headerBlock}>
+            <View style={styles.brandChipRow}>
+              <View style={styles.brandIconCircle}>
+                <BrandLogo variant="icon" width={26} height={26} />
+              </View>
+              <View style={styles.brandTagPill}>
+                <Text style={styles.brandTagText}>PGSATHI SIGN UP</Text>
+              </View>
+            </View>
             <Text style={styles.title}>{titleText}</Text>
             <Text style={styles.subtitle}>{subtitleText}</Text>
           </View>
@@ -488,6 +497,35 @@ const styles = StyleSheet.create({
   headerBlock: {
     marginBottom: 18,
   },
+  brandChipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
+  brandIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: COLORS.primary[100],
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...SHADOWS.card,
+  },
+  brandTagPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: COLORS.primary[50],
+  },
+  brandTagText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: COLORS.primary[700],
+    letterSpacing: 0.7,
+  },
   title: {
     fontSize: 26,
     fontWeight: '900',
@@ -603,10 +641,13 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
+    height: '100%',
     fontSize: 15,
     fontWeight: '600',
     color: COLORS.neutral[900],
     paddingVertical: 0,
+    textAlignVertical: 'center',
+    includeFontPadding: false,
   },
   referralChip: {
     flexDirection: 'row',
@@ -629,10 +670,12 @@ const styles = StyleSheet.create({
   primaryBtn: {
     width: '100%',
     height: 54,
+    minHeight: 54,
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 20,
     gap: 8,
     marginTop: 4,
   },

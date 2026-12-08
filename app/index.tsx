@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, Animated, Easing } from 'react-native';
+import { View, Text, Animated, Easing, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuthStore } from '../src/store/authStore';
@@ -136,17 +136,31 @@ export default function LaunchSplashScreen() {
 
       <Animated.View
         style={{
-          marginTop: 28,
+          marginTop: 26,
           alignItems: 'center',
           transform: [{ translateY: textSlideAnim }],
           opacity: textOpacityAnim,
         }}
       >
-        <Text className="text-white text-2xl font-black tracking-tight">PGSathi</Text>
-        <Text className="text-primary-200 text-xs font-semibold tracking-wider uppercase mt-1.5">
-          Find &amp; Manage Smarter PGs
-        </Text>
+        <Text style={splashStyles.brandTitle}>PGSathi</Text>
+        <Text style={splashStyles.brandTag}>FIND &amp; MANAGE SMARTER PGS</Text>
       </Animated.View>
     </LinearGradient>
   );
 }
+
+const splashStyles = StyleSheet.create({
+  brandTitle: {
+    color: '#FFFFFF',
+    fontSize: 28,
+    fontWeight: '900',
+    letterSpacing: -0.5,
+  },
+  brandTag: {
+    color: '#DDD6FE',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    marginTop: 6,
+  },
+});

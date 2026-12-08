@@ -106,7 +106,8 @@ export default function PartnerSettingsScreen() {
             <TouchableOpacity
               onPress={handleSaveAll}
               disabled={saving}
-              className="bg-primary-600 h-13 py-3.5 rounded-xl flex-row items-center justify-center gap-2"
+              className="bg-primary-600 py-3.5 rounded-xl flex-row items-center justify-center gap-2"
+              style={{ minHeight: 52 }}
             >
               <Save size={18} color="#fff" />
               <Text className="text-white font-bold text-base">{saving ? 'Saving...' : 'Save Settings'}</Text>

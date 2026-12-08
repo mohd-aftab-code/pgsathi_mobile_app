@@ -127,7 +127,7 @@ export default function PartnerProfileScreen() {
             {/* Partner Hero Card */}
             <View className="bg-white rounded-2xl p-3.5 mb-3 border border-neutral-200/80" style={SHADOWS.card}>
               <View className="flex-row items-center">
-                <View className="w-13 h-13 w-12 h-12 rounded-full border-2 border-primary-600 bg-primary-50 items-center justify-center mr-3">
+                <View className="w-12 h-12 rounded-full border-2 border-primary-600 bg-primary-50 items-center justify-center mr-3">
                   <Text className="text-lg font-black text-primary-700">
                     {(name || user?.name || 'P').charAt(0).toUpperCase()}
                   </Text>

@@ -131,7 +131,8 @@ export default function AddStaffScreen() {
           <TouchableOpacity
             onPress={handleSubmit}
             disabled={saving}
-            className={`w-full h-13 py-3.5 rounded-xl items-center justify-center mt-2 ${saving ? 'bg-neutral-400' : 'bg-primary-600'}`}
+            className={`w-full py-3.5 rounded-xl items-center justify-center mt-2 ${saving ? 'bg-neutral-400' : 'bg-primary-600'}`}
+            style={{ minHeight: 52 }}
           >
             <Text className="text-white font-bold text-base">{saving ? 'Adding...' : 'Add Staff Member'}</Text>
           </TouchableOpacity>

@@ -31,6 +31,7 @@ import * as Haptics from 'expo-haptics';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { api, extractErrorMessage } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
+import { BrandLogo } from '../../src/components';
 import { COLORS, SHADOWS } from '../../src/theme/tokens';
 
 type Tab = 'user' | 'manager';
@@ -246,10 +247,11 @@ export default function LoginScreen() {
           {/* Role Title Section */}
           <View style={styles.headerBlock}>
             <View style={styles.roleBadgeRow}>
-              <View style={styles.roleIconCircle}>
-                <RoleIcon size={22} color={COLORS.primary[700]} />
+              <View style={styles.brandIconCircle}>
+                <BrandLogo variant="icon" width={28} height={28} />
               </View>
               <View style={styles.roleChip}>
+                <RoleIcon size={13} color={COLORS.primary[700]} />
                 <Text style={styles.roleChipText}>
                   {tab === 'manager'
                     ? 'STAFF / MANAGER'
@@ -257,6 +259,8 @@ export default function LoginScreen() {
                     ? 'PG OWNER'
                     : requestedRole === 'PARTNER'
                     ? 'PARTNER'
+                    : requestedRole === 'TENANT'
+                    ? 'TENANTS'
                     : 'PGSATHI ACCOUNT'}
                 </Text>
               </View>
@@ -693,27 +697,33 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 14,
   },
-  roleIconCircle: {
+  brandIconCircle: {
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: COLORS.primary[50],
-    borderWidth: 1,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
     borderColor: COLORS.primary[100],
     alignItems: 'center',
     justifyContent: 'center',
+    ...SHADOWS.card,
   },
   roleChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: COLORS.neutral[100],
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: COLORS.primary[50],
+    borderWidth: 1,
+    borderColor: COLORS.primary[100],
   },
   roleChipText: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '800',
-    color: COLORS.neutral[600],
-    letterSpacing: 0.8,
+    color: COLORS.primary[700],
+    letterSpacing: 0.7,
   },
   title: {
     fontSize: 27,
@@ -870,18 +880,23 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
+    height: '100%',
     fontSize: 15,
     fontWeight: '600',
     color: COLORS.neutral[900],
     paddingVertical: 0,
+    textAlignVertical: 'center',
+    includeFontPadding: false,
   },
   primaryBtn: {
     width: '100%',
     height: 54,
+    minHeight: 54,
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 20,
     gap: 8,
     marginTop: 6,
   },
