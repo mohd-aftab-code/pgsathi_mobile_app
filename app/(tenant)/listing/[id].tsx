@@ -16,13 +16,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   fetchListingById,
-  toggleSaveListing,
   submitListingLead,
   bookListingVisit,
   submitListingReview,
 } from '../../../src/services/listingService';
 import { extractErrorMessage, resolveImageUrl, buildWhatsAppUrl } from '../../../src/services/api';
 import { useAuthStore } from '../../../src/store/authStore';
+import { useWishlistStore } from '../../../src/store/wishlistStore';
 import {
   ArrowLeft,
   MapPin,
@@ -64,6 +64,7 @@ export default function ListingDetails() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user, isAuthenticated } = useAuthStore();
+  const { guestIds, toggleWishlist } = useWishlistStore();
   const insets = useSafeAreaInsets();
   const { width: SCREEN_WIDTH } = useWindowDimensions();
 
@@ -106,19 +107,18 @@ export default function ListingDetails() {
     enabled: Boolean(listingId),
   });
 
+  const isSaved = isAuthenticated
+    ? Boolean(pg?.isSaved)
+    : guestIds.includes(Number(listingId));
+
   const handleSave = async () => {
-    if (!isAuthenticated) {
-      return Alert.alert('Login Required', 'Please login to save this PG.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Login', onPress: () => router.push('/(auth)/login') },
-      ]);
-    }
     try {
-      const res = await toggleSaveListing(listingId);
-      queryClient.setQueryData(['listing', listingId], (old: any) => (old ? { ...old, isSaved: res.saved } : old));
-      queryClient.invalidateQueries({ queryKey: ['tenant-saved'] });
+      const saved = await toggleWishlist(listingId, isAuthenticated);
+      if (isAuthenticated) {
+        queryClient.setQueryData(['listing', listingId], (old: any) => (old ? { ...old, isSaved: saved } : old));
+      }
     } catch {
-      Alert.alert('Error', 'Could not update saved status.');
+      Alert.alert('Error', 'Could not update wishlist.');
     }
   };
 
@@ -327,7 +327,7 @@ export default function ListingDetails() {
             className="absolute w-10 h-10 bg-white/95 rounded-full items-center justify-center"
             style={{ top: insets.top + 8, right: 16, ...SHADOWS.card }}
           >
-            <Heart size={19} color={pg.isSaved ? COLORS.error : COLORS.neutral[900]} fill={pg.isSaved ? COLORS.error : 'none'} />
+            <Heart size={19} color={isSaved ? COLORS.error : COLORS.neutral[900]} fill={isSaved ? COLORS.error : 'none'} />
           </TouchableOpacity>
 
           <View className="absolute bottom-8 right-4 bg-black/60 px-2.5 py-1 rounded-full">

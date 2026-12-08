@@ -7,6 +7,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import * as Notifications from "expo-notifications";
 import { queryClient } from "../src/lib/queryClient";
 import { useAuthStore } from "../src/store/authStore";
+import { useWishlistStore } from "../src/store/wishlistStore";
 import { markNotificationRead, fetchNotifications } from "../src/services/listingService";
 import { fetchPartnerNotifications, markPartnerNotificationsRead } from "../src/services/partnerService";
 import {
@@ -29,6 +30,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     loadSession();
+    useWishlistStore.getState().loadWishlist();
   }, [loadSession]);
 
   // Helper to navigate and mark read on notification tap
@@ -74,6 +76,9 @@ export default function RootLayout() {
     if (!isAuthenticated || !user) return;
 
     registerDeviceForPushNotifications().catch(() => {});
+    if (user.role === "TENANT") {
+      useWishlistStore.getState().syncGuestToAccount().catch(() => {});
+    }
 
     const syncUnread = async () => {
       try {
@@ -100,6 +105,9 @@ export default function RootLayout() {
         queryClient.invalidateQueries({ queryKey: ["notifications-badge"] });
         queryClient.invalidateQueries({ queryKey: ["partner-notifications"] });
         registerDeviceForPushNotifications().catch(() => {});
+    if (user.role === "TENANT") {
+      useWishlistStore.getState().syncGuestToAccount().catch(() => {});
+    }
         syncUnread();
       }
     });

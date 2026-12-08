@@ -82,7 +82,7 @@ export default function TenantTabsLayout() {
       <Tabs.Screen
         name="saved"
         options={{
-          title: 'Saved',
+          title: 'Wishlist',
           tabBarIcon: ({ color, focused }) => (
             <TabIcon focused={focused}>
               <Heart size={19} color={color} />

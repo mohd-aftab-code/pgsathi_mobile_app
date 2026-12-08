@@ -126,20 +126,45 @@ export default function TenantProfile() {
 
   if (!isAuthenticated) {
     return (
-      <SafeAreaView className="flex-1 bg-canvas justify-center items-center px-6" edges={['top']}>
-        <View className="w-20 h-20 rounded-full bg-primary-100 items-center justify-center mb-4">
-          <User size={36} color={COLORS.primary[600]} />
+      <SafeAreaView className="flex-1 bg-canvas justify-center px-6" edges={['top']}>
+        <View className="bg-white rounded-3xl p-6 border border-neutral-200/80 items-center" style={SHADOWS.card}>
+          <View className="mb-4">
+            <BrandLogo variant="horizontal" width={160} height={42} />
+          </View>
+          <Text className="text-xl font-black text-neutral-900 mb-1.5 text-center">
+            Tenants Portal
+          </Text>
+          <Text className="text-xs text-neutral-500 text-center leading-5 mb-5">
+            Register once to contact PG owners, book vacant rooms, pay rent, and sync your wishlist.
+          </Text>
+
+          <TouchableOpacity
+            onPress={() => router.push('/(auth)/register?role=TENANT')}
+            className="w-full bg-primary-600 rounded-2xl items-center justify-center mb-2.5"
+            style={{ height: 48 }}
+            activeOpacity={0.85}
+          >
+            <Text className="text-white font-bold text-sm">Create Free Tenant Account</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push('/(auth)/login?role=TENANT')}
+            className="w-full bg-primary-50 border border-primary-200 rounded-2xl items-center justify-center mb-4"
+            style={{ height: 46 }}
+            activeOpacity={0.85}
+          >
+            <Text className="text-primary-700 font-bold text-sm">Already Registered? Sign In</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.replace('/(auth)/welcome')}
+            className="pt-3 border-t border-neutral-100 w-full items-center"
+          >
+            <Text className="text-xs font-bold text-neutral-600">
+              Switch Role (PG Owner / Manager / Partner) →
+            </Text>
+          </TouchableOpacity>
         </View>
-        <Text className="text-xl font-black text-neutral-900 mb-2">Guest Mode</Text>
-        <Text className="text-sm text-neutral-500 text-center mb-6">
-          Log in to manage your PG stay, pay rent, raise complaints, and save PGs.
-        </Text>
-        <TouchableOpacity
-          onPress={() => router.push('/(auth)/login')}
-          className="bg-primary-600 px-8 py-3.5 rounded-xl"
-        >
-          <Text className="text-white font-bold text-base">Login / Sign Up</Text>
-        </TouchableOpacity>
       </SafeAreaView>
     );
   }
