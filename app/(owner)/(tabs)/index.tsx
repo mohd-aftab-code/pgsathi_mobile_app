@@ -108,7 +108,7 @@ export default function OwnerDashboard() {
     setMenuOpen(false);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     await logout();
-    router.replace('/(auth)/login');
+    router.replace('/(auth)/welcome');
   };
 
   const handleNavigate = (path: string) => {

@@ -111,7 +111,7 @@ export default function OwnerProfile() {
 
   const handleLogout = async () => {
     await logout();
-    router.replace('/(auth)/login');
+    router.replace('/(auth)/welcome');
   };
 
   const handleDeleteAccount = () => {

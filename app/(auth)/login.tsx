@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Phone, Lock, Mail, Eye, EyeOff, AlertCircle, KeyRound, ArrowLeft } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { api, extractErrorMessage } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { BrandLogo } from '../../src/components';
@@ -14,10 +14,13 @@ type UserLoginMode = 'password' | 'otp';
 
 export default function LoginScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ role?: string; redirect?: string; phone?: string }>();
+  const requestedRole = String(params.role || '').toUpperCase();
+  const redirectTarget = typeof params.redirect === 'string' ? params.redirect : '';
   const login = useAuthStore((state) => state.login);
-  const [tab, setTab] = useState<Tab>('user');
+  const [tab, setTab] = useState<Tab>(requestedRole === 'MANAGER' ? 'manager' : 'user');
   const [userMode, setUserMode] = useState<UserLoginMode>('password');
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(typeof params.phone === 'string' ? params.phone.replace(/\D/g, '').slice(0, 10) : '');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
@@ -27,10 +30,12 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
+  const [suggestRegister, setSuggestRegister] = useState(false);
 
   const clearErrors = () => {
     setError('');
     setInfo('');
+    setSuggestRegister(false);
   };
 
   const navigateByUser = (user: any) => {
@@ -41,6 +46,7 @@ export default function LoginScreen() {
     if (user.role === 'OWNER') router.replace('/(owner)');
     else if (user.role === 'PARTNER') router.replace('/(partner)');
     else if (user.role === 'MANAGER' || user.isManager) router.replace('/(manager)');
+    else if (redirectTarget) router.replace(redirectTarget as any);
     else router.replace('/(tenant)');
   };
 
@@ -61,7 +67,11 @@ export default function LoginScreen() {
           navigateByUser(user);
         }
       } catch (err: any) {
-        setError(extractErrorMessage(err, 'Login failed. Please try again.'));
+        const msg = extractErrorMessage(err, 'Login failed. Please try again.');
+        setError(msg);
+        if (err?.response?.status === 404 || msg.toLowerCase().includes('no active account') || msg.toLowerCase().includes('not found')) {
+          setSuggestRegister(true);
+        }
       } finally {
         setLoading(false);
       }
@@ -76,7 +86,11 @@ export default function LoginScreen() {
             setInfo('6-digit OTP sent to your mobile number.');
           }
         } catch (err: any) {
-          setError(extractErrorMessage(err, 'Failed to send OTP.'));
+          const msg = extractErrorMessage(err, 'Failed to send OTP.');
+          setError(msg);
+          if (err?.response?.status === 404 || msg.toLowerCase().includes('no active account')) {
+            setSuggestRegister(true);
+          }
         } finally {
           setLoading(false);
         }
@@ -131,13 +145,19 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1"
       >
-        <View className="px-5 pt-2 flex-row items-center">
+        <View className="px-5 pt-2 flex-row items-center justify-between">
           <TouchableOpacity
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tenant)'))}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/welcome'))}
             className="flex-row items-center bg-white border border-neutral-200 px-3 py-1.5 rounded-full"
           >
             <ArrowLeft size={15} color={COLORS.neutral[800]} />
-            <Text className="text-xs font-bold text-neutral-800 ml-1">Browse PGs</Text>
+            <Text className="text-xs font-bold text-neutral-800 ml-1">Back</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => router.replace('/(tenant)')}
+            className="px-3 py-1.5 rounded-full bg-primary-50 border border-primary-100"
+          >
+            <Text className="text-xs font-bold text-primary-700">Browse PGs</Text>
           </TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 22, paddingTop: 16, paddingBottom: 28, justifyContent: 'center' }}>
@@ -148,10 +168,20 @@ export default function LoginScreen() {
           <View className="bg-white rounded-3xl p-6 border border-neutral-200/80" style={SHADOWS.card}>
             <View className="mb-5">
               <Text className="text-[26px] font-black text-neutral-900 tracking-tight mb-1">
-                Welcome back
+                {requestedRole === 'OWNER'
+                  ? 'PG Owner Sign In'
+                  : requestedRole === 'PARTNER'
+                  ? 'Partner Sign In'
+                  : requestedRole === 'MANAGER'
+                  ? 'Manager Sign In'
+                  : 'Welcome back'}
               </Text>
               <Text className="text-sm text-neutral-500 font-medium">
-                Sign in as Tenant, Owner, Partner or PG Manager
+                {requestedRole === 'OWNER'
+                  ? 'Sign in to open your PG Owner dashboard'
+                  : requestedRole === 'TENANT'
+                  ? 'Sign in to contact owners, book rooms & manage stays'
+                  : 'Sign in as Tenant, Owner, Partner or PG Manager'}
               </Text>
             </View>
 
@@ -189,9 +219,30 @@ export default function LoginScreen() {
             </View>
 
             {error ? (
-              <View className="flex-row items-center bg-red-50 p-3.5 rounded-xl mb-5 border border-red-200">
-                <AlertCircle size={18} color={COLORS.error} />
-                <Text className="text-xs text-red-700 font-semibold ml-2 flex-1">{error}</Text>
+              <View className="bg-red-50 p-3.5 rounded-xl mb-5 border border-red-200">
+                <View className="flex-row items-center">
+                  <AlertCircle size={18} color={COLORS.error} />
+                  <Text className="text-xs text-red-700 font-semibold ml-2 flex-1">{error}</Text>
+                </View>
+                {suggestRegister && (
+                  <TouchableOpacity
+                    onPress={() =>
+                      router.push({
+                        pathname: '/(auth)/register',
+                        params: {
+                          role: requestedRole === 'OWNER' || requestedRole === 'PARTNER' ? requestedRole : 'TENANT',
+                          phone,
+                          ...(redirectTarget ? { redirect: redirectTarget } : {}),
+                        },
+                      } as any)
+                    }
+                    className="mt-2.5 bg-red-600 py-2 px-3 rounded-lg items-center"
+                  >
+                    <Text className="text-xs font-bold text-white">
+                      {requestedRole === 'OWNER' ? 'Create PG Owner Account →' : 'Create Account with this number →'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
             ) : null}
 
@@ -307,8 +358,21 @@ export default function LoginScreen() {
 
                 <View className="flex-row justify-center mt-5 pt-4 border-t border-neutral-100">
                   <Text className="text-sm text-neutral-500">Don't have an account? </Text>
-                  <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
-                    <Text className="text-sm font-bold text-primary-600">Sign up</Text>
+                  <TouchableOpacity
+                    onPress={() =>
+                      router.push({
+                        pathname: '/(auth)/register',
+                        params: {
+                          role: requestedRole === 'OWNER' || requestedRole === 'PARTNER' ? requestedRole : 'TENANT',
+                          ...(phone ? { phone } : {}),
+                          ...(redirectTarget ? { redirect: redirectTarget } : {}),
+                        },
+                      } as any)
+                    }
+                  >
+                    <Text className="text-sm font-bold text-primary-600">
+                      {requestedRole === 'OWNER' ? 'Register as PG Owner' : 'Sign up'}
+                    </Text>
                   </TouchableOpacity>
                 </View>
               </View>

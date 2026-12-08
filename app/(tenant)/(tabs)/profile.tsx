@@ -58,7 +58,7 @@ export default function TenantProfile() {
 
   const handleLogout = async () => {
     await logout();
-    router.replace('/(auth)/login');
+    router.replace('/(auth)/welcome');
   };
 
   const toggleWhatsappOptIn = async (nextVal: boolean) => {

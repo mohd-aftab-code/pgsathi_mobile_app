@@ -35,7 +35,7 @@ export default function ManagerProfile() {
 
   const handleLogout = async () => {
     await logout();
-    router.replace('/(auth)/login');
+    router.replace('/(auth)/welcome');
   };
 
   const memberSince = user?.createdAt

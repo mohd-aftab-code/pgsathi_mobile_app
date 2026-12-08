@@ -90,7 +90,7 @@ export default function PartnerProfileScreen() {
 
   const handleLogout = async () => {
     await logout();
-    router.replace('/(auth)/login');
+    router.replace('/(auth)/welcome');
   };
 
   const moreLinks = [

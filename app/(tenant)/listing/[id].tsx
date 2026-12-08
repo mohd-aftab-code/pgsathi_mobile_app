@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -27,6 +27,7 @@ import {
   ArrowLeft,
   MapPin,
   CheckCircle,
+  ShieldCheck,
   Wifi,
   Car,
   Utensils,
@@ -82,6 +83,22 @@ export default function ListingDetails() {
   const [rating, setRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [authGateModal, setAuthGateModal] = useState(false);
+  const [authGateAction, setAuthGateAction] = useState('contact the PG owner');
+
+  useEffect(() => {
+    if (user?.name && !leadName) setLeadName(user.name);
+    if (user?.phone && !leadPhone) setLeadPhone(user.phone);
+  }, [user?.name, user?.phone]);
+
+  const requireTenantAuth = (actionLabel: string, onAllowed: () => void) => {
+    if (!isAuthenticated) {
+      setAuthGateAction(actionLabel);
+      setAuthGateModal(true);
+      return;
+    }
+    onAllowed();
+  };
 
   const { data: pg, isLoading, error } = useQuery({
     queryKey: ['listing', listingId],
@@ -106,22 +123,28 @@ export default function ListingDetails() {
   };
 
   const handleCallOwner = () => {
-    const phone = pg?.owner?.whatsappNumber || pg?.owner?.phone;
-    if (!phone) return setEnquiryModal(true);
-    Linking.openURL(`tel:${phone}`);
+    requireTenantAuth('call the PG owner', () => {
+      const phone = pg?.owner?.whatsappNumber || pg?.owner?.phone;
+      if (!phone) return setEnquiryModal(true);
+      Linking.openURL(`tel:${phone}`);
+    });
   };
 
   const handleWhatsAppOwner = () => {
-    const phone = pg?.owner?.whatsappNumber || pg?.owner?.phone;
-    const url = buildWhatsAppUrl(phone, `Hi, I am interested in ${pg.title} listed on PGSathi.`);
-    if (!url) return setEnquiryModal(true);
-    Linking.openURL(url);
+    requireTenantAuth('WhatsApp the PG owner', () => {
+      const phone = pg?.owner?.whatsappNumber || pg?.owner?.phone;
+      const url = buildWhatsAppUrl(phone, `Hi, I am interested in ${pg.title} listed on PGSathi.`);
+      if (!url) return setEnquiryModal(true);
+      Linking.openURL(url);
+    });
   };
 
   const openRoomBooking = (room: any, bedName?: string) => {
-    setSelectedRoom(room);
-    setSelectedBedName(bedName || room?.vacantBeds?.[0]?.name || '');
-    setEnquiryModal(true);
+    requireTenantAuth('request a room booking', () => {
+      setSelectedRoom(room);
+      setSelectedBedName(bedName || room?.vacantBeds?.[0]?.name || '');
+      setEnquiryModal(true);
+    });
   };
 
   const handleSubmitLead = async () => {
@@ -392,7 +415,7 @@ export default function ListingDetails() {
 
           <View className="flex-row gap-3 mb-4">
             <TouchableOpacity
-              onPress={() => setVisitModal(true)}
+              onPress={() => requireTenantAuth('schedule a PG visit', () => setVisitModal(true))}
               className="flex-1 bg-neutral-900 py-3.5 rounded-xl flex-row items-center justify-center gap-2"
               style={SHADOWS.card}
             >
@@ -400,11 +423,13 @@ export default function ListingDetails() {
               <Text className="text-white font-bold text-sm">Schedule Visit</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => {
-                setSelectedRoom(null);
-                setSelectedBedName('');
-                setEnquiryModal(true);
-              }}
+              onPress={() =>
+                requireTenantAuth('send an enquiry to the owner', () => {
+                  setSelectedRoom(null);
+                  setSelectedBedName('');
+                  setEnquiryModal(true);
+                })
+              }
               className="flex-1 bg-primary-100 border border-primary-200 py-3.5 rounded-xl flex-row items-center justify-center gap-2"
             >
               <MessageSquare size={16} color={COLORS.primary[700]} />
@@ -601,7 +626,7 @@ export default function ListingDetails() {
           <View className="bg-white rounded-3xl p-5 border border-neutral-200/80" style={SHADOWS.card}>
             <View className="flex-row justify-between items-center mb-3">
               <Text className="text-lg font-black text-neutral-900">Reviews ({reviews.length})</Text>
-              <TouchableOpacity onPress={() => setReviewModal(true)}>
+              <TouchableOpacity onPress={() => requireTenantAuth('write a review', () => setReviewModal(true))}>
                 <Text className="text-xs font-bold text-primary-600">+ Write Review</Text>
               </TouchableOpacity>
             </View>
@@ -650,7 +675,7 @@ export default function ListingDetails() {
             <Text className="text-white font-bold text-xs">WhatsApp</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => setVisitModal(true)}
+            onPress={() => requireTenantAuth('schedule a PG visit', () => setVisitModal(true))}
             className="bg-neutral-900 p-2.5 rounded-xl"
           >
             <Calendar size={17} color="#fff" />
@@ -751,6 +776,57 @@ export default function ListingDetails() {
             <TextInput value={reviewComment} onChangeText={setReviewComment} placeholder="Share your experience..." multiline className="bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 mb-4 min-h-[80px]" />
             <TouchableOpacity onPress={handleSubmitReview} disabled={submitting} className="bg-primary-600 py-3.5 rounded-xl items-center">
               <Text className="text-white font-bold">{submitting ? 'Posting...' : 'Post Review'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Tenant Registration / Login Gate Modal for Contacting PG Owner */}
+      <Modal visible={authGateModal} animationType="slide" transparent>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6">
+            <View className="flex-row justify-between items-center mb-3">
+              <View className="flex-row items-center gap-2">
+                <View className="w-9 h-9 rounded-xl bg-primary-50 border border-primary-100 items-center justify-center">
+                  <ShieldCheck size={18} color={COLORS.primary[700]} />
+                </View>
+                <Text className="text-lg font-black text-neutral-900">Register to Contact</Text>
+              </View>
+              <TouchableOpacity onPress={() => setAuthGateModal(false)}>
+                <X size={22} color={COLORS.neutral[900]} />
+              </TouchableOpacity>
+            </View>
+
+            <Text className="text-sm text-neutral-600 leading-5 mb-5">
+              Please create a free Tenant account (or sign in) to {authGateAction} for{' '}
+              <Text className="font-bold text-neutral-900">{pg.title}</Text>.
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => {
+                setAuthGateModal(false);
+                router.push({
+                  pathname: '/(auth)/register',
+                  params: { role: 'TENANT', redirect: `/(tenant)/listing/${listingId}` },
+                } as any);
+              }}
+              className="bg-primary-600 py-3.5 rounded-xl items-center mb-3"
+              style={SHADOWS.elevated}
+            >
+              <Text className="text-white font-bold text-base">Register Free as Tenant</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                setAuthGateModal(false);
+                router.push({
+                  pathname: '/(auth)/login',
+                  params: { role: 'TENANT', redirect: `/(tenant)/listing/${listingId}` },
+                } as any);
+              }}
+              className="bg-neutral-100 border border-neutral-200 py-3.5 rounded-xl items-center"
+            >
+              <Text className="text-neutral-800 font-bold text-sm">Already Registered? Sign In</Text>
             </TouchableOpacity>
           </View>
         </View>

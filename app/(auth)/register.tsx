@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Phone, Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight, ArrowLeft, AlertTriangle, Building2, Handshake, Gift } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { api, extractErrorMessage } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { BrandLogo } from '../../src/components';
@@ -12,10 +12,17 @@ type Role = 'TENANT' | 'OWNER' | 'PARTNER';
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ role?: string; redirect?: string; phone?: string }>();
+  const initialRole = (String(params.role || '').toUpperCase() === 'OWNER'
+    ? 'OWNER'
+    : String(params.role || '').toUpperCase() === 'PARTNER'
+    ? 'PARTNER'
+    : 'TENANT') as Role;
+  const redirectTarget = typeof params.redirect === 'string' ? params.redirect : '';
   const login = useAuthStore((state) => state.login);
-  const [role, setRole] = useState<Role>('TENANT');
+  const [role, setRole] = useState<Role>(initialRole);
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(typeof params.phone === 'string' ? params.phone.replace(/\D/g, '').slice(0, 10) : '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [referralCode, setReferralCode] = useState('');
@@ -45,10 +52,18 @@ export default function RegisterScreen() {
         await login(response.data.user, response.data.token);
         if (role === 'OWNER') router.replace('/(owner)');
         else if (role === 'PARTNER') router.replace('/(partner)');
+        else if (redirectTarget) router.replace(redirectTarget as any);
         else router.replace('/(tenant)');
       } else {
         Alert.alert('Account Created', 'Registration successful! Please log in.', [
-          { text: 'OK', onPress: () => router.replace('/(auth)/login') },
+          {
+            text: 'OK',
+            onPress: () =>
+              router.replace({
+                pathname: '/(auth)/login',
+                params: { role, ...(redirectTarget ? { redirect: redirectTarget } : {}) },
+              } as any),
+          },
         ]);
       }
     } catch (err: any) {
@@ -64,13 +79,19 @@ export default function RegisterScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1"
       >
-        <View className="px-5 pt-2 flex-row items-center">
+        <View className="px-5 pt-2 flex-row items-center justify-between">
           <TouchableOpacity
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tenant)'))}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/welcome'))}
             className="flex-row items-center bg-white border border-neutral-200 px-3 py-1.5 rounded-full"
           >
             <ArrowLeft size={15} color={COLORS.neutral[800]} />
-            <Text className="text-xs font-bold text-neutral-800 ml-1">Browse PGs</Text>
+            <Text className="text-xs font-bold text-neutral-800 ml-1">Back</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => router.replace('/(tenant)')}
+            className="px-3 py-1.5 rounded-full bg-primary-50 border border-primary-100"
+          >
+            <Text className="text-xs font-bold text-primary-700">Browse PGs</Text>
           </TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 20, justifyContent: 'center' }}>
@@ -231,7 +252,14 @@ export default function RegisterScreen() {
 
             <View className="flex-row justify-center pt-3 border-t border-neutral-100">
               <Text className="text-sm text-neutral-500">Already have an account? </Text>
-              <TouchableOpacity onPress={() => router.push('/(auth)/login')}>
+              <TouchableOpacity
+                onPress={() =>
+                  router.push({
+                    pathname: '/(auth)/login',
+                    params: { role, ...(redirectTarget ? { redirect: redirectTarget } : {}) },
+                  } as any)
+                }
+              >
                 <Text className="text-sm font-bold text-primary-600">Login</Text>
               </TouchableOpacity>
             </View>

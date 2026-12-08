@@ -1,19 +1,83 @@
-import { useEffect } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { View, Text, Animated, Easing } from 'react-native';
 import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAuthStore } from '../src/store/authStore';
 import { BrandLogo } from '../src/components';
-import { COLORS } from '../src/theme/tokens';
+import { GRADIENTS } from '../src/theme/tokens';
 
-export default function Home() {
+export default function LaunchSplashScreen() {
   const router = useRouter();
   const { isAuthenticated, isHydrated, user } = useAuthStore();
+  const [animFinished, setAnimFinished] = useState(false);
+
+  const scaleAnim = useRef(new Animated.Value(0.65)).current;
+  const opacityAnim = useRef(new Animated.Value(0)).current;
+  const textSlideAnim = useRef(new Animated.Value(18)).current;
+  const textOpacityAnim = useRef(new Animated.Value(0)).current;
+  const pulseAnim = useRef(new Animated.Value(0.85)).current;
+  const pulseOpacity = useRef(new Animated.Value(0.45)).current;
 
   useEffect(() => {
-    if (!isHydrated) return;
+    Animated.parallel([
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 6,
+        tension: 65,
+        useNativeDriver: true,
+      }),
+      Animated.timing(opacityAnim, {
+        toValue: 1,
+        duration: 480,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.sequence([
+        Animated.delay(250),
+        Animated.parallel([
+          Animated.timing(textSlideAnim, {
+            toValue: 0,
+            duration: 450,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+          Animated.timing(textOpacityAnim, {
+            toValue: 1,
+            duration: 450,
+            useNativeDriver: true,
+          }),
+        ]),
+      ]),
+      Animated.loop(
+        Animated.parallel([
+          Animated.timing(pulseAnim, {
+            toValue: 1.38,
+            duration: 1200,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: true,
+          }),
+          Animated.timing(pulseOpacity, {
+            toValue: 0,
+            duration: 1200,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: true,
+          }),
+        ])
+      ),
+    ]).start();
+
+    const timer = setTimeout(() => {
+      setAnimFinished(true);
+    }, 1350);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated || !animFinished) return;
 
     if (!isAuthenticated || !user) {
-      router.replace('/(tenant)');
+      router.replace('/(auth)/welcome');
       return;
     }
 
@@ -31,12 +95,58 @@ export default function Home() {
     } else {
       router.replace('/(tenant)');
     }
-  }, [isHydrated, isAuthenticated, user, router]);
+  }, [isHydrated, animFinished, isAuthenticated, user, router]);
 
   return (
-    <View className="flex-1 items-center justify-center bg-canvas">
-      <BrandLogo variant="stacked" width={180} height={130} style={{ marginBottom: 24 }} />
-      <ActivityIndicator size="large" color={COLORS.primary[600]} />
-    </View>
+    <LinearGradient
+      colors={GRADIENTS.primary}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 }}
+    >
+      <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <Animated.View
+          style={{
+            position: 'absolute',
+            width: 148,
+            height: 148,
+            borderRadius: 74,
+            backgroundColor: '#7c3aed',
+            transform: [{ scale: pulseAnim }],
+            opacity: pulseOpacity,
+          }}
+        />
+        <Animated.View
+          style={{
+            transform: [{ scale: scaleAnim }],
+            opacity: opacityAnim,
+            backgroundColor: '#ffffff',
+            borderRadius: 34,
+            padding: 20,
+            shadowColor: '#000',
+            shadowOpacity: 0.25,
+            shadowRadius: 24,
+            shadowOffset: { width: 0, height: 10 },
+            elevation: 12,
+          }}
+        >
+          <BrandLogo variant="stacked" width={118} height={96} />
+        </Animated.View>
+      </View>
+
+      <Animated.View
+        style={{
+          marginTop: 28,
+          alignItems: 'center',
+          transform: [{ translateY: textSlideAnim }],
+          opacity: textOpacityAnim,
+        }}
+      >
+        <Text className="text-white text-2xl font-black tracking-tight">PGSathi</Text>
+        <Text className="text-primary-200 text-xs font-semibold tracking-wider uppercase mt-1.5">
+          Find &amp; Manage Smarter PGs
+        </Text>
+      </Animated.View>
+    </LinearGradient>
   );
 }
