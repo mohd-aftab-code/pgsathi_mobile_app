@@ -136,22 +136,28 @@ export default function RegisterScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
       >
-        {/* Top Bar */}
+        {/* Compact Top Bar */}
         <View style={styles.topBar}>
-          <TouchableOpacity
-            onPress={() =>
-              router.canGoBack() ? router.back() : router.replace('/(auth)/welcome')
-            }
-            activeOpacity={0.75}
-            style={styles.backBtn}
-          >
-            <ArrowLeft size={20} color={COLORS.neutral[900]} />
-          </TouchableOpacity>
+          <View style={styles.topLeft}>
+            <TouchableOpacity
+              onPress={() =>
+                router.canGoBack() ? router.back() : router.replace('/(auth)/welcome')
+              }
+              activeOpacity={0.75}
+              style={styles.backBtn}
+            >
+              <ArrowLeft size={18} color={COLORS.neutral[900]} />
+            </TouchableOpacity>
+            <View style={styles.brandInline}>
+              <BrandLogo variant="icon" width={22} height={22} />
+              <Text style={styles.brandInlineLabel}>PGSathi</Text>
+            </View>
+          </View>
 
           {role === 'OWNER' ? (
             <View style={styles.trialBadge}>
-              <Sparkles size={12} color="#047857" />
-              <Text style={styles.trialBadgeText}>15 DAYS FREE TRIAL</Text>
+              <Sparkles size={11} color="#047857" />
+              <Text style={styles.trialBadgeText}>15 DAYS FREE</Text>
             </View>
           ) : (
             <TouchableOpacity
@@ -167,21 +173,13 @@ export default function RegisterScreen() {
         <ScrollView
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: Math.max(insets.bottom, 24) },
+            { paddingBottom: Math.max(insets.bottom, 18) },
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Header */}
+          {/* Compact Header */}
           <View style={styles.headerBlock}>
-            <View style={styles.brandChipRow}>
-              <View style={styles.brandIconCircle}>
-                <BrandLogo variant="icon" width={26} height={26} />
-              </View>
-              <View style={styles.brandTagPill}>
-                <Text style={styles.brandTagText}>PGSATHI SIGN UP</Text>
-              </View>
-            </View>
             <Text style={styles.title}>{titleText}</Text>
             <Text style={styles.subtitle}>{subtitleText}</Text>
           </View>
@@ -448,108 +446,94 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 6,
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 4,
+  },
+  topLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: COLORS.neutral[100],
     alignItems: 'center',
     justifyContent: 'center',
   },
+  brandInline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  brandInlineLabel: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: COLORS.neutral[800],
+  },
   trialBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 16,
     backgroundColor: '#ECFDF5',
     borderWidth: 1,
     borderColor: '#A7F3D0',
   },
   trialBadgeText: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '800',
     color: '#047857',
   },
   browsePill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
     backgroundColor: COLORS.primary[50],
     borderWidth: 1,
     borderColor: COLORS.primary[100],
   },
   browsePillText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
     color: COLORS.primary[700],
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 22,
-    paddingTop: 12,
+    paddingHorizontal: 18,
+    paddingTop: 10,
   },
   headerBlock: {
-    marginBottom: 18,
-  },
-  brandChipRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
     marginBottom: 12,
   },
-  brandIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: COLORS.primary[100],
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...SHADOWS.card,
-  },
-  brandTagPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: COLORS.primary[50],
-  },
-  brandTagText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.primary[700],
-    letterSpacing: 0.7,
-  },
   title: {
-    fontSize: 26,
-    fontWeight: '900',
+    fontSize: 21,
+    fontWeight: '800',
     color: COLORS.neutral[900],
-    letterSpacing: -0.5,
+    letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 13.5,
+    fontSize: 12.5,
     fontWeight: '500',
     color: COLORS.neutral[500],
-    marginTop: 5,
-    lineHeight: 19,
+    marginTop: 3,
+    lineHeight: 17,
   },
   segmentContainer: {
     flexDirection: 'row',
     backgroundColor: COLORS.neutral[100],
-    borderRadius: 14,
-    padding: 4,
-    marginBottom: 18,
+    borderRadius: 12,
+    padding: 3,
+    marginBottom: 14,
   },
   segmentBtn: {
     flex: 1,
-    height: 40,
-    borderRadius: 11,
+    height: 36,
+    borderRadius: 9,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -560,7 +544,7 @@ const styles = StyleSheet.create({
     ...SHADOWS.card,
   },
   segmentText: {
-    fontSize: 12.5,
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.neutral[500],
   },
@@ -575,42 +559,42 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FECACA',
-    borderRadius: 14,
-    padding: 13,
-    marginBottom: 16,
+    borderRadius: 12,
+    padding: 11,
+    marginBottom: 12,
   },
   errorText: {
     flex: 1,
-    fontSize: 12.5,
+    fontSize: 12,
     fontWeight: '600',
     color: '#B91C1C',
-    lineHeight: 17,
+    lineHeight: 16,
   },
   fieldGroup: {
-    marginBottom: 14,
+    marginBottom: 11,
   },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    marginBottom: 4,
   },
   fieldLabel: {
-    fontSize: 12.5,
+    fontSize: 11.5,
     fontWeight: '700',
     color: COLORS.neutral[700],
-    marginBottom: 6,
+    marginBottom: 4,
   },
   counterText: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '700',
     color: COLORS.neutral[400],
   },
   inputRow: {
-    height: 52,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    paddingHorizontal: 14,
+    height: 45,
+    borderRadius: 12,
+    borderWidth: 1.25,
+    paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -628,21 +612,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10,
-    marginRight: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 3.5,
+    borderRadius: 8,
+    marginRight: 9,
     gap: 4,
   },
   countryCode: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '800',
     color: COLORS.neutral[800],
   },
   textInput: {
     flex: 1,
     height: '100%',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
     color: COLORS.neutral[900],
     paddingVertical: 0,
@@ -653,34 +637,34 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: 6,
+    gap: 5,
     backgroundColor: COLORS.primary[50],
     borderWidth: 1,
     borderColor: COLORS.primary[100],
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
-    marginBottom: 18,
+    paddingHorizontal: 10,
+    paddingVertical: 5.5,
+    borderRadius: 16,
+    marginBottom: 14,
   },
   referralChipText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
     color: COLORS.primary[700],
   },
   primaryBtn: {
     width: '100%',
-    height: 54,
-    minHeight: 54,
-    borderRadius: 16,
+    height: 48,
+    minHeight: 48,
+    borderRadius: 13,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 20,
-    gap: 8,
-    marginTop: 4,
+    paddingHorizontal: 16,
+    gap: 7,
+    marginTop: 2,
   },
   primaryBtnText: {
-    fontSize: 16,
+    fontSize: 14.5,
     fontWeight: '800',
     color: '#FFFFFF',
   },
@@ -688,16 +672,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    marginTop: 18,
+    gap: 5,
+    marginTop: 14,
   },
   switchMuted: {
-    fontSize: 13.5,
+    fontSize: 12.5,
     fontWeight: '500',
     color: COLORS.neutral[500],
   },
   switchAccent: {
-    fontSize: 13.5,
+    fontSize: 12.5,
     fontWeight: '800',
     color: COLORS.primary[600],
   },
