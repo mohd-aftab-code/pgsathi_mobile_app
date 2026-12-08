@@ -31,17 +31,18 @@ export async function ensureNotificationChannels(): Promise<void> {
   try {
     await Notifications.setNotificationChannelAsync(PGSATHI_ALERT_CHANNEL_ID, {
       name: 'PGSathi Alerts',
-      description: 'Booking requests, rent bills, payments, complaints and urgent PG alerts',
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
       lightColor: '#7c3aed',
       sound: 'default',
       enableVibrate: true,
       showBadge: true,
-      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
     });
   } catch (err) {
-    console.warn('[push] channel setup failed:', err);
+    // Expo Go on Android SDK 53+ omits native FCM channel helpers; keep silent in storeClient
+    if (Constants.executionEnvironment !== 'storeClient') {
+      console.warn('[push] channel setup failed:', err);
+    }
   }
 }
 
