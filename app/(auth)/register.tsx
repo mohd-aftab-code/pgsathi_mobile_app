@@ -12,6 +12,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Phone,
   Mail,
@@ -34,7 +35,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { api, extractErrorMessage } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { BrandLogo } from '../../src/components';
-import { COLORS, SHADOWS } from '../../src/theme/tokens';
+import { COLORS, GRADIENTS, SHADOWS } from '../../src/theme/tokens';
 
 type Role = 'TENANT' | 'OWNER' | 'PARTNER';
 
@@ -125,66 +126,76 @@ export default function RegisterScreen() {
 
   const subtitleText =
     role === 'OWNER'
-      ? 'List your PG, track beds & rent with a 15-day free trial.'
+      ? 'List your PG & manage beds with 15 days free trial'
       : role === 'PARTNER'
-      ? 'Onboard PG owners and earn monthly commissions.'
-      : 'Call or WhatsApp PG owners directly — zero brokerage.';
+      ? 'Onboard PG owners and earn monthly commissions'
+      : 'Contact PG owners directly — zero brokerage';
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View style={styles.screen}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
       >
-        {/* Clean Top Navigation Bar */}
-        <View style={styles.topBar}>
-          <TouchableOpacity
-            onPress={() =>
-              router.canGoBack() ? router.back() : router.replace('/(auth)/welcome')
-            }
-            activeOpacity={0.75}
-            style={styles.backBtn}
-          >
-            <ArrowLeft size={18} color={COLORS.neutral[900]} />
-          </TouchableOpacity>
-
-          {role === 'OWNER' ? (
-            <View style={styles.trialBadge}>
-              <Sparkles size={11} color="#047857" />
-              <Text style={styles.trialBadgeText}>15 DAYS FREE TRIAL</Text>
-            </View>
-          ) : (
-            <TouchableOpacity
-              onPress={() => router.replace('/(tenant)')}
-              activeOpacity={0.75}
-              style={styles.browsePill}
-            >
-              <Text style={styles.browsePillText}>Browse PGs</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
         <ScrollView
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom: Math.max(insets.bottom, 18) },
-          ]}
+          contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          bounces={false}
         >
-          <View style={styles.centerWrapper}>
-            {/* Bigger Centered Brand Logo */}
-            <View style={styles.brandHero}>
-              <BrandLogo variant="horizontal" width={160} height={44} />
+          {/* Seamless Gradient Top Hero */}
+          <LinearGradient
+            colors={GRADIENTS.primary}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.hero, { paddingTop: insets.top + 8 }]}
+          >
+            <View style={styles.decorCircle} />
+
+            <View style={styles.topBar}>
+              <TouchableOpacity
+                onPress={() =>
+                  router.canGoBack() ? router.back() : router.replace('/(auth)/welcome')
+                }
+                activeOpacity={0.75}
+                style={styles.backBtn}
+              >
+                <ArrowLeft size={18} color="#FFFFFF" />
+              </TouchableOpacity>
+
+              {role === 'OWNER' ? (
+                <View style={styles.trialBadge}>
+                  <Sparkles size={11} color="#065F46" />
+                  <Text style={styles.trialBadgeText}>15 DAYS FREE</Text>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => router.replace('/(tenant)')}
+                  activeOpacity={0.75}
+                  style={styles.browsePill}
+                >
+                  <Text style={styles.browsePillText}>Browse PGs</Text>
+                </TouchableOpacity>
+              )}
             </View>
 
-            {/* Form Card */}
-            <View style={[styles.formCard, SHADOWS.card]}>
-              <View style={styles.headerBlock}>
-                <Text style={styles.title}>{titleText}</Text>
-                <Text style={styles.subtitle}>{subtitleText}</Text>
+            <View style={styles.heroCenter}>
+              <View style={[styles.logoPill, SHADOWS.elevated]}>
+                <BrandLogo variant="horizontal" width={150} height={38} />
               </View>
+              <Text style={styles.heroTitle}>{titleText}</Text>
+              <Text style={styles.heroSubtitle}>{subtitleText}</Text>
+            </View>
+          </LinearGradient>
 
+          {/* Full-Bleed White Sheet */}
+          <View
+            style={[
+              styles.sheet,
+              { paddingBottom: Math.max(insets.bottom, 20) },
+            ]}
+          >
+            <View style={styles.sheetBody}>
               <View style={styles.segmentContainer}>
                 {(
                   [
@@ -267,10 +278,9 @@ export default function RegisterScreen() {
                     focusedField === 'phone' ? styles.inputFocused : styles.inputIdle,
                   ]}
                 >
-                  <View style={styles.countryBadge}>
-                    <Phone size={12} color={COLORS.primary[700]} />
-                    <Text style={styles.countryCode}>+91</Text>
-                  </View>
+                  <Phone size={15} color={COLORS.primary[700]} />
+                  <Text style={styles.countryCode}>+91</Text>
+                  <View style={styles.dividerV} />
                   <TextInput
                     ref={phoneRef}
                     keyboardType="phone-pad"
@@ -404,7 +414,7 @@ export default function RegisterScreen() {
                         ? 'Create Partner Account'
                         : 'Create Free Account'}
                     </Text>
-                    <ArrowRight size={17} color="#ffffff" />
+                    <ArrowRight size={18} color="#ffffff" />
                   </>
                 )}
               </TouchableOpacity>
@@ -434,23 +444,36 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: '#FFFFFF',
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  hero: {
+    paddingHorizontal: 20,
+    paddingBottom: 38,
+    overflow: 'hidden',
+  },
+  decorCircle: {
+    position: 'absolute',
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    top: -40,
+    right: -40,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingTop: 8,
-    paddingBottom: 6,
+    marginBottom: 12,
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
+    backgroundColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -462,77 +485,71 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 18,
     backgroundColor: '#ECFDF5',
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
   },
   trialBadgeText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#047857',
+    color: '#065F46',
   },
   browsePill: {
     paddingHorizontal: 13,
     paddingVertical: 7,
     borderRadius: 18,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: COLORS.primary[200],
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
   browsePillText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.primary[700],
+    color: '#FFFFFF',
   },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 18,
-    justifyContent: 'center',
-  },
-  centerWrapper: {
-    justifyContent: 'center',
-    paddingVertical: 8,
-  },
-  brandHero: {
+  heroCenter: {
     alignItems: 'center',
-    marginBottom: 12,
   },
-  formCard: {
+  logoPill: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 16,
+    marginBottom: 11,
   },
-  headerBlock: {
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: COLORS.neutral[900],
+  heroTitle: {
+    fontSize: 21,
+    fontWeight: '900',
+    color: '#FFFFFF',
     letterSpacing: -0.3,
     textAlign: 'center',
   },
-  subtitle: {
+  heroSubtitle: {
     fontSize: 12,
     fontWeight: '500',
-    color: COLORS.neutral[500],
+    color: '#EDE9FE',
     marginTop: 3,
     textAlign: 'center',
-    lineHeight: 16.5,
+  },
+  sheet: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    marginTop: -22,
+    paddingHorizontal: 22,
+    paddingTop: 20,
+  },
+  sheetBody: {
+    flex: 1,
+    justifyContent: 'center',
   },
   segmentContainer: {
     flexDirection: 'row',
     backgroundColor: COLORS.neutral[100],
     borderRadius: 12,
     padding: 3,
-    marginBottom: 13,
+    marginBottom: 14,
   },
   segmentBtn: {
     flex: 1,
-    height: 35,
-    borderRadius: 9,
+    height: 36,
+    borderRadius: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -556,11 +573,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: '#FEF2F2',
-    borderWidth: 1,
-    borderColor: '#FECACA',
     borderRadius: 12,
-    padding: 10,
-    marginBottom: 11,
+    padding: 11,
+    marginBottom: 12,
   },
   errorText: {
     flex: 1,
@@ -570,7 +585,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   fieldGroup: {
-    marginBottom: 10,
+    marginBottom: 11,
   },
   labelRow: {
     flexDirection: 'row',
@@ -590,10 +605,10 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[400],
   },
   inputRow: {
-    height: 44,
+    height: 45,
     borderRadius: 12,
     borderWidth: 1.25,
-    paddingHorizontal: 12,
+    paddingHorizontal: 13,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -605,22 +620,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderColor: COLORS.primary[600],
   },
-  countryBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
-    paddingHorizontal: 8,
-    paddingVertical: 3.5,
-    borderRadius: 8,
-    marginRight: 9,
-    gap: 4,
-  },
   countryCode: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '800',
     color: COLORS.neutral[800],
+    marginLeft: 6,
+  },
+  dividerV: {
+    width: 1,
+    height: 18,
+    backgroundColor: COLORS.neutral[300],
+    marginHorizontal: 9,
   },
   textInput: {
     flex: 1,
@@ -638,12 +648,10 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: 5,
     backgroundColor: COLORS.primary[50],
-    borderWidth: 1,
-    borderColor: COLORS.primary[100],
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
     borderRadius: 16,
-    marginBottom: 12,
+    marginBottom: 14,
     marginTop: 2,
   },
   referralChipText: {
@@ -653,18 +661,18 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     width: '100%',
-    height: 48,
-    minHeight: 48,
-    borderRadius: 13,
+    height: 50,
+    minHeight: 50,
+    borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
-    gap: 7,
+    gap: 8,
     marginTop: 2,
   },
   primaryBtnText: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: '800',
     color: '#FFFFFF',
   },
@@ -673,7 +681,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    marginTop: 12,
+    marginTop: 14,
   },
   switchMuted: {
     fontSize: 12.5,

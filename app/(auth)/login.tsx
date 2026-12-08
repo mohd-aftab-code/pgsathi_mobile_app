@@ -11,6 +11,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Phone,
   Lock,
@@ -21,9 +22,6 @@ import {
   KeyRound,
   ArrowLeft,
   ArrowRight,
-  Building2,
-  BedDouble,
-  Handshake,
   ShieldCheck,
   CheckCircle2,
 } from 'lucide-react-native';
@@ -32,7 +30,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { api, extractErrorMessage } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { BrandLogo } from '../../src/components';
-import { COLORS, SHADOWS } from '../../src/theme/tokens';
+import { COLORS, GRADIENTS, SHADOWS } from '../../src/theme/tokens';
 
 type Tab = 'user' | 'manager';
 type UserLoginMode = 'password' | 'otp';
@@ -190,86 +188,76 @@ export default function LoginScreen() {
 
   const roleSubtitle =
     tab === 'manager'
-      ? 'Use the email & password given by your PG Owner'
+      ? 'Sign in with credentials given by your PG Owner'
       : requestedRole === 'OWNER'
-      ? 'Sign in to access your PG Owner Dashboard'
+      ? 'Access rooms, beds, rent & booking enquiries'
       : requestedRole === 'PARTNER'
-      ? 'Sign in to track PGs and partner earnings'
+      ? 'Track referred PGs and monthly earnings'
       : 'Sign in with your mobile number to continue';
-
-  const RoleIcon =
-    tab === 'manager'
-      ? ShieldCheck
-      : requestedRole === 'OWNER'
-      ? Building2
-      : requestedRole === 'PARTNER'
-      ? Handshake
-      : BedDouble;
 
   const targetRegisterRole =
     requestedRole === 'OWNER' || requestedRole === 'PARTNER' ? requestedRole : 'TENANT';
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View style={styles.screen}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
       >
-        {/* Clean Top Navigation Bar */}
-        <View style={styles.topBar}>
-          <TouchableOpacity
-            onPress={() =>
-              router.canGoBack() ? router.back() : router.replace('/(auth)/welcome')
-            }
-            activeOpacity={0.75}
-            style={styles.backBtn}
-          >
-            <ArrowLeft size={18} color={COLORS.neutral[900]} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => router.replace('/(tenant)')}
-            activeOpacity={0.75}
-            style={styles.browsePill}
-          >
-            <Text style={styles.browsePillText}>Browse PGs</Text>
-          </TouchableOpacity>
-        </View>
-
         <ScrollView
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom: Math.max(insets.bottom, 16) },
-          ]}
+          contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          bounces={false}
         >
-          {/* Centered Logo + Form Card */}
-          <View style={styles.centerWrapper}>
-            <View style={styles.brandHero}>
-              <BrandLogo variant="horizontal" width={166} height={46} />
-              <View style={styles.roleChip}>
-                <RoleIcon size={12} color={COLORS.primary[700]} />
-                <Text style={styles.roleChipText}>
-                  {tab === 'manager'
-                    ? 'STAFF / MANAGER'
-                    : requestedRole === 'OWNER'
-                    ? 'PG OWNER'
-                    : requestedRole === 'PARTNER'
-                    ? 'PARTNER'
-                    : requestedRole === 'TENANT'
-                    ? 'TENANTS'
-                    : 'PGSATHI ACCOUNT'}
-                </Text>
-              </View>
+          {/* Sleek Seamless Gradient Header */}
+          <LinearGradient
+            colors={GRADIENTS.primary}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.hero, { paddingTop: insets.top + 8 }]}
+          >
+            <View style={styles.decorCircle} />
+
+            {/* Top Nav Row */}
+            <View style={styles.topBar}>
+              <TouchableOpacity
+                onPress={() =>
+                  router.canGoBack() ? router.back() : router.replace('/(auth)/welcome')
+                }
+                activeOpacity={0.75}
+                style={styles.backBtn}
+              >
+                <ArrowLeft size={18} color="#FFFFFF" />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => router.replace('/(tenant)')}
+                activeOpacity={0.75}
+                style={styles.browsePill}
+              >
+                <Text style={styles.browsePillText}>Browse PGs</Text>
+              </TouchableOpacity>
             </View>
 
-            <View style={[styles.formCard, SHADOWS.card]}>
-              <View style={styles.headerBlock}>
-                <Text style={styles.title}>{roleLabel}</Text>
-                <Text style={styles.subtitle}>{roleSubtitle}</Text>
+            {/* Centered Logo + Title */}
+            <View style={styles.heroCenter}>
+              <View style={[styles.logoPill, SHADOWS.elevated]}>
+                <BrandLogo variant="horizontal" width={154} height={40} />
               </View>
+              <Text style={styles.heroTitle}>{roleLabel}</Text>
+              <Text style={styles.heroSubtitle}>{roleSubtitle}</Text>
+            </View>
+          </LinearGradient>
 
+          {/* Full-Bleed White Sheet (Zero Boxy Borders) */}
+          <View
+            style={[
+              styles.sheet,
+              { paddingBottom: Math.max(insets.bottom, 18) },
+            ]}
+          >
+            <View style={styles.sheetBody}>
               {tab === 'user' ? (
                 <View style={styles.segmentContainer}>
                   <TouchableOpacity
@@ -376,10 +364,9 @@ export default function LoginScreen() {
                         focusedField === 'phone' ? styles.inputFocused : styles.inputIdle,
                       ]}
                     >
-                      <View style={styles.countryBadge}>
-                        <Phone size={13} color={COLORS.primary[700]} />
-                        <Text style={styles.countryCode}>+91</Text>
-                      </View>
+                      <Phone size={15} color={COLORS.primary[700]} />
+                      <Text style={styles.countryCode}>+91</Text>
+                      <View style={styles.dividerV} />
                       <TextInput
                         keyboardType="phone-pad"
                         maxLength={10}
@@ -511,7 +498,7 @@ export default function LoginScreen() {
                             ? 'Verify OTP & Sign In'
                             : 'Send 6-Digit OTP'}
                         </Text>
-                        <ArrowRight size={17} color="#ffffff" />
+                        <ArrowRight size={18} color="#ffffff" />
                       </>
                     )}
                   </TouchableOpacity>
@@ -617,32 +604,33 @@ export default function LoginScreen() {
                     ) : (
                       <>
                         <Text style={styles.primaryBtnText}>Sign In as Manager</Text>
-                        <ArrowRight size={17} color="#ffffff" />
+                        <ArrowRight size={18} color="#ffffff" />
                       </>
                     )}
                   </TouchableOpacity>
                 </View>
               )}
             </View>
-          </View>
 
-          {/* Bottom Clean Staff/User Toggle */}
-          <View style={styles.bottomFooter}>
-            <TouchableOpacity
-              onPress={() => {
-                Haptics.selectionAsync();
-                setTab(tab === 'user' ? 'manager' : 'user');
-                clearErrors();
-              }}
-              style={styles.managerTogglePill}
-            >
-              <ShieldCheck size={14} color={COLORS.neutral[600]} />
-              <Text style={styles.managerToggleText}>
-                {tab === 'user'
-                  ? 'PG Manager / Staff Login →'
-                  : 'Back to Owner / Tenant Login →'}
-              </Text>
-            </TouchableOpacity>
+            {/* Clean Bottom Link */}
+            <View style={styles.bottomFooter}>
+              <TouchableOpacity
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  setTab(tab === 'user' ? 'manager' : 'user');
+                  clearErrors();
+                }}
+                style={styles.managerToggleBtn}
+                activeOpacity={0.75}
+              >
+                <ShieldCheck size={14} color={COLORS.primary[700]} />
+                <Text style={styles.managerToggleText}>
+                  {tab === 'user'
+                    ? 'PG Manager / Staff Login →'
+                    : 'Back to Owner / Tenant Login →'}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -654,23 +642,36 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: '#FFFFFF',
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  hero: {
+    paddingHorizontal: 20,
+    paddingBottom: 42,
+    overflow: 'hidden',
+  },
+  decorCircle: {
+    position: 'absolute',
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    top: -40,
+    right: -40,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingTop: 8,
-    paddingBottom: 6,
+    marginBottom: 16,
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
+    backgroundColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -678,84 +679,62 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 7,
     borderRadius: 18,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: COLORS.primary[200],
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
   browsePillText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.primary[700],
+    color: '#FFFFFF',
   },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 18,
-    justifyContent: 'space-between',
-  },
-  centerWrapper: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingVertical: 12,
-  },
-  brandHero: {
+  heroCenter: {
     alignItems: 'center',
-    marginBottom: 16,
   },
-  roleChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    backgroundColor: COLORS.primary[50],
-    borderWidth: 1,
-    borderColor: COLORS.primary[100],
-    marginTop: 8,
-  },
-  roleChipText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.primary[700],
-    letterSpacing: 0.7,
-  },
-  formCard: {
+  logoPill: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
+    paddingHorizontal: 18,
+    paddingVertical: 9,
+    borderRadius: 18,
+    marginBottom: 14,
   },
-  headerBlock: {
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 21,
-    fontWeight: '800',
-    color: COLORS.neutral[900],
+  heroTitle: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: '#FFFFFF',
     letterSpacing: -0.3,
     textAlign: 'center',
   },
-  subtitle: {
+  heroSubtitle: {
     fontSize: 12.5,
     fontWeight: '500',
-    color: COLORS.neutral[500],
-    marginTop: 3,
+    color: '#EDE9FE',
+    marginTop: 4,
     textAlign: 'center',
-    lineHeight: 17,
+  },
+  sheet: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    marginTop: -24,
+    paddingHorizontal: 22,
+    paddingTop: 24,
+    justifyContent: 'space-between',
+  },
+  sheetBody: {
+    flex: 1,
+    justifyContent: 'center',
   },
   segmentContainer: {
     flexDirection: 'row',
     backgroundColor: COLORS.neutral[100],
     borderRadius: 12,
     padding: 3,
-    marginBottom: 14,
+    marginBottom: 18,
   },
   segmentBtn: {
     flex: 1,
-    height: 36,
-    borderRadius: 9,
+    height: 38,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -764,7 +743,7 @@ const styles = StyleSheet.create({
     ...SHADOWS.card,
   },
   segmentText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
     color: COLORS.neutral[500],
   },
@@ -774,11 +753,9 @@ const styles = StyleSheet.create({
   },
   errorBox: {
     backgroundColor: '#FEF2F2',
-    borderWidth: 1,
-    borderColor: '#FECACA',
     borderRadius: 12,
-    padding: 11,
-    marginBottom: 12,
+    padding: 12,
+    marginBottom: 14,
   },
   errorRow: {
     flexDirection: 'row',
@@ -787,15 +764,15 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '600',
     color: '#B91C1C',
-    lineHeight: 16,
+    lineHeight: 17,
   },
   errorActionBtn: {
-    marginTop: 8,
-    height: 38,
-    borderRadius: 9,
+    marginTop: 9,
+    height: 40,
+    borderRadius: 10,
     backgroundColor: '#DC2626',
     flexDirection: 'row',
     alignItems: 'center',
@@ -803,7 +780,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   errorActionText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '800',
     color: '#FFFFFF',
   },
@@ -812,32 +789,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: '#ECFDF5',
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
     borderRadius: 12,
-    padding: 11,
-    marginBottom: 12,
+    padding: 12,
+    marginBottom: 14,
   },
   infoText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '600',
     color: '#065F46',
   },
   fieldGroup: {
-    marginBottom: 13,
+    marginBottom: 15,
   },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 5,
+    marginBottom: 6,
   },
   fieldLabel: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.neutral[700],
-    marginBottom: 5,
+    marginBottom: 6,
   },
   counterText: {
     fontSize: 11,
@@ -845,15 +820,15 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[400],
   },
   forgotLink: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.primary[600],
   },
   inputRow: {
-    height: 46,
-    borderRadius: 12,
+    height: 48,
+    borderRadius: 13,
     borderWidth: 1.25,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -865,27 +840,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderColor: COLORS.primary[600],
   },
-  countryBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginRight: 9,
-    gap: 4,
-  },
   countryCode: {
-    fontSize: 12,
+    fontSize: 13.5,
     fontWeight: '800',
     color: COLORS.neutral[800],
+    marginLeft: 6,
+  },
+  dividerV: {
+    width: 1,
+    height: 20,
+    backgroundColor: COLORS.neutral[300],
+    marginHorizontal: 10,
   },
   textInput: {
     flex: 1,
     height: '100%',
-    fontSize: 14,
+    fontSize: 14.5,
     fontWeight: '600',
     color: COLORS.neutral[900],
     paddingVertical: 0,
@@ -894,18 +864,18 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     width: '100%',
-    height: 48,
-    minHeight: 48,
-    borderRadius: 13,
+    height: 50,
+    minHeight: 50,
+    borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
-    gap: 7,
-    marginTop: 4,
+    gap: 8,
+    marginTop: 6,
   },
   primaryBtnText: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: '800',
     color: '#FFFFFF',
   },
@@ -914,36 +884,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    marginTop: 14,
+    marginTop: 18,
   },
   switchMuted: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '500',
     color: COLORS.neutral[500],
   },
   switchAccent: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '800',
     color: COLORS.primary[600],
   },
   bottomFooter: {
-    paddingTop: 10,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.neutral[100],
     alignItems: 'center',
   },
-  managerTogglePill: {
+  managerToggleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 14,
-    paddingVertical: 9,
+    paddingVertical: 8,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
+    backgroundColor: COLORS.primary[50],
   },
   managerToggleText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: COLORS.neutral[700],
+    color: COLORS.primary[700],
   },
 });
