@@ -1,11 +1,29 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  ActivityIndicator,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Phone, ArrowRight, ShieldCheck, AlertTriangle, Lock, KeyRound } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  Phone,
+  ArrowLeft,
+  ArrowRight,
+  ShieldCheck,
+  AlertTriangle,
+  Lock,
+  KeyRound,
+  CheckCircle2,
+} from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { api, extractErrorMessage } from '../../src/services/api';
-import { ScreenHeader } from '../../src/components';
-import { COLORS, SHADOWS } from '../../src/theme/tokens';
+import { COLORS, GRADIENTS, SHADOWS } from '../../src/theme/tokens';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -13,11 +31,12 @@ export default function ForgotPasswordScreen() {
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [step, setStep] = useState<'send' | 'verify' | 'done'>('send');
+  const [focusedField, setFocusedField] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const handleSendOtp = async () => {
-    if (phone.length !== 10) return setError('Please enter a valid 10-digit phone number');
+    if (phone.length !== 10) return setError('Please enter a valid 10-digit mobile number');
     setError('');
     setLoading(true);
     try {
@@ -54,62 +73,129 @@ export default function ForgotPasswordScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
-      <ScreenHeader title="Reset Password" subtitle="Recover access via OTP" />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
-        <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 20 }}>
-          <View className="bg-white rounded-3xl p-6 border border-neutral-200/80" style={SHADOWS.card}>
-            <Text className="text-sm text-neutral-500 leading-5 mb-5">
-              {step === 'send'
-                ? 'Enter the phone number associated with your account. We will send you an OTP.'
-                : step === 'verify'
-                ? `Enter the 6-digit OTP sent to +91 ${phone} and set your new password.`
-                : 'Your password has been updated successfully.'}
-            </Text>
+    <View className="flex-1 bg-white">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        className="flex-1"
+      >
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          bounces={false}
+        >
+          <LinearGradient
+            colors={GRADIENTS.primary}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ paddingBottom: 42 }}
+          >
+            <SafeAreaView edges={['top']}>
+              <View className="px-5 pt-2 pb-4">
+                <View className="flex-row items-center mb-5">
+                  <TouchableOpacity
+                    onPress={() =>
+                      router.canGoBack() ? router.back() : router.replace('/(auth)/login')
+                    }
+                    className="flex-row items-center bg-white/15 border border-white/25 px-3.5 py-2 rounded-full"
+                  >
+                    <ArrowLeft size={15} color="#ffffff" />
+                    <Text className="text-xs font-bold text-white ml-1.5">Back</Text>
+                  </TouchableOpacity>
+                </View>
 
+                <View className="flex-row items-center gap-3.5">
+                  <View className="w-14 h-14 rounded-2xl bg-white/20 border border-white/30 items-center justify-center">
+                    <KeyRound size={25} color="#ffffff" />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-2xl font-black text-white tracking-tight">
+                      Reset Password
+                    </Text>
+                    <Text className="text-primary-100 text-xs font-medium mt-1 leading-4">
+                      {step === 'send'
+                        ? 'Recover your account quickly via mobile OTP'
+                        : step === 'verify'
+                        ? `Enter OTP sent to +91 ${phone}`
+                        : 'Your account access has been restored'}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </SafeAreaView>
+          </LinearGradient>
+
+          <View className="flex-1 bg-white rounded-t-[32px] -mt-6 px-6 pt-7 pb-8">
             {error ? (
-              <View className="flex-row items-start bg-red-50 border border-red-200 p-3.5 rounded-xl mb-5">
-                <AlertTriangle size={16} color={COLORS.error} />
-                <Text className="text-sm font-medium text-red-700 ml-2 flex-1">{error}</Text>
+              <View className="flex-row items-center bg-red-50 border border-red-200 p-3.5 rounded-2xl mb-5">
+                <AlertTriangle size={17} color={COLORS.error} />
+                <Text className="text-xs font-semibold text-red-700 ml-2 flex-1 leading-4">
+                  {error}
+                </Text>
               </View>
             ) : null}
 
             {step === 'done' ? (
-              <View className="items-center py-4">
-                <View className="w-20 h-20 bg-green-50 rounded-full items-center justify-center mb-5 border border-green-100">
-                  <ShieldCheck size={40} color={COLORS.success} />
+              <View className="items-center py-6">
+                <View className="w-20 h-20 bg-emerald-50 rounded-full items-center justify-center mb-5 border border-emerald-200">
+                  <ShieldCheck size={40} color="#059669" />
                 </View>
-                <Text className="text-xl font-black text-neutral-900 mb-2 text-center">Password Updated</Text>
-                <Text className="text-neutral-500 text-center mb-7 leading-5">
-                  You can now log in using your new password.
+                <Text className="text-2xl font-black text-neutral-900 mb-2 text-center">
+                  Password Updated
+                </Text>
+                <Text className="text-sm text-neutral-500 text-center mb-7 leading-5">
+                  You can now sign in with your new password.
                 </Text>
                 <TouchableOpacity
                   onPress={() => router.replace('/(auth)/login')}
                   activeOpacity={0.85}
-                  className="w-full py-3.5 bg-primary-600 rounded-xl flex-row items-center justify-center"
+                  className="w-full h-[54px] bg-primary-600 rounded-2xl flex-row items-center justify-center gap-2"
                   style={SHADOWS.elevated}
                 >
-                  <Text className="text-white font-bold text-base">Back to Login</Text>
+                  <Text className="text-white font-black text-base">Back to Sign In</Text>
+                  <ArrowRight size={18} color="#ffffff" />
                 </TouchableOpacity>
               </View>
             ) : step === 'send' ? (
               <View>
-                <View className="mb-5">
-                  <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">Phone Number</Text>
-                  <View className="relative justify-center">
-                    <View className="absolute left-4 z-10 flex-row items-center border-r border-neutral-300 pr-2">
-                      <Phone size={15} color={COLORS.neutral[400]} />
-                      <Text className="text-neutral-500 text-sm font-semibold ml-1">+91</Text>
+                <View className="mb-6">
+                  <View className="flex-row items-center justify-between mb-1.5">
+                    <Text className="text-xs font-bold text-neutral-700">
+                      Registered Mobile Number
+                    </Text>
+                    <Text
+                      className={`text-[11px] font-bold ${
+                        phone.length === 10 ? 'text-emerald-600' : 'text-neutral-400'
+                      }`}
+                    >
+                      {phone.length}/10
+                    </Text>
+                  </View>
+                  <View
+                    className={`h-[54px] rounded-2xl border-2 px-3.5 flex-row items-center ${
+                      focusedField === 'phone'
+                        ? 'border-primary-600 bg-white'
+                        : 'border-neutral-200 bg-neutral-50'
+                    }`}
+                  >
+                    <View className="flex-row items-center bg-white border border-neutral-200 px-2.5 py-1.5 rounded-xl mr-2.5">
+                      <Phone size={13} color={COLORS.primary[700]} />
+                      <Text className="text-xs font-extrabold text-neutral-800 ml-1">+91</Text>
                     </View>
                     <TextInput
-                      keyboardType="numeric"
+                      keyboardType="phone-pad"
                       maxLength={10}
+                      returnKeyType="done"
                       value={phone}
+                      onFocus={() => setFocusedField('phone')}
+                      onBlur={() => setFocusedField(null)}
+                      onSubmitEditing={handleSendOtp}
                       onChangeText={(t) => setPhone(t.replace(/\D/g, ''))}
-                      className="w-full h-12 pl-[84px] pr-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-medium text-neutral-900"
-                      placeholder="Enter 10-digit number"
+                      className="flex-1 text-base font-bold text-neutral-900"
+                      placeholder="10-digit mobile number"
                       placeholderTextColor={COLORS.neutral[400]}
                     />
+                    {phone.length === 10 && <CheckCircle2 size={18} color="#16a34a" />}
                   </View>
                 </View>
 
@@ -117,46 +203,67 @@ export default function ForgotPasswordScreen() {
                   onPress={handleSendOtp}
                   disabled={loading}
                   activeOpacity={0.85}
-                  className={`w-full py-3.5 rounded-xl flex-row items-center justify-center ${loading ? 'bg-primary-400' : 'bg-primary-600'}`}
+                  className={`w-full h-[54px] rounded-2xl flex-row items-center justify-center gap-2 ${
+                    loading ? 'bg-primary-400' : 'bg-primary-600'
+                  }`}
                   style={SHADOWS.elevated}
                 >
-                  <Text className="text-white font-bold text-base mr-2">
-                    {loading ? 'Sending OTP...' : 'Send OTP'}
-                  </Text>
-                  {!loading && <ArrowRight size={16} color="white" />}
+                  {loading ? (
+                    <ActivityIndicator size="small" color="#ffffff" />
+                  ) : (
+                    <>
+                      <Text className="text-white font-black text-base">Send Reset OTP</Text>
+                      <ArrowRight size={18} color="#ffffff" />
+                    </>
+                  )}
                 </TouchableOpacity>
               </View>
             ) : (
               <View>
                 <View className="mb-4">
-                  <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">6-Digit OTP</Text>
-                  <View className="relative justify-center">
-                    <View className="absolute left-4 z-10">
-                      <KeyRound size={15} color={COLORS.neutral[400]} />
-                    </View>
+                  <Text className="text-xs font-bold text-neutral-700 mb-1.5">6-Digit OTP</Text>
+                  <View
+                    className={`h-[54px] rounded-2xl border-2 px-4 flex-row items-center ${
+                      focusedField === 'otp'
+                        ? 'border-primary-600 bg-white'
+                        : 'border-neutral-200 bg-neutral-50'
+                    }`}
+                  >
+                    <KeyRound size={17} color={COLORS.neutral[500]} />
                     <TextInput
-                      keyboardType="numeric"
+                      keyboardType="number-pad"
                       maxLength={6}
                       value={otp}
+                      onFocus={() => setFocusedField('otp')}
+                      onBlur={() => setFocusedField(null)}
                       onChangeText={(t) => setOtp(t.replace(/\D/g, ''))}
-                      className="w-full h-12 pl-11 pr-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-bold tracking-widest text-neutral-900"
-                      placeholder="000000"
+                      className="flex-1 text-lg font-black tracking-[6px] text-neutral-900 ml-3"
+                      placeholder="• • • • • •"
                       placeholderTextColor={COLORS.neutral[400]}
                     />
                   </View>
                 </View>
 
                 <View className="mb-6">
-                  <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">New Password</Text>
-                  <View className="relative justify-center">
-                    <View className="absolute left-4 z-10">
-                      <Lock size={15} color={COLORS.neutral[400]} />
-                    </View>
+                  <Text className="text-xs font-bold text-neutral-700 mb-1.5">
+                    New Password (min 6 chars)
+                  </Text>
+                  <View
+                    className={`h-[54px] rounded-2xl border-2 px-4 flex-row items-center ${
+                      focusedField === 'newPass'
+                        ? 'border-primary-600 bg-white'
+                        : 'border-neutral-200 bg-neutral-50'
+                    }`}
+                  >
+                    <Lock size={17} color={COLORS.neutral[500]} />
                     <TextInput
                       secureTextEntry
                       value={newPassword}
+                      onFocus={() => setFocusedField('newPass')}
+                      onBlur={() => setFocusedField(null)}
+                      onSubmitEditing={handleResetPassword}
                       onChangeText={setNewPassword}
-                      className="w-full h-12 pl-11 pr-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-medium text-neutral-900"
+                      className="flex-1 text-base font-semibold text-neutral-900 ml-3"
                       placeholder="Minimum 6 characters"
                       placeholderTextColor={COLORS.neutral[400]}
                     />
@@ -167,18 +274,25 @@ export default function ForgotPasswordScreen() {
                   onPress={handleResetPassword}
                   disabled={loading}
                   activeOpacity={0.85}
-                  className={`w-full py-3.5 rounded-xl flex-row items-center justify-center ${loading ? 'bg-primary-400' : 'bg-primary-600'}`}
+                  className={`w-full h-[54px] rounded-2xl flex-row items-center justify-center gap-2 ${
+                    loading ? 'bg-primary-400' : 'bg-primary-600'
+                  }`}
                   style={SHADOWS.elevated}
                 >
-                  <Text className="text-white font-bold text-base">
-                    {loading ? 'Updating...' : 'Reset Password'}
-                  </Text>
+                  {loading ? (
+                    <ActivityIndicator size="small" color="#ffffff" />
+                  ) : (
+                    <>
+                      <Text className="text-white font-black text-base">Update Password</Text>
+                      <ArrowRight size={18} color="#ffffff" />
+                    </>
+                  )}
                 </TouchableOpacity>
               </View>
             )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }

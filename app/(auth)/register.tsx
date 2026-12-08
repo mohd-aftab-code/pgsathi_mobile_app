@@ -1,39 +1,80 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
+import React, { useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Alert,
+  ActivityIndicator,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Phone, Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight, ArrowLeft, AlertTriangle, Building2, Handshake, Gift } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  Phone,
+  Mail,
+  Lock,
+  User as UserIcon,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  ArrowLeft,
+  AlertTriangle,
+  Building2,
+  Handshake,
+  BedDouble,
+  Gift,
+  Sparkles,
+  CheckCircle2,
+} from 'lucide-react-native';
+import * as Haptics from 'expo-haptics';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { api, extractErrorMessage } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
-import { BrandLogo } from '../../src/components';
-import { COLORS, SHADOWS } from '../../src/theme/tokens';
+import { COLORS, GRADIENTS, SHADOWS } from '../../src/theme/tokens';
 
 type Role = 'TENANT' | 'OWNER' | 'PARTNER';
 
 export default function RegisterScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ role?: string; redirect?: string; phone?: string }>();
-  const initialRole = (String(params.role || '').toUpperCase() === 'OWNER'
-    ? 'OWNER'
-    : String(params.role || '').toUpperCase() === 'PARTNER'
-    ? 'PARTNER'
-    : 'TENANT') as Role;
+  const initialRole = (
+    String(params.role || '').toUpperCase() === 'OWNER'
+      ? 'OWNER'
+      : String(params.role || '').toUpperCase() === 'PARTNER'
+      ? 'PARTNER'
+      : 'TENANT'
+  ) as Role;
   const redirectTarget = typeof params.redirect === 'string' ? params.redirect : '';
   const login = useAuthStore((state) => state.login);
+
   const [role, setRole] = useState<Role>(initialRole);
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState(typeof params.phone === 'string' ? params.phone.replace(/\D/g, '').slice(0, 10) : '');
+  const [phone, setPhone] = useState(
+    typeof params.phone === 'string' ? params.phone.replace(/\D/g, '').slice(0, 10) : ''
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [referralCode, setReferralCode] = useState('');
+  const [showReferral, setShowReferral] = useState(false);
   const [showPass, setShowPass] = useState(false);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const phoneRef = useRef<any>(null);
+  const emailRef = useRef<any>(null);
+  const passwordRef = useRef<any>(null);
+
   const handleRegister = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (name.trim().length < 2) return setError('Please enter your full name');
-    if (phone.length !== 10) return setError('Please enter a valid 10-digit phone number');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setError('Please enter a valid email address');
+    if (phone.length !== 10) return setError('Please enter a valid 10-digit mobile number');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
+      return setError('Please enter a valid email address');
+    }
     if (password.length < 6) return setError('Password must be at least 6 characters');
 
     setError('');
@@ -73,185 +114,342 @@ export default function RegisterScreen() {
     }
   };
 
+  const heroTitle =
+    role === 'OWNER'
+      ? 'Start 15-Day Free Trial'
+      : role === 'PARTNER'
+      ? 'Join as Partner'
+      : 'Create Tenant Account';
+
+  const heroSubtitle =
+    role === 'OWNER'
+      ? 'List your PG, manage rooms, collect rent & receive tenant enquiries.'
+      : role === 'PARTNER'
+      ? 'Refer PG owners and earn recurring monthly commissions.'
+      : 'Call or WhatsApp PG owners directly — zero brokerage.';
+
+  const HeroIcon = role === 'OWNER' ? Building2 : role === 'PARTNER' ? Handshake : BedDouble;
+
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
+    <View className="flex-1 bg-white">
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
       >
-        <View className="px-5 pt-2 flex-row items-center justify-between">
-          <TouchableOpacity
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/welcome'))}
-            className="flex-row items-center bg-white border border-neutral-200 px-3 py-1.5 rounded-full"
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          bounces={false}
+        >
+          {/* Native Hero Header */}
+          <LinearGradient
+            colors={GRADIENTS.primary}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ paddingBottom: 42 }}
           >
-            <ArrowLeft size={15} color={COLORS.neutral[800]} />
-            <Text className="text-xs font-bold text-neutral-800 ml-1">Back</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => router.replace('/(tenant)')}
-            className="px-3 py-1.5 rounded-full bg-primary-50 border border-primary-100"
-          >
-            <Text className="text-xs font-bold text-primary-700">Browse PGs</Text>
-          </TouchableOpacity>
-        </View>
-        <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 20, justifyContent: 'center' }}>
-          <View className="mb-5 items-center mt-2">
-            <BrandLogo variant="horizontal" width={170} height={50} />
-          </View>
+            <SafeAreaView edges={['top']}>
+              <View className="px-5 pt-2 pb-4">
+                <View className="flex-row items-center justify-between mb-5">
+                  <TouchableOpacity
+                    onPress={() =>
+                      router.canGoBack() ? router.back() : router.replace('/(auth)/welcome')
+                    }
+                    className="flex-row items-center bg-white/15 border border-white/25 px-3.5 py-2 rounded-full"
+                    activeOpacity={0.8}
+                  >
+                    <ArrowLeft size={15} color="#ffffff" />
+                    <Text className="text-xs font-bold text-white ml-1.5">Back</Text>
+                  </TouchableOpacity>
 
-          <View className="bg-white rounded-3xl p-6 border border-neutral-200/80" style={SHADOWS.card}>
-            <View className="mb-5">
-              <Text className="text-2xl font-black text-neutral-900 tracking-tight mb-1">Create Account</Text>
-              <Text className="text-sm text-neutral-500">
-                {role === 'OWNER'
-                  ? 'List & manage your PG with a 15-day free trial.'
-                  : role === 'PARTNER'
-                  ? 'Earn recurring commission by onboarding PG owners.'
-                  : 'Join PGSathi to find your perfect stay.'}
-              </Text>
+                  {role === 'OWNER' ? (
+                    <View className="bg-emerald-400/25 border border-emerald-200/40 px-3 py-1.5 rounded-full flex-row items-center gap-1">
+                      <Sparkles size={12} color="#ecfdf5" />
+                      <Text className="text-[11px] font-black text-emerald-50">
+                        15 DAYS FREE TRIAL
+                      </Text>
+                    </View>
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => router.replace('/(tenant)')}
+                      className="bg-white/15 border border-white/25 px-3.5 py-2 rounded-full"
+                    >
+                      <Text className="text-xs font-bold text-white">Browse PGs</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+
+                <View className="flex-row items-center gap-3.5">
+                  <View className="w-14 h-14 rounded-2xl bg-white/20 border border-white/30 items-center justify-center">
+                    <HeroIcon size={26} color="#ffffff" />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-2xl font-black text-white tracking-tight">
+                      {heroTitle}
+                    </Text>
+                    <Text className="text-primary-100 text-xs font-medium mt-1 leading-4">
+                      {heroSubtitle}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </SafeAreaView>
+          </LinearGradient>
+
+          {/* Full-Bleed White Sheet */}
+          <View className="flex-1 bg-white rounded-t-[32px] -mt-6 px-6 pt-6 pb-8">
+            {/* Role Selector Pills */}
+            <View className="flex-row bg-neutral-100 rounded-2xl p-1.5 mb-5">
+              {(
+                [
+                  { id: 'TENANT', label: 'Tenants', icon: BedDouble },
+                  { id: 'OWNER', label: 'PG Owner', icon: Building2 },
+                  { id: 'PARTNER', label: 'Partner', icon: Handshake },
+                ] as const
+              ).map((item) => {
+                const Icon = item.icon;
+                const active = role === item.id;
+                return (
+                  <TouchableOpacity
+                    key={item.id}
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setRole(item.id);
+                    }}
+                    activeOpacity={0.85}
+                    className={`flex-1 flex-row items-center justify-center py-2.5 rounded-xl gap-1.5 ${
+                      active ? 'bg-white' : ''
+                    }`}
+                    style={active ? SHADOWS.card : undefined}
+                  >
+                    <Icon
+                      size={14}
+                      color={active ? COLORS.primary[700] : COLORS.neutral[500]}
+                    />
+                    <Text
+                      className={`text-xs font-extrabold ${
+                        active ? 'text-primary-700' : 'text-neutral-500'
+                      }`}
+                    >
+                      {item.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
             {error ? (
-              <View className="flex-row items-start bg-red-50 border border-red-200 p-3.5 rounded-xl mb-5">
-                <AlertTriangle size={16} color={COLORS.error} />
-                <Text className="text-sm font-medium text-red-700 ml-2 flex-1">{error}</Text>
+              <View className="flex-row items-center bg-red-50 border border-red-200 p-3.5 rounded-2xl mb-4">
+                <AlertTriangle size={17} color={COLORS.error} />
+                <Text className="text-xs font-semibold text-red-700 ml-2 flex-1 leading-4">
+                  {error}
+                </Text>
               </View>
             ) : null}
 
-            <View className="flex-row bg-neutral-100 rounded-2xl p-1 mb-5 border border-neutral-200/70">
-              <TouchableOpacity
-                onPress={() => setRole('TENANT')}
-                className={`flex-1 flex-col items-center py-2.5 px-1 rounded-xl ${role === 'TENANT' ? 'bg-white' : ''}`}
-                style={role === 'TENANT' ? SHADOWS.card : undefined}
-              >
-                <UserIcon size={16} color={role === 'TENANT' ? COLORS.primary[600] : COLORS.neutral[500]} />
-                <Text className={`text-xs font-bold mt-1 ${role === 'TENANT' ? 'text-primary-700' : 'text-neutral-500'}`}>Tenant</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => setRole('OWNER')}
-                className={`flex-1 flex-col items-center py-2.5 px-1 rounded-xl ${role === 'OWNER' ? 'bg-white' : ''}`}
-                style={role === 'OWNER' ? SHADOWS.card : undefined}
-              >
-                <Building2 size={16} color={role === 'OWNER' ? COLORS.primary[600] : COLORS.neutral[500]} />
-                <Text className={`text-xs font-bold mt-1 ${role === 'OWNER' ? 'text-primary-700' : 'text-neutral-500'}`}>Owner</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => setRole('PARTNER')}
-                className={`flex-1 flex-col items-center py-2.5 px-1 rounded-xl ${role === 'PARTNER' ? 'bg-white' : ''}`}
-                style={role === 'PARTNER' ? SHADOWS.card : undefined}
-              >
-                <Handshake size={16} color={role === 'PARTNER' ? COLORS.primary[600] : COLORS.neutral[500]} />
-                <Text className={`text-xs font-bold mt-1 ${role === 'PARTNER' ? 'text-primary-700' : 'text-neutral-500'}`}>Partner</Text>
-              </TouchableOpacity>
-            </View>
-
+            {/* Full Name */}
             <View className="mb-3.5">
-              <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">Full Name</Text>
-              <View className="relative justify-center">
-                <View className="absolute left-4 z-10">
-                  <UserIcon size={15} color={COLORS.neutral[400]} />
-                </View>
+              <Text className="text-xs font-bold text-neutral-700 mb-1.5">Full Name</Text>
+              <View
+                className={`h-[52px] rounded-2xl border-2 px-4 flex-row items-center ${
+                  focusedField === 'name'
+                    ? 'border-primary-600 bg-white'
+                    : 'border-neutral-200 bg-neutral-50'
+                }`}
+              >
+                <UserIcon size={17} color={COLORS.neutral[500]} />
                 <TextInput
                   value={name}
+                  returnKeyType="next"
+                  onFocus={() => setFocusedField('name')}
+                  onBlur={() => setFocusedField(null)}
+                  onSubmitEditing={() => phoneRef.current?.focus()}
                   onChangeText={setName}
-                  className="w-full h-12 pl-11 pr-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-medium text-neutral-900"
-                  placeholder="John Doe"
+                  className="flex-1 text-base font-semibold text-neutral-900 ml-3"
+                  placeholder="Enter your full name"
                   placeholderTextColor={COLORS.neutral[400]}
                 />
               </View>
             </View>
 
+            {/* Mobile Number */}
             <View className="mb-3.5">
-              <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">Phone Number</Text>
-              <View className="relative justify-center">
-                <View className="absolute left-4 z-10 flex-row items-center border-r border-neutral-300 pr-2">
-                  <Phone size={15} color={COLORS.neutral[400]} />
-                  <Text className="text-neutral-500 text-sm font-semibold ml-1">+91</Text>
+              <View className="flex-row items-center justify-between mb-1.5">
+                <Text className="text-xs font-bold text-neutral-700">Mobile Number</Text>
+                <Text
+                  className={`text-[11px] font-bold ${
+                    phone.length === 10 ? 'text-emerald-600' : 'text-neutral-400'
+                  }`}
+                >
+                  {phone.length}/10
+                </Text>
+              </View>
+              <View
+                className={`h-[52px] rounded-2xl border-2 px-3.5 flex-row items-center ${
+                  focusedField === 'phone'
+                    ? 'border-primary-600 bg-white'
+                    : 'border-neutral-200 bg-neutral-50'
+                }`}
+              >
+                <View className="flex-row items-center bg-white border border-neutral-200 px-2.5 py-1.5 rounded-xl mr-2.5">
+                  <Phone size={13} color={COLORS.primary[700]} />
+                  <Text className="text-xs font-extrabold text-neutral-800 ml-1">+91</Text>
                 </View>
                 <TextInput
-                  keyboardType="numeric"
+                  ref={phoneRef}
+                  keyboardType="phone-pad"
                   maxLength={10}
+                  returnKeyType="next"
                   value={phone}
+                  onFocus={() => setFocusedField('phone')}
+                  onBlur={() => setFocusedField(null)}
+                  onSubmitEditing={() => emailRef.current?.focus()}
                   onChangeText={(t) => setPhone(t.replace(/\D/g, ''))}
-                  className="w-full h-12 pl-[84px] pr-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-medium text-neutral-900"
-                  placeholder="Enter 10-digit number"
+                  className="flex-1 text-base font-bold text-neutral-900"
+                  placeholder="10-digit mobile number"
                   placeholderTextColor={COLORS.neutral[400]}
                 />
+                {phone.length === 10 && <CheckCircle2 size={18} color="#16a34a" />}
               </View>
             </View>
 
+            {/* Email Address */}
             <View className="mb-3.5">
-              <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">Email Address</Text>
-              <View className="relative justify-center">
-                <View className="absolute left-4 z-10">
-                  <Mail size={15} color={COLORS.neutral[400]} />
-                </View>
+              <Text className="text-xs font-bold text-neutral-700 mb-1.5">Email Address</Text>
+              <View
+                className={`h-[52px] rounded-2xl border-2 px-4 flex-row items-center ${
+                  focusedField === 'email'
+                    ? 'border-primary-600 bg-white'
+                    : 'border-neutral-200 bg-neutral-50'
+                }`}
+              >
+                <Mail size={17} color={COLORS.neutral[500]} />
                 <TextInput
+                  ref={emailRef}
                   keyboardType="email-address"
                   autoCapitalize="none"
+                  returnKeyType="next"
                   value={email}
+                  onFocus={() => setFocusedField('email')}
+                  onBlur={() => setFocusedField(null)}
+                  onSubmitEditing={() => passwordRef.current?.focus()}
                   onChangeText={setEmail}
-                  className="w-full h-12 pl-11 pr-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-medium text-neutral-900"
+                  className="flex-1 text-base font-semibold text-neutral-900 ml-3"
                   placeholder="name@example.com"
                   placeholderTextColor={COLORS.neutral[400]}
                 />
               </View>
             </View>
 
+            {/* Password */}
             <View className="mb-3.5">
-              <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">Password (min 6 chars)</Text>
-              <View className="relative justify-center">
-                <View className="absolute left-4 z-10">
-                  <Lock size={15} color={COLORS.neutral[400]} />
-                </View>
+              <Text className="text-xs font-bold text-neutral-700 mb-1.5">
+                Create Password (min 6 chars)
+              </Text>
+              <View
+                className={`h-[52px] rounded-2xl border-2 px-4 flex-row items-center ${
+                  focusedField === 'password'
+                    ? 'border-primary-600 bg-white'
+                    : 'border-neutral-200 bg-neutral-50'
+                }`}
+              >
+                <Lock size={17} color={COLORS.neutral[500]} />
                 <TextInput
+                  ref={passwordRef}
                   secureTextEntry={!showPass}
+                  returnKeyType="done"
                   value={password}
+                  onFocus={() => setFocusedField('password')}
+                  onBlur={() => setFocusedField(null)}
+                  onSubmitEditing={handleRegister}
                   onChangeText={setPassword}
-                  className="w-full h-12 pl-11 pr-12 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-medium text-neutral-900"
-                  placeholder="Create password"
+                  className="flex-1 text-base font-semibold text-neutral-900 ml-3"
+                  placeholder="Minimum 6 characters"
                   placeholderTextColor={COLORS.neutral[400]}
                 />
-                <TouchableOpacity onPress={() => setShowPass(!showPass)} className="absolute right-4 z-10">
-                  {showPass ? <EyeOff size={16} color={COLORS.neutral[400]} /> : <Eye size={16} color={COLORS.neutral[400]} />}
+                <TouchableOpacity
+                  onPress={() => setShowPass(!showPass)}
+                  className="p-1.5"
+                >
+                  {showPass ? (
+                    <EyeOff size={19} color={COLORS.neutral[500]} />
+                  ) : (
+                    <Eye size={19} color={COLORS.neutral[500]} />
+                  )}
                 </TouchableOpacity>
               </View>
             </View>
 
-            <View className="mb-5">
-              <Text className="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-1.5">Referral Code (Optional)</Text>
-              <View className="relative justify-center">
-                <View className="absolute left-4 z-10">
-                  <Gift size={15} color={COLORS.neutral[400]} />
+            {/* Collapsible Referral Code */}
+            {showReferral || referralCode ? (
+              <View className="mb-5">
+                <Text className="text-xs font-bold text-neutral-700 mb-1.5">
+                  Referral / Partner Code
+                </Text>
+                <View
+                  className={`h-[52px] rounded-2xl border-2 px-4 flex-row items-center ${
+                    focusedField === 'referral'
+                      ? 'border-primary-600 bg-white'
+                      : 'border-neutral-200 bg-neutral-50'
+                  }`}
+                >
+                  <Gift size={17} color={COLORS.primary[600]} />
+                  <TextInput
+                    autoCapitalize="characters"
+                    value={referralCode}
+                    onFocus={() => setFocusedField('referral')}
+                    onBlur={() => setFocusedField(null)}
+                    onChangeText={setReferralCode}
+                    className="flex-1 text-base font-bold text-neutral-900 ml-3"
+                    placeholder="e.g. PGSATHI10"
+                    placeholderTextColor={COLORS.neutral[400]}
+                  />
                 </View>
-                <TextInput
-                  autoCapitalize="characters"
-                  value={referralCode}
-                  onChangeText={setReferralCode}
-                  className="w-full h-12 pl-11 pr-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-medium text-neutral-900"
-                  placeholder="e.g. PGSATHI10"
-                  placeholderTextColor={COLORS.neutral[400]}
-                />
               </View>
-            </View>
+            ) : (
+              <TouchableOpacity
+                onPress={() => setShowReferral(true)}
+                className="flex-row items-center mb-5 self-start bg-primary-50 border border-primary-100 px-3 py-1.5 rounded-full"
+              >
+                <Gift size={13} color={COLORS.primary[700]} />
+                <Text className="text-xs font-bold text-primary-700 ml-1.5">
+                  Have a referral code? + Add
+                </Text>
+              </TouchableOpacity>
+            )}
 
+            {/* Primary CTA */}
             <TouchableOpacity
               onPress={handleRegister}
               disabled={loading}
               activeOpacity={0.85}
-              className={`w-full h-13 py-3.5 rounded-xl flex-row items-center justify-center mb-4 ${loading ? 'bg-primary-400' : 'bg-primary-600'}`}
+              className={`w-full h-[54px] rounded-2xl flex-row items-center justify-center gap-2 ${
+                loading ? 'bg-primary-400' : 'bg-primary-600'
+              }`}
               style={SHADOWS.elevated}
             >
-              <Text className="text-white font-bold text-base mr-2">
-                {loading ? 'Creating account...' : 'Create Account'}
-              </Text>
-              {!loading && <ArrowRight size={16} color="white" />}
+              {loading ? (
+                <ActivityIndicator size="small" color="#ffffff" />
+              ) : (
+                <>
+                  <Text className="text-white font-black text-base">
+                    {role === 'OWNER'
+                      ? 'Create Account & Start Trial'
+                      : role === 'PARTNER'
+                      ? 'Create Partner Account'
+                      : 'Create Free Account'}
+                  </Text>
+                  <ArrowRight size={18} color="#ffffff" />
+                </>
+              )}
             </TouchableOpacity>
 
-            <View className="flex-row justify-center pt-3 border-t border-neutral-100">
-              <Text className="text-sm text-neutral-500">Already have an account? </Text>
+            {/* Footer Login Prompt */}
+            <View className="mt-6 pt-5 border-t border-neutral-100 flex-row justify-center items-center">
+              <Text className="text-sm text-neutral-500 font-medium">
+                Already have an account?{' '}
+              </Text>
               <TouchableOpacity
                 onPress={() =>
                   router.push({
@@ -260,12 +458,12 @@ export default function RegisterScreen() {
                   } as any)
                 }
               >
-                <Text className="text-sm font-bold text-primary-600">Login</Text>
+                <Text className="text-sm font-black text-primary-600">Sign In</Text>
               </TouchableOpacity>
             </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
