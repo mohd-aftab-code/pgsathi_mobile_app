@@ -397,7 +397,12 @@ export default function TenantDashboard() {
             <ArrowLeft size={17} color={COLORS.neutral[800]} />
           </TouchableOpacity>
         ) : null}
-        <BrandLogo variant="horizontal" width={144} height={38} />
+        <BrandLogo
+          variant="horizontal"
+          width={132}
+          height={35}
+          style={!isListingView ? { marginLeft: -10 } : undefined}
+        />
       </View>
 
       <View style={styles.topBarRight}>
@@ -460,20 +465,24 @@ export default function TenantDashboard() {
       {!isListingView ? (
         <View style={styles.heroIntro}>
           <View style={styles.heroTitleRow}>
-            <View style={{ flex: 1, paddingRight: 10 }}>
-              <Text style={styles.heroHeading}>Find Your Perfect PG</Text>
-              <Text style={styles.heroSub}>Verified stays · Zero brokerage · Direct owner</Text>
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text style={styles.heroHeading} numberOfLines={1}>
+                Find Your Perfect PG
+              </Text>
+              <Text style={styles.heroSub} numberOfLines={1}>
+                Verified PGs · Zero brokerage
+              </Text>
             </View>
             <TouchableOpacity
               onPress={() => setCityModalOpen(true)}
               style={styles.citySelectChip}
               activeOpacity={0.8}
             >
-              <MapPin size={13} color={COLORS.primary[700]} />
+              <MapPin size={12} color={COLORS.primary[700]} />
               <Text style={styles.citySelectText} numberOfLines={1}>
                 {selectedCity ? selectedCity.name : 'All Cities'}
               </Text>
-              <ChevronDown size={13} color={COLORS.primary[700]} />
+              <ChevronDown size={12} color={COLORS.primary[700]} />
             </TouchableOpacity>
           </View>
         </View>
@@ -662,7 +671,7 @@ export default function TenantDashboard() {
             </View>
           )}
 
-          {/* Quick Action Strip: Browse All + Wishlist + Switch Role */}
+          {/* Quick Action Strip: Browse PGs + Wishlist */}
           <View style={styles.quickActionGrid}>
             <TouchableOpacity
               onPress={() => setShowAllListings(true)}
@@ -670,15 +679,16 @@ export default function TenantDashboard() {
               style={[styles.quickActionPrimary, SHADOWS.elevated]}
             >
               <View style={styles.quickIconLight}>
-                <Sparkles size={16} color="#FFFFFF" />
+                <Sparkles size={15} color="#FFFFFF" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.quickTitleLight}>Browse All PGs</Text>
-                <Text style={styles.quickSubLight}>
-                  {homeOverview?.stats?.pgCount || listings?.length || 0}+ properties live
+                <Text style={styles.quickTitleLight} numberOfLines={1}>
+                  Browse PGs
+                </Text>
+                <Text style={styles.quickSubLight} numberOfLines={1}>
+                  {homeOverview?.stats?.pgCount || listings?.length || 0}+ live PGs
                 </Text>
               </View>
-              <ArrowRight size={15} color="#FFFFFF" />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -688,15 +698,17 @@ export default function TenantDashboard() {
             >
               <View style={styles.quickIconRose}>
                 <Heart
-                  size={16}
+                  size={15}
                   color={COLORS.error}
                   fill={wishlistCount > 0 ? COLORS.error : 'none'}
                 />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.quickTitleDark}>My Wishlist</Text>
-                <Text style={styles.quickSubDark}>
-                  {wishlistCount} {wishlistCount === 1 ? 'PG saved' : 'PGs saved'}
+                <Text style={styles.quickTitleDark} numberOfLines={1}>
+                  My Wishlist
+                </Text>
+                <Text style={styles.quickSubDark} numberOfLines={1}>
+                  {wishlistCount} {wishlistCount === 1 ? 'PG saved' : 'saved'}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -704,9 +716,11 @@ export default function TenantDashboard() {
 
           {/* Recommended PGs Header */}
           <View style={styles.sectionHeaderRow}>
-            <View>
+            <View style={{ flex: 1, paddingRight: 8 }}>
               <Text style={styles.sectionTitle}>Recommended PGs</Text>
-              <Text style={styles.sectionSubtitle}>Tap heart to wishlist · Tap card for vacant rooms</Text>
+              <Text style={styles.sectionSubtitle} numberOfLines={1}>
+                Tap heart to save · Tap card for rooms
+              </Text>
             </View>
             <TouchableOpacity
               onPress={() => setShowAllListings(true)}
@@ -817,8 +831,8 @@ export default function TenantDashboard() {
                 listing.genderAllowed === 'BOYS'
                   ? 'Boys PG'
                   : listing.genderAllowed === 'GIRLS'
-                  ? 'Girls PG'
-                  : 'Co-ed PG';
+                    ? 'Girls PG'
+                    : 'Co-ed PG';
               const availableBeds = (listing as any).availableBeds;
               const hasAvailability = typeof availableBeds === 'number' && availableBeds > 0;
               const hasPrice = typeof listing.priceMin === 'number' && listing.priceMin > 0;
@@ -1213,13 +1227,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   heroHeading: {
-    fontSize: 22,
+    fontSize: 18.5,
     fontWeight: '900',
     color: COLORS.neutral[900],
-    letterSpacing: -0.4,
+    letterSpacing: -0.3,
   },
   heroSub: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '500',
     color: COLORS.neutral[500],
     marginTop: 2,
@@ -1232,12 +1246,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.primary[200],
     paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingVertical: 6.5,
     borderRadius: 12,
-    maxWidth: 130,
+    flexShrink: 0,
   },
   citySelectText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
     color: COLORS.primary[700],
   },
@@ -1411,19 +1425,19 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   quickActionPrimary: {
-    flex: 1.15,
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
+    gap: 8,
     backgroundColor: COLORS.primary[600],
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+    borderRadius: 15,
+    paddingHorizontal: 11,
+    paddingVertical: 11,
   },
   quickIconLight: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 9,
     backgroundColor: 'rgba(255,255,255,0.2)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1437,23 +1451,24 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: '500',
     color: '#EDE9FE',
+    marginTop: 1,
   },
   quickActionSecondary: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
+    gap: 8,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+    borderRadius: 15,
+    paddingHorizontal: 11,
+    paddingVertical: 11,
   },
   quickIconRose: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 9,
     backgroundColor: '#FEF2F2',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1467,6 +1482,7 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: '600',
     color: COLORS.neutral[500],
+    marginTop: 1,
   },
   resultsBar: {
     paddingHorizontal: 18,
