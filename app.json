@@ -52,6 +52,17 @@
           "defaultChannel": "pgsathi_alerts"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "76c2033d-2546-4814-ac8e-5013f1df7892"
+      }
+    },
+    "owner": "mohd1215"
   }
 }
