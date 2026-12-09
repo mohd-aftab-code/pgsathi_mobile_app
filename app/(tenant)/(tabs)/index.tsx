@@ -466,11 +466,11 @@ export default function TenantDashboard() {
         <View style={styles.heroIntro}>
           <View style={styles.heroTitleRow}>
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={styles.heroHeading} numberOfLines={1}>
+              <Text style={styles.heroHeading}>
                 Find Your Perfect PG
               </Text>
-              <Text style={styles.heroSub} numberOfLines={1}>
-                Verified PGs · Zero brokerage
+              <Text style={styles.heroSubtitle}>
+                Discover PGs That Feel Like Home
               </Text>
             </View>
             <TouchableOpacity
@@ -1223,7 +1223,7 @@ const styles = StyleSheet.create({
   },
   heroTitleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
   },
   heroHeading: {
@@ -1232,11 +1232,12 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[900],
     letterSpacing: -0.3,
   },
-  heroSub: {
-    fontSize: 11.5,
-    fontWeight: '500',
-    color: COLORS.neutral[500],
+  heroSubtitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.neutral[600],
     marginTop: 2,
+    letterSpacing: -0.1,
   },
   citySelectChip: {
     flexDirection: 'row',
