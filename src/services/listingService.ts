@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { api } from './api';
 
 export interface Listing {
@@ -147,11 +148,58 @@ export const markNotificationRead = async (id?: number) => {
   return response.data;
 };
 
+export const uploadProfilePhoto = async (asset: {
+  uri: string;
+  mimeType?: string | null;
+  fileName?: string | null;
+}): Promise<{ url: string; publicId?: string }> => {
+  const rawName = asset.fileName || asset.uri.split('/').pop() || `avatar-${Date.now()}.jpg`;
+  const cleanName = rawName.split('?')[0];
+  const extMatch = /\.(\w+)$/i.exec(cleanName);
+  const ext = extMatch?.[1]?.toLowerCase();
+  const normalizedMime = asset.mimeType?.toLowerCase();
+  const mimeType =
+    normalizedMime && ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(normalizedMime)
+      ? normalizedMime === 'image/jpg'
+        ? 'image/jpeg'
+        : normalizedMime
+      : ext === 'png'
+      ? 'image/png'
+      : ext === 'webp'
+      ? 'image/webp'
+      : 'image/jpeg';
+
+  const safeExt = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
+  const fileName = extMatch ? cleanName : `avatar-${Date.now()}.${safeExt}`;
+
+  const formData = new FormData();
+  if (Platform.OS === 'web') {
+    const fileRes = await fetch(asset.uri);
+    const blob = await fileRes.blob();
+    formData.append('file', blob, fileName);
+  } else {
+    formData.append('file', {
+      uri: asset.uri,
+      name: fileName,
+      type: mimeType,
+    } as any);
+  }
+
+  const response = await api.post('/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  if (!response.data?.url) {
+    throw new Error(response.data?.message || 'Failed to upload profile photo.');
+  }
+  return { url: response.data.url, publicId: response.data.publicId };
+};
+
 export const updateAccountProfile = async (payload: {
   name?: string;
   email?: string;
   whatsappNumber?: string;
   whatsappOptIn?: boolean;
+  avatar?: string | null;
 }) => {
   const response = await api.patch('/account/profile', payload);
   return response.data;

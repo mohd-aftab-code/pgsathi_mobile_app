@@ -1,20 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  View,
+  Animated,
+  Easing,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
-  ScrollView,
-  Image,
-  StyleSheet,
+  View,
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Path, Rect, Polygon } from 'react-native-svg';
+import Svg, { Path, Polygon, Rect } from 'react-native-svg';
 import {
-  Building2,
-  BedDouble,
   ArrowRight,
+  BedDouble,
+  Building2,
   Check,
   ShieldCheck,
 } from 'lucide-react-native';
@@ -35,19 +38,19 @@ function CardCitySilhouette({ variant, active }: { variant: 'owner' | 'tenant'; 
     return (
       <Svg
         width="100%"
-        height={38}
-        viewBox="0 0 160 38"
+        height={36}
+        viewBox="0 0 160 36"
         preserveAspectRatio="none"
         style={styles.cardSkyline}
         pointerEvents="none"
       >
-        <Rect x="4" y="18" width="16" height="20" rx="1.5" fill={fillSecondary} opacity={0.75} />
-        <Rect x="23" y="10" width="22" height="28" rx="1.5" fill={fillPrimary} opacity={0.55} />
-        <Rect x="49" y="20" width="18" height="18" rx="1.5" fill={fillSecondary} opacity={0.8} />
-        <Rect x="72" y="14" width="20" height="24" rx="1.5" fill={fillPrimary} opacity={0.5} />
-        <Rect x="96" y="8" width="24" height="30" rx="1.5" fill={fillPrimary} opacity={0.65} />
-        <Rect x="124" y="17" width="18" height="21" rx="1.5" fill={fillSecondary} opacity={0.8} />
-        <Rect x="145" y="22" width="13" height="16" rx="1.5" fill={fillPrimary} opacity={0.45} />
+        <Rect x="4" y="16" width="16" height="20" rx="1.5" fill={fillSecondary} opacity={0.65} />
+        <Rect x="23" y="9" width="22" height="27" rx="1.5" fill={fillPrimary} opacity={0.48} />
+        <Rect x="49" y="18" width="18" height="18" rx="1.5" fill={fillSecondary} opacity={0.7} />
+        <Rect x="72" y="13" width="20" height="23" rx="1.5" fill={fillPrimary} opacity={0.42} />
+        <Rect x="96" y="7" width="24" height="29" rx="1.5" fill={fillPrimary} opacity={0.55} />
+        <Rect x="124" y="16" width="18" height="20" rx="1.5" fill={fillSecondary} opacity={0.7} />
+        <Rect x="145" y="20" width="13" height="16" rx="1.5" fill={fillPrimary} opacity={0.4} />
       </Svg>
     );
   }
@@ -55,27 +58,24 @@ function CardCitySilhouette({ variant, active }: { variant: 'owner' | 'tenant'; 
   return (
     <Svg
       width="100%"
-      height={44}
-      viewBox="0 0 160 44"
+      height={42}
+      viewBox="0 0 160 42"
       preserveAspectRatio="none"
       style={styles.cardSkyline}
       pointerEvents="none"
     >
-      {/* Left small house */}
-      <Polygon points="8,28 22,19 36,28" fill={fillPrimary} opacity={0.55} />
-      <Rect x="11" y="28" width="22" height="16" fill={fillSecondary} opacity={0.75} />
-      {/* Middle pitched-roof PG */}
-      <Polygon points="44,23 64,12 84,23" fill={fillPrimary} opacity={0.7} />
-      <Rect x="47" y="23" width="34" height="21" fill={fillPrimary} opacity={0.48} />
-      <Rect x="54" y="28" width="6" height="6" rx="1" fill="#FFFFFF" opacity={0.7} />
-      <Rect x="67" y="28" width="6" height="6" rx="1" fill="#FFFFFF" opacity={0.7} />
-      {/* Right multi-story PG */}
-      <Polygon points="96,17 121,4 146,17" fill={fillPrimary} opacity={0.8} />
-      <Rect x="100" y="17" width="42" height="27" fill={fillPrimary} opacity={0.55} />
-      <Rect x="108" y="22" width="6" height="6" rx="1" fill="#FFFFFF" opacity={0.75} />
-      <Rect x="118" y="22" width="6" height="6" rx="1" fill="#FFFFFF" opacity={0.75} />
-      <Rect x="128" y="22" width="6" height="6" rx="1" fill="#FFFFFF" opacity={0.75} />
-      <Rect x="116" y="33" width="10" height="11" rx="1" fill="#FFFFFF" opacity={0.65} />
+      <Polygon points="8,26 22,17 36,26" fill={fillPrimary} opacity={0.48} />
+      <Rect x="11" y="26" width="22" height="16" fill={fillSecondary} opacity={0.65} />
+      <Polygon points="44,21 64,10 84,21" fill={fillPrimary} opacity={0.6} />
+      <Rect x="47" y="21" width="34" height="21" fill={fillPrimary} opacity={0.4} />
+      <Rect x="54" y="26" width="6" height="6" rx="1" fill="#FFFFFF" opacity={0.7} />
+      <Rect x="67" y="26" width="6" height="6" rx="1" fill="#FFFFFF" opacity={0.7} />
+      <Polygon points="96,15 121,3 146,15" fill={fillPrimary} opacity={0.68} />
+      <Rect x="100" y="15" width="42" height="27" fill={fillPrimary} opacity={0.46} />
+      <Rect x="108" y="20" width="6" height="6" rx="1" fill="#FFFFFF" opacity={0.72} />
+      <Rect x="118" y="20" width="6" height="6" rx="1" fill="#FFFFFF" opacity={0.72} />
+      <Rect x="128" y="20" width="6" height="6" rx="1" fill="#FFFFFF" opacity={0.72} />
+      <Rect x="116" y="31" width="10" height="11" rx="1" fill="#FFFFFF" opacity={0.6} />
     </Svg>
   );
 }
@@ -86,13 +86,73 @@ export default function WelcomeRoleScreen() {
   const { width } = useWindowDimensions();
   const [selectedRole, setSelectedRole] = useState<SelectedRole>('TENANT');
 
+  // Lightweight animation drivers for tactile card & CTA interactions
+  const ownerScale = useRef(new Animated.Value(1)).current;
+  const tenantScale = useRef(new Animated.Value(1.015)).current;
+  const ownerCheckScale = useRef(new Animated.Value(0.6)).current;
+  const tenantCheckScale = useRef(new Animated.Value(1)).current;
+  const ctaScale = useRef(new Animated.Value(1)).current;
+  const heroFade = useRef(new Animated.Value(0)).current;
+  const heroSlide = useRef(new Animated.Value(10)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(heroFade, {
+        toValue: 1,
+        duration: 360,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(heroSlide, {
+        toValue: 0,
+        duration: 360,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [heroFade, heroSlide]);
+
+  useEffect(() => {
+    const isOwner = selectedRole === 'OWNER';
+    Animated.parallel([
+      Animated.spring(ownerScale, {
+        toValue: isOwner ? 1.015 : 1,
+        friction: 7,
+        tension: 120,
+        useNativeDriver: true,
+      }),
+      Animated.spring(tenantScale, {
+        toValue: !isOwner ? 1.015 : 1,
+        friction: 7,
+        tension: 120,
+        useNativeDriver: true,
+      }),
+      Animated.spring(ownerCheckScale, {
+        toValue: isOwner ? 1 : 0.6,
+        friction: 6,
+        tension: 140,
+        useNativeDriver: true,
+      }),
+      Animated.spring(tenantCheckScale, {
+        toValue: !isOwner ? 1 : 0.6,
+        friction: 6,
+        tension: 140,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [selectedRole, ownerScale, tenantScale, ownerCheckScale, tenantCheckScale]);
+
   const isCompact = width < 360;
-  const logoWidth = isCompact ? 132 : 162;
-  const logoHeight = isCompact ? 34 : 42;
-  const buildingWidth = Math.min(Math.round(width * 0.56), 248);
-  const buildingHeight = Math.round(buildingWidth * 0.75);
+  const isMedium = width >= 360 && width < 385;
+  const logoWidth = isCompact ? 122 : isMedium ? 140 : 158;
+  const logoHeight = isCompact ? 31 : isMedium ? 36 : 40;
+  const buildingWidth = isCompact ? 146 : isMedium ? 172 : Math.min(Math.round(width * 0.49), 210);
+  const buildingHeight = Math.round(buildingWidth * 0.67);
+  const heroTitleSize = isCompact ? 19.5 : isMedium ? 22 : 24;
+  const heroPaddingTop = insets.top + 14;
 
   const handleSelectRole = (role: SelectedRole) => {
+    if (role === selectedRole) return;
     Haptics.selectionAsync();
     setSelectedRole(role);
   };
@@ -106,43 +166,46 @@ export default function WelcomeRoleScreen() {
     }
   };
 
+  const animatePress = (driver: Animated.Value, toValue: number) => {
+    Animated.spring(driver, {
+      toValue,
+      friction: 8,
+      tension: 180,
+      useNativeDriver: true,
+    }).start();
+  };
+
   return (
     <View style={styles.screen}>
-      {/* Bottom Decorative Waves & City Skyline (non-interactive, behind footer spacing) */}
+      {/* Subtle Bottom Decorative Waves & City Skyline (low-opacity watermark) */}
       <View style={styles.bottomDecorWrapper} pointerEvents="none">
-        <Svg
-          width={width}
-          height={92}
-          viewBox="0 0 390 92"
-          preserveAspectRatio="none"
-        >
-          {/* Soft light-purple background waves */}
+        <Svg width={width} height={86} viewBox="0 0 390 86" preserveAspectRatio="none">
           <Path
-            d="M0,48 C95,22 185,68 295,46 C340,37 370,30 390,34 L390,92 L0,92 Z"
-            fill="#F5F3FF"
+            d="M0,44 C95,20 185,64 295,42 C340,34 370,27 390,31 L390,86 L0,86 Z"
+            fill="#F7F4FF"
+            opacity={0.7}
           />
           <Path
-            d="M0,62 C110,82 225,52 390,68 L390,92 L0,92 Z"
+            d="M0,58 C110,76 225,48 390,64 L390,86 L0,86 Z"
             fill="#EDE9FE"
-            opacity={0.75}
+            opacity={0.45}
           />
-          {/* Subtle city skyline silhouette on the right */}
-          <Rect x="198" y="54" width="14" height="38" rx="1" fill="#DDD6FE" opacity={0.6} />
-          <Rect x="215" y="42" width="18" height="50" rx="1" fill="#C4B5FD" opacity={0.5} />
-          <Rect x="237" y="49" width="22" height="43" rx="1" fill="#DDD6FE" opacity={0.65} />
-          <Rect x="242" y="54" width="4" height="5" fill="#FFFFFF" opacity={0.7} />
-          <Rect x="250" y="54" width="4" height="5" fill="#FFFFFF" opacity={0.7} />
-          <Rect x="263" y="34" width="26" height="58" rx="1.5" fill="#C4B5FD" opacity={0.55} />
-          <Rect x="269" y="41" width="5" height="6" fill="#FFFFFF" opacity={0.75} />
-          <Rect x="278" y="41" width="5" height="6" fill="#FFFFFF" opacity={0.75} />
-          <Rect x="269" y="51" width="5" height="6" fill="#FFFFFF" opacity={0.75} />
-          <Rect x="278" y="51" width="5" height="6" fill="#FFFFFF" opacity={0.75} />
-          <Rect x="293" y="46" width="20" height="46" rx="1" fill="#DDD6FE" opacity={0.65} />
-          <Rect x="317" y="38" width="24" height="54" rx="1.5" fill="#C4B5FD" opacity={0.5} />
-          <Rect x="323" y="45" width="4" height="5" fill="#FFFFFF" opacity={0.75} />
-          <Rect x="331" y="45" width="4" height="5" fill="#FFFFFF" opacity={0.75} />
-          <Rect x="345" y="52" width="18" height="40" rx="1" fill="#DDD6FE" opacity={0.6} />
-          <Rect x="366" y="44" width="20" height="48" rx="1" fill="#C4B5FD" opacity={0.45} />
+          <Rect x="202" y="52" width="13" height="34" rx="1" fill="#DDD6FE" opacity={0.32} />
+          <Rect x="219" y="40" width="17" height="46" rx="1" fill="#C4B5FD" opacity={0.28} />
+          <Rect x="240" y="47" width="21" height="39" rx="1" fill="#DDD6FE" opacity={0.34} />
+          <Rect x="245" y="52" width="4" height="5" fill="#FFFFFF" opacity={0.5} />
+          <Rect x="253" y="52" width="4" height="5" fill="#FFFFFF" opacity={0.5} />
+          <Rect x="265" y="33" width="25" height="53" rx="1.5" fill="#C4B5FD" opacity={0.3} />
+          <Rect x="271" y="40" width="5" height="5" fill="#FFFFFF" opacity={0.55} />
+          <Rect x="280" y="40" width="5" height="5" fill="#FFFFFF" opacity={0.55} />
+          <Rect x="271" y="49" width="5" height="5" fill="#FFFFFF" opacity={0.55} />
+          <Rect x="280" y="49" width="5" height="5" fill="#FFFFFF" opacity={0.55} />
+          <Rect x="294" y="44" width="19" height="42" rx="1" fill="#DDD6FE" opacity={0.34} />
+          <Rect x="317" y="37" width="23" height="49" rx="1.5" fill="#C4B5FD" opacity={0.28} />
+          <Rect x="323" y="44" width="4" height="5" fill="#FFFFFF" opacity={0.55} />
+          <Rect x="331" y="44" width="4" height="5" fill="#FFFFFF" opacity={0.55} />
+          <Rect x="344" y="50" width="17" height="36" rx="1" fill="#DDD6FE" opacity={0.32} />
+          <Rect x="365" y="43" width="19" height="43" rx="1" fill="#C4B5FD" opacity={0.26} />
         </Svg>
       </View>
 
@@ -156,18 +219,16 @@ export default function WelcomeRoleScreen() {
           colors={['#7c3aed', '#6d28d9', '#5b21b6']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[styles.hero, { paddingTop: insets.top + 14 }]}
+          style={[styles.hero, { paddingTop: heroPaddingTop }]}
         >
-          {/* Decorative soft purple arc */}
           <View style={styles.heroArcLeft} />
 
-          {/* Right-aligned 3D PG Building Illustration blended into purple sky */}
           <Image
             source={PG_BUILDING_IMAGE}
             style={[
               styles.heroBuildingImg,
               {
-                top: insets.top + 4,
+                top: heroPaddingTop - 12,
                 width: buildingWidth,
                 height: buildingHeight,
               },
@@ -176,43 +237,47 @@ export default function WelcomeRoleScreen() {
             accessibilityLabel="Modern PG building illustration"
           />
 
-          {/* Left-aligned Logo Pill */}
           <View style={styles.heroTopRow}>
             <View style={[styles.logoPill, SHADOWS.elevated]}>
               <BrandLogo variant="horizontal" width={logoWidth} height={logoHeight} />
             </View>
           </View>
 
-          {/* Hero Title & Subtitle */}
-          <View style={styles.heroTextBlock}>
-            <Text style={[styles.heroTitle, isCompact && { fontSize: 22 }]}>
+          <Animated.View
+            style={[
+              styles.heroTextBlock,
+              {
+                marginTop: isCompact ? 16 : 22,
+                opacity: heroFade,
+                transform: [{ translateY: heroSlide }],
+              },
+            ]}
+          >
+            <Text style={[styles.heroTitle, { fontSize: heroTitleSize }]}>
               Welcome to PGSathi
             </Text>
-            <Text style={styles.heroSubtitle}>
+            <Text style={[styles.heroSubtitle, isCompact && { fontSize: 11.5 }]}>
               India&apos;s smart PG search &amp; management app
             </Text>
-            <Svg width={120} height={10} viewBox="0 0 120 10" style={styles.goldSwoosh}>
+            <Svg width={128} height={9} viewBox="0 0 128 9" style={styles.goldSwoosh}>
               <Path
-                d="M2,8 Q60,1 118,7"
-                stroke="#f59e0b"
-                strokeWidth={2.4}
-                strokeLinecap="round"
-                fill="none"
+                d="M2,7 Q64,0 126,6 Q64,3.2 2,7 Z"
+                fill="#f59e0b"
                 opacity={0.92}
               />
             </Svg>
-          </View>
+          </Animated.View>
 
-          {/* Smooth Curved Wave Transition into White Section */}
+          {/* Smooth Curved Wave Transition into White Content Section */}
           <View style={styles.heroWaveContainer} pointerEvents="none">
-            <Svg width={width} height={48} viewBox="0 0 390 48" preserveAspectRatio="none">
+            <Svg width={width} height={54} viewBox="0 0 390 54" preserveAspectRatio="none">
               <Path
-                d="M0,32 C85,14 165,38 252,24 C318,14 358,4 390,14 L390,48 L0,48 Z"
+                d="M0,36 C85,18 165,42 260,24 C325,11 362,2 390,10 L390,54 L0,54 Z"
                 fill="#DDD6FE"
-                opacity={0.52}
+                opacity={0.55}
               />
               <Path
-                d="M0,24 C65,4 155,42 262,31 C325,24 362,15 390,22 L390,48 L0,48 Z"
+                d="M0,22 C58,2 148,46 258,34 C324,27 362,16 390,22 L390,54 L0,54 Z"
                 fill="#FFFFFF"
               />
             </Svg>
@@ -223,7 +288,7 @@ export default function WelcomeRoleScreen() {
         <View
           style={[
             styles.contentContainer,
-            { paddingBottom: Math.max(insets.bottom, 16) + 52 },
+            { paddingBottom: Math.max(insets.bottom, 16) + 46 },
           ]}
         >
           <View style={styles.contentInner}>
@@ -234,133 +299,141 @@ export default function WelcomeRoleScreen() {
 
               <View style={styles.cardsRow}>
                 {/* CARD 1 – PG Owner */}
-                <TouchableOpacity
-                  onPress={() => handleSelectRole('OWNER')}
-                  activeOpacity={0.86}
-                  style={[
-                    styles.roleCard,
-                    selectedRole === 'OWNER'
-                      ? [styles.roleCardActive, SHADOWS.elevated]
-                      : [styles.roleCardIdle, SHADOWS.card],
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: selectedRole === 'OWNER' }}
-                >
-                  <CardCitySilhouette variant="owner" active={selectedRole === 'OWNER'} />
+                <Animated.View style={{ flex: 1, transform: [{ scale: ownerScale }] }}>
+                  <Pressable
+                    onPress={() => handleSelectRole('OWNER')}
+                    onPressIn={() => animatePress(ownerScale, 0.975)}
+                    onPressOut={() => animatePress(ownerScale, selectedRole === 'OWNER' ? 1.015 : 1)}
+                    style={[
+                      styles.roleCard,
+                      selectedRole === 'OWNER' ? styles.roleCardActive : styles.roleCardIdle,
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: selectedRole === 'OWNER' }}
+                  >
+                    <CardCitySilhouette variant="owner" active={selectedRole === 'OWNER'} />
 
-                  <View style={styles.roleCardTop}>
-                    <View
+                    <View style={styles.roleCardTop}>
+                      <View
+                        style={[
+                          styles.roleIconCircle,
+                          {
+                            backgroundColor:
+                              selectedRole === 'OWNER' ? COLORS.primary[600] : '#F3EEFF',
+                          },
+                        ]}
+                      >
+                        <Building2
+                          size={21}
+                          color={selectedRole === 'OWNER' ? '#FFFFFF' : COLORS.neutral[800]}
+                        />
+                      </View>
+                      <View
+                        style={[
+                          styles.radioCircle,
+                          selectedRole === 'OWNER'
+                            ? styles.radioCircleActive
+                            : styles.radioCircleIdle,
+                        ]}
+                      >
+                        {selectedRole === 'OWNER' && (
+                          <Animated.View style={{ transform: [{ scale: ownerCheckScale }] }}>
+                            <Check size={12} color="#FFFFFF" strokeWidth={3} />
+                          </Animated.View>
+                        )}
+                      </View>
+                    </View>
+
+                    <Text
                       style={[
-                        styles.roleIconCircle,
+                        styles.roleTitle,
                         {
-                          backgroundColor:
-                            selectedRole === 'OWNER' ? COLORS.primary[600] : '#F3EEFF',
+                          color:
+                            selectedRole === 'OWNER'
+                              ? COLORS.primary[600]
+                              : COLORS.neutral[900],
                         },
                       ]}
                     >
-                      <Building2
-                        size={21}
-                        color={selectedRole === 'OWNER' ? '#FFFFFF' : COLORS.neutral[800]}
-                      />
-                    </View>
-                    <View
-                      style={[
-                        styles.radioCircle,
-                        selectedRole === 'OWNER'
-                          ? styles.radioCircleActive
-                          : styles.radioCircleIdle,
-                      ]}
-                    >
-                      {selectedRole === 'OWNER' && (
-                        <Check size={12} color="#FFFFFF" strokeWidth={3} />
-                      )}
-                    </View>
-                  </View>
-
-                  <Text
-                    style={[
-                      styles.roleTitle,
-                      {
-                        color:
-                          selectedRole === 'OWNER'
-                            ? COLORS.primary[600]
-                            : COLORS.neutral[900],
-                      },
-                    ]}
-                  >
-                    PG Owner
-                  </Text>
-                  <Text style={styles.roleDesc}>
-                    List PGs, track beds, rent &amp; enquiries
-                  </Text>
-                </TouchableOpacity>
+                      PG Owner
+                    </Text>
+                    <Text style={styles.roleDesc}>
+                      List PGs, track beds, rent &amp; enquiries
+                    </Text>
+                  </Pressable>
+                </Animated.View>
 
                 {/* CARD 2 – Tenants */}
-                <TouchableOpacity
-                  onPress={() => handleSelectRole('TENANT')}
-                  activeOpacity={0.86}
-                  style={[
-                    styles.roleCard,
-                    selectedRole === 'TENANT'
-                      ? [styles.roleCardActive, SHADOWS.elevated]
-                      : [styles.roleCardIdle, SHADOWS.card],
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: selectedRole === 'TENANT' }}
-                >
-                  <CardCitySilhouette variant="tenant" active={selectedRole === 'TENANT'} />
+                <Animated.View style={{ flex: 1, transform: [{ scale: tenantScale }] }}>
+                  <Pressable
+                    onPress={() => handleSelectRole('TENANT')}
+                    onPressIn={() => animatePress(tenantScale, 0.975)}
+                    onPressOut={() => animatePress(tenantScale, selectedRole === 'TENANT' ? 1.015 : 1)}
+                    style={[
+                      styles.roleCard,
+                      selectedRole === 'TENANT' ? styles.roleCardActive : styles.roleCardIdle,
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: selectedRole === 'TENANT' }}
+                  >
+                    <CardCitySilhouette variant="tenant" active={selectedRole === 'TENANT'} />
 
-                  <View style={styles.roleCardTop}>
-                    <View
+                    <View style={styles.roleCardTop}>
+                      <View
+                        style={[
+                          styles.roleIconCircle,
+                          {
+                            backgroundColor:
+                              selectedRole === 'TENANT' ? COLORS.primary[600] : '#F3EEFF',
+                          },
+                        ]}
+                      >
+                        <BedDouble
+                          size={21}
+                          color={selectedRole === 'TENANT' ? '#FFFFFF' : COLORS.neutral[800]}
+                        />
+                      </View>
+                      <View
+                        style={[
+                          styles.radioCircle,
+                          selectedRole === 'TENANT'
+                            ? styles.radioCircleActive
+                            : styles.radioCircleIdle,
+                        ]}
+                      >
+                        {selectedRole === 'TENANT' && (
+                          <Animated.View style={{ transform: [{ scale: tenantCheckScale }] }}>
+                            <Check size={12} color="#FFFFFF" strokeWidth={3} />
+                          </Animated.View>
+                        )}
+                      </View>
+                    </View>
+
+                    <Text
                       style={[
-                        styles.roleIconCircle,
+                        styles.roleTitle,
                         {
-                          backgroundColor:
-                            selectedRole === 'TENANT' ? COLORS.primary[600] : '#F3EEFF',
+                          color:
+                            selectedRole === 'TENANT'
+                              ? COLORS.primary[600]
+                              : COLORS.neutral[900],
                         },
                       ]}
                     >
-                      <BedDouble
-                        size={21}
-                        color={selectedRole === 'TENANT' ? '#FFFFFF' : COLORS.neutral[800]}
-                      />
-                    </View>
-                    <View
-                      style={[
-                        styles.radioCircle,
-                        selectedRole === 'TENANT'
-                          ? styles.radioCircleActive
-                          : styles.radioCircleIdle,
-                      ]}
-                    >
-                      {selectedRole === 'TENANT' && (
-                        <Check size={12} color="#FFFFFF" strokeWidth={3} />
-                      )}
-                    </View>
-                  </View>
-
-                  <Text
-                    style={[
-                      styles.roleTitle,
-                      {
-                        color:
-                          selectedRole === 'TENANT'
-                            ? COLORS.primary[600]
-                            : COLORS.neutral[900],
-                      },
-                    ]}
-                  >
-                    Tenants
-                  </Text>
-                  <Text style={styles.roleDesc}>
-                    Find verified PGs, rooms &amp; rent
-                  </Text>
-                </TouchableOpacity>
+                      Tenants
+                    </Text>
+                    <Text style={styles.roleDesc}>
+                      Find verified PGs, rooms &amp; rent
+                    </Text>
+                  </Pressable>
+                </Animated.View>
               </View>
 
-              {/* C. Information Banner */}
-              <View style={styles.infoBanner}>
-                <ShieldCheck size={20} color={COLORS.primary[600]} />
+              {/* C. Trust Information Banner */}
+              <View style={[styles.infoBanner, SHADOWS.card]}>
+                <View style={styles.infoIconBadge}>
+                  <ShieldCheck size={18} color={COLORS.primary[600]} />
+                </View>
                 <View style={styles.infoDivider} />
                 <Text style={styles.infoText}>
                   {selectedRole === 'TENANT'
@@ -372,25 +445,28 @@ export default function WelcomeRoleScreen() {
 
             {/* D. Main CTA Button & E. Bottom Navigation Links */}
             <View style={styles.bottomActions}>
-              <TouchableOpacity
-                onPress={handleContinue}
-                activeOpacity={0.88}
-                style={[styles.ctaShadowWrap, SHADOWS.elevated]}
-              >
-                <LinearGradient
-                  colors={['#8b5cf6', '#7c3aed', '#6d28d9']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.primaryButton}
+              <Animated.View style={[styles.ctaShadowWrap, SHADOWS.elevated, { transform: [{ scale: ctaScale }] }]}>
+                <Pressable
+                  onPress={handleContinue}
+                  onPressIn={() => animatePress(ctaScale, 0.97)}
+                  onPressOut={() => animatePress(ctaScale, 1)}
+                  accessibilityRole="button"
                 >
-                  <Text style={styles.primaryButtonText}>
-                    {selectedRole === 'TENANT'
-                      ? 'Explore PGs as Tenant'
-                      : 'Continue as PG Owner'}
-                  </Text>
-                  <ArrowRight size={19} color="#FFFFFF" />
-                </LinearGradient>
-              </TouchableOpacity>
+                  <LinearGradient
+                    colors={['#8b5cf6', '#7c3aed', '#6d28d9']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.primaryButton}
+                  >
+                    <Text style={styles.primaryButtonText}>
+                      {selectedRole === 'TENANT'
+                        ? 'Explore PGs as Tenant'
+                        : 'Continue as PG Owner'}
+                    </Text>
+                    <ArrowRight size={19} color="#FFFFFF" />
+                  </LinearGradient>
+                </Pressable>
+              </Animated.View>
 
               {selectedRole === 'OWNER' && (
                 <TouchableOpacity
@@ -407,21 +483,24 @@ export default function WelcomeRoleScreen() {
               <View style={styles.linksRow}>
                 <TouchableOpacity
                   onPress={() => router.push('/(auth)/login?role=MANAGER')}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  style={styles.linkTouch}
+                  hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                 >
                   <Text style={styles.linkText}>Manager Login</Text>
                 </TouchableOpacity>
-                <Text style={styles.dotSep}>•</Text>
+                <View style={styles.linkDot} />
                 <TouchableOpacity
                   onPress={() => router.push('/(auth)/login?role=PARTNER')}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  style={styles.linkTouch}
+                  hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                 >
                   <Text style={styles.linkText}>Partner Portal</Text>
                 </TouchableOpacity>
-                <Text style={styles.dotSep}>•</Text>
+                <View style={styles.linkDot} />
                 <TouchableOpacity
                   onPress={() => router.push('/(auth)/login?role=TENANT')}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  style={styles.linkTouch}
+                  hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                 >
                   <Text style={styles.linkAccent}>Tenant Login</Text>
                 </TouchableOpacity>
@@ -451,7 +530,7 @@ const styles = StyleSheet.create({
   },
   hero: {
     paddingHorizontal: 18,
-    paddingBottom: 46,
+    paddingBottom: 56,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -474,41 +553,35 @@ const styles = StyleSheet.create({
   logoPill: {
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 7.5,
     borderRadius: 999,
     alignSelf: 'flex-start',
     zIndex: 2,
   },
   heroBuildingImg: {
     position: 'absolute',
-    right: -6,
+    right: -8,
     zIndex: 1,
   },
   heroTextBlock: {
-    marginTop: 18,
     zIndex: 3,
   },
   heroTitle: {
-    fontSize: 25,
+    fontSize: 24,
     fontWeight: '900',
     color: '#FFFFFF',
     letterSpacing: -0.5,
-    textShadowColor: 'rgba(46, 16, 101, 0.35)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
   },
   heroSubtitle: {
     fontSize: 12.5,
     fontWeight: '500',
-    color: '#EDE9FE',
-    marginTop: 3,
-    textShadowColor: 'rgba(46, 16, 101, 0.3)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
+    color: '#F3EEFF',
+    marginTop: 4,
+    lineHeight: 18,
   },
   goldSwoosh: {
     marginTop: 7,
-    marginLeft: 78,
+    marginLeft: 64,
   },
   heroWaveContainer: {
     position: 'absolute',
@@ -554,22 +627,32 @@ const styles = StyleSheet.create({
   },
   roleCard: {
     flex: 1,
-    borderRadius: 20,
-    padding: 15,
-    paddingBottom: 34,
-    minHeight: 168,
+    borderRadius: 22,
+    padding: 16,
+    paddingBottom: 40,
+    minHeight: 184,
     overflow: 'hidden',
     position: 'relative',
   },
   roleCardActive: {
-    backgroundColor: '#F5F3FF',
+    backgroundColor: '#F7F4FF',
     borderWidth: 1.75,
     borderColor: COLORS.primary[600],
+    shadowColor: '#6d28d9',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 5,
   },
   roleCardIdle: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   cardSkyline: {
     position: 'absolute',
@@ -609,27 +692,37 @@ const styles = StyleSheet.create({
   roleTitle: {
     fontSize: 16,
     fontWeight: '800',
-    marginBottom: 4,
+    marginBottom: 5,
     letterSpacing: -0.2,
   },
   roleDesc: {
     fontSize: 12,
     fontWeight: '500',
     color: COLORS.neutral[500],
-    lineHeight: 16.5,
+    lineHeight: 17,
   },
   infoBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F1FF',
+    backgroundColor: '#F7F4FF',
+    borderWidth: 1,
+    borderColor: '#E9E2FF',
     borderRadius: 16,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 12.5,
+  },
+  infoIconBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#EDE9FE',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   infoDivider: {
     width: 1.5,
-    height: 28,
-    backgroundColor: COLORS.primary[400],
+    height: 24,
+    backgroundColor: '#DDD6FE',
     marginHorizontal: 12,
     borderRadius: 1,
   },
@@ -638,10 +731,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: COLORS.neutral[700],
-    lineHeight: 17,
+    lineHeight: 17.5,
   },
   bottomActions: {
-    paddingTop: 20,
+    paddingTop: 18,
   },
   ctaShadowWrap: {
     borderRadius: 999,
@@ -650,6 +743,8 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 54,
     borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -680,8 +775,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 8,
     marginTop: 18,
+  },
+  linkTouch: {
+    paddingHorizontal: 4,
+    paddingVertical: 4,
   },
   linkText: {
     fontSize: 12.5,
@@ -693,8 +792,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: COLORS.primary[600],
   },
-  dotSep: {
-    fontSize: 12,
-    color: COLORS.neutral[400],
+  linkDot: {
+    width: 3.5,
+    height: 3.5,
+    borderRadius: 1.75,
+    backgroundColor: COLORS.neutral[300],
   },
 });
